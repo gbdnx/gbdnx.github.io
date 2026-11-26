@@ -31,17 +31,19 @@
     <p class="muted">{S.enterWeather(result.missing.map((m) => S.missingNames[m]).join(', '))}</p>
   {:else if result.status === 'refused'}
     <p class="badge neg block">
-      <strong>{S.outsidePoh}.</strong>
-      {#if result.reason === 'pa-above-table'}
-        {S.refused['pa-above-table'](F.ft(result.paFt ?? 0), F.ft(result.limit ?? 0))}
-      {:else if result.reason === 'weight-above-table'}
-        {S.refused['weight-above-table'](fm.w(result.limit ?? 0))}
-      {:else if result.reason === 'bad-input'}
+      {#if result.reason === 'bad-input'}
         {S.badInput}
       {:else if result.reason === 'no-table'}
         {S.noLandingTable}
       {:else}
-        {S.refused[result.reason]}
+        <strong>{S.outsidePoh}.</strong>
+        {#if result.reason === 'pa-above-table'}
+          {S.refused['pa-above-table'](F.ft(result.paFt ?? 0), F.ft(result.limit ?? 0))}
+        {:else if result.reason === 'weight-above-table'}
+          {S.refused['weight-above-table'](fm.w(result.limit ?? 0))}
+        {:else}
+          {S.refused[result.reason]}
+        {/if}
       {/if}
     </p>
   {:else}
@@ -94,7 +96,7 @@
       </div>
       <dl class="kv">
         <dt>{availLabel}</dt>
-        <dd class="num">{availableM !== null ? fm.d(availableM, 'down') : '–'} <span class="muted">{availableNote}</span></dd>
+        <dd class="num">{availableM !== null ? fm.d(availableM, 'down') : ''} <span class="muted">{availableNote}</span></dd>
         {#if j && j.marginM !== null}
           <dt>{S.marginLabel}</dt>
           <dd class="num">{fm.d(j.marginM, 'down')}</dd>

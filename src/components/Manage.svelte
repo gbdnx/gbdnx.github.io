@@ -111,7 +111,7 @@
                 <button type="button" onclick={() => copyAircraft(a, false)}>{S.duplicate}</button>
                 <button type="button" onclick={() => deleteAircraft(a)}>{S.delete}</button>
               {:else}
-                <button type="button" onclick={() => copyAircraft(a, true)}>{S.copy}</button>
+                <button type="button" onclick={() => copyAircraft(a, true)}>{S.edit}</button>
                 <button type="button" onclick={() => copyAircraft(a, false)}>{S.duplicate}</button>
               {/if}
             </div>
@@ -143,7 +143,7 @@
                 <button type="button" onclick={() => copyAirfield(a, false)}>{S.duplicate}</button>
                 <button type="button" onclick={() => deleteAirfield(a)}>{S.delete}</button>
               {:else}
-                <button type="button" onclick={() => copyAirfield(a, true)}>{S.copy}</button>
+                <button type="button" onclick={() => copyAirfield(a, true)}>{S.edit}</button>
                 <button type="button" onclick={() => copyAirfield(a, false)}>{S.duplicate}</button>
               {/if}
             </div>

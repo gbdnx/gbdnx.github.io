@@ -42,12 +42,12 @@ const envelope = {
 };
 
 const basicIncludes =
-  'unusable fuel (21 lb at +40) per the TCDS. The TCDS empty weight has no oil, so check that the schedule\'s basic weight includes full oil (6 qt, 11 lb at -13.5).';
+  'unusable fuel (21 lb at +40). No oil is added, so it must also include full oil (6 qt, 11 lb at -13.5).';
 
 const commonFlags: Flag[] = [
-  { level: 'unverified', text: 'Demonstrated crosswind: not published in the TCDS or the manuals seen.' },
-  { level: 'info', text: 'Standard tanks only (22.5 US gal usable). Long-range tanks, if fitted, are not in the app.' },
-  { level: 'info', text: 'Below 1280 lb the TCDS gives no lower weight; the envelope is closed at 1100 lb, the bottom of the 1969 manual\'s chart.' },
+  { level: 'unverified', text: 'Demonstrated crosswind: none in the TCDS or the manuals seen.' },
+  { level: 'info', text: 'Standard tanks only (22.5 US gal usable): long-range tanks are not in the app.' },
+  { level: 'info', text: 'The TCDS gives no limit below 1280 lb, so the envelope is closed at 1100 lb, the bottom of the 1969 manual\'s chart.' },
 ];
 
 // Baggage for the F150F and F150H: two areas, 120 lb together, no published arm.
@@ -58,7 +58,7 @@ const baggageFH: Station[] = [
     kind: 'baggage',
     armIn: null,
     maxLb: 120,
-    source: [{ text: 'Manual loading data: area 1 max 120 lb (or children on the child seat). No arm is published: enter it from the weight schedule.' }],
+    source: [{ text: 'Not published: take it from the weight schedule.' }],
   },
   {
     id: 'bag2',
@@ -66,13 +66,13 @@ const baggageFH: Station[] = [
     kind: 'baggage',
     armIn: null,
     maxLb: 40,
-    source: [{ text: 'Manual loading data: area 2 max 40 lb. No arm is published: enter it from the weight schedule.' }],
+    source: [{ text: 'Not published: take it from the weight schedule.' }],
   },
 ];
 const baggageFHLimit = [{ id: 'bagTotal', label: 'baggage areas 1 and 2 together', stationIds: ['bag1', 'bag2'], maxLb: wb.baggage_combined_max_lb.value }];
 const baggageFlag: Flag = {
   level: 'placeholder',
-  text: 'Baggage arms are not published for this model. Enter them from the aircraft\'s weight schedule before loading baggage.',
+  text: 'Baggage arms are not published for this model: enter them from the weight schedule.',
 };
 
 // ---------------------------------------------------------------- performance (F150F, F150H)
@@ -148,7 +148,7 @@ function perf(landing: boolean, climb: ClimbRow[], climbRef: string): TypePerf {
     tailwindRefSpeed: {
       kt: mphToKt(50),
       text: 'The check list lifts the nose wheel at 50 MPH and gives no lift-off speed. 50 MPH, the lowest figure, is used: it gives the largest tailwind factor.',
-      flag: { level: 'unverified', text: 'Lift-off speed not stated in the manual; 50 MPH assumed for the tailwind factor.' },
+      flag: { level: 'unverified', text: 'The manual gives no lift-off speed, so the tailwind factor assumes 50 mph.' },
     },
     demonstratedCrosswind: null,
     cruiseSpeedUnit: 'mph',
@@ -157,7 +157,7 @@ function perf(landing: boolean, climb: ClimbRow[], climbRef: string): TypePerf {
 
 const cruiseFlag: Flag = {
   level: 'unverified',
-  text: 'Cruise table for the McCauley 1A101/DCM6948 propeller, transcribed from the 1969 manual; the 1968 manual\'s OCR shows the same values where legible.',
+  text: 'Cruise table for the McCauley 1A101/DCM6948 propeller, transcribed from the 1969 manual. The 1968 manual\'s OCR shows the same values where legible.',
 };
 
 export const C150E: ReadyType = {
@@ -182,7 +182,7 @@ export const C150E: ReadyType = {
   envelope,
   perf: null,
   sources: [T3A19],
-  flags: [{ level: 'placeholder', text: 'No performance data for the 150E (1965 manual not obtained). Take-off, landing and endurance are off.' }, ...commonFlags],
+  flags: [{ level: 'placeholder', text: 'No performance data: the 1965 Cessna 150E owner\'s manual has not been obtained.' }, ...commonFlags],
 };
 
 export const F150F: ReadyType = {
@@ -202,9 +202,9 @@ export const F150F: ReadyType = {
     baggageFlag,
     {
       level: 'unverified',
-      text: 'Take-off table: the 1966 manual\'s OCR has every cell equal to the 1968 table, which is stored once for both. Not read from a 1966 page image.',
+      text: 'Take-off table: every cell in the 1966 manual\'s OCR text matches the 1968 table, which is used for both. No 1966 page image was read.',
     },
-    { level: 'placeholder', text: 'No landing table found for the F150F. Landing is off.' },
+    { level: 'placeholder', text: 'No landing table found for the F150F.' },
     { level: 'unverified', text: 'Climb table (1966 OCR) gives fuel used at 5000 ft only. Enter the climb allowance for other altitudes.' },
     cruiseFlag,
     ...commonFlags,

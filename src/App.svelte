@@ -134,13 +134,12 @@
       return { key, label, tone: 'neg', status: S.noGo, detail: res.reason === 'bad-input' ? S.badInput : S.outsidePoh };
     const j = judge(res.factoredFt, availM, res.allEnabled);
     const req = fm.d(j.requiredM, 'up');
-    const off = j.factorsOff ? ` ${S.factorsOff}` : '';
     if (j.verdict === 'nogo')
-      return { key, label, tone: 'neg', status: S.noGo, detail: `${S.requiredOf(req, fm.d(availM!, 'down'), availLabel)}, ${S.shortBy(fm.d(-j.marginM!, 'up'))}.${off}` };
+      return { key, label, tone: 'neg', status: S.noGo, detail: `${S.requiredOf(req, fm.d(availM!, 'down'), availLabel)} · ${S.shortBy(fm.d(-j.marginM!, 'up'))}` };
     if (j.verdict === 'go')
-      return { key, label, tone: 'pos', status: S.go, detail: `${S.requiredOf(req, fm.d(availM!, 'down'), availLabel)}, ${S.margin(fm.d(j.marginM!, 'down'))}.` };
-    if (j.factorsOff) return { key, label, tone: 'warn', status: S.notAssessed, detail: `${req}.${off}` };
-    return { key, label, tone: 'none', status: S.notAssessed, detail: `${req}. ${S.ddUnknown}` };
+      return { key, label, tone: 'pos', status: S.go, detail: `${S.requiredOf(req, fm.d(availM!, 'down'), availLabel)} · ${S.margin(fm.d(j.marginM!, 'down'))}` };
+    if (j.factorsOff) return { key, label, tone: 'warn', status: S.notAssessed, detail: `${req} needed. ${S.factorsOff}` };
+    return { key, label, tone: 'none', status: S.notAssessed, detail: `${req} needed. ${S.ddUnknown}` };
   }
 
   const verdict = $derived.by<VItem[]>(() => {
@@ -197,7 +196,9 @@
         label: S.vCrosswind,
         tone: above ? 'neg' : aboveLower ? 'warn' : 'pos',
         status: above ? S.caution : aboveLower ? S.caution : S.ok,
-        detail: `${F.kt1(wind.crosswindKt)}. ${above ? S.crosswindAbove : aboveLower ? S.crosswindAboveLower(F.kt1(dc.lowerKt!), dc.lowerText ?? '') : S.crosswindWithin} ${S.demonstrated(F.kt1(dc.kt), dc.text)}`,
+        detail: [F.kt1(wind.crosswindKt), S.demonstrated(F.kt1(dc.kt), dc.text), !above && aboveLower ? S.crosswindAboveLower(F.kt1(dc.lowerKt!), dc.lowerText ?? '') : '']
+          .filter(Boolean)
+          .join(' · '),
       });
     }
     if (perf && !end) {
@@ -340,7 +341,7 @@
             unit={S.unit[u.weight]}
             value={v === null ? null : lbTo(v, u.weight)}
             alt={v !== null ? fm.wAlt(v) : ''}
-            hint={[s.maxLb !== undefined ? S.stationMax(fm.w(s.maxLb)) : '', noArm ? S.armNeeded : ''].filter(Boolean).join('. ')}
+            hint={[s.maxLb !== undefined ? S.stationMax(fm.w(s.maxLb)) : '', noArm ? S.armNeeded : ''].filter(Boolean).join(' · ')}
             invalid={(s.maxLb !== undefined && v !== null && v > s.maxLb) || (noArm && v !== null && v !== 0)}
             onchange={(x) => setLoad(s.id, x)}
           />
@@ -352,7 +353,7 @@
             unit={S.unit[u.fuel]}
             value={last.fuelUsg === null ? null : usgTo(last.fuelUsg, u.fuel)}
             alt={last.fuelUsg !== null ? fm.fAlt(last.fuelUsg) : ''}
-            hint={S.usableOf(fm.f(t.fuel.usableUsg))}
+            hint={S.stationMax(fm.f(t.fuel.usableUsg))}
             invalid={last.fuelUsg !== null && last.fuelUsg > t.fuel.usableUsg}
             onchange={setFuel}
           />
@@ -444,9 +445,8 @@
           {#if app.metar.status === 'loading'}
             <span>{S.metarLoading}</span>
           {:else if app.metar.status === 'ok'}
-            <span>{S.metarFrom(app.metar.station, app.airfield.metar?.name ?? '')}. {S.metarObserved(metarTime, S.metarAgeMin(metarAge ?? 0))}</span>
+            <span>{S.metarObserved(app.metar.station, metarTime, S.metarAgeMin(metarAge ?? 0))}</span>
             {#if (metarAge ?? 0) > 60}<span class="badge warnfill">{S.metarOld}</span>{/if}
-            <span class="small muted">{S.metarFilled}</span>
             <code class="raw">{app.metar.metar.raw}</code>
           {:else if app.metar.status === 'error'}
             <span>{app.metar.reason === 'no-station' ? S.noStation : S.metarError(app.metar.reason)}</span>
@@ -476,9 +476,9 @@
 
         <dl class="kv">
           <dt>{S.elevation}</dt>
-          <dd class="num">{app.airfield.elevationFt !== null ? F.ft(app.airfield.elevationFt) : '–'}</dd>
+          <dd class="num">{app.airfield.elevationFt !== null ? F.ft(app.airfield.elevationFt) : ''}</dd>
           <dt>{S.pressureAlt}</dt>
-          <dd class="num">{pa !== null ? F.ft(pa) : '–'}</dd>
+          <dd class="num">{pa !== null ? F.ft(pa) : ''}</dd>
           {#if pa !== null && app.weather.oat !== null}
             <dt>{S.isaDev}</dt>
             <dd class="num">{isaDeviationC(pa, app.weather.oat) >= 0 ? '+' : ''}{F.degC(isaDeviationC(pa, app.weather.oat))}</dd>
@@ -487,7 +487,7 @@
           {/if}
           {#if rw}
             <dt>{S.heading}</dt>
-            <dd class="num">{rw.headingDeg !== null ? `${F.num(rw.headingDeg, 0)}°${rw.headingUncertaintyDeg ? ` ±${rw.headingUncertaintyDeg}°` : ''}` : '–'}</dd>
+            <dd class="num">{rw.headingDeg !== null ? `${F.num(rw.headingDeg, 0)}°${rw.headingUncertaintyDeg ? ` ±${rw.headingUncertaintyDeg}°` : ''}` : ''}</dd>
           {/if}
           {#if wind}
             <dt>{S.headwind} / {S.tailwind.toLowerCase()}</dt>
@@ -518,7 +518,7 @@
             dp={2}
             allowNegative
             value={slopePct}
-            hint={entry.slopePct === null && rw.slopePct === null ? `${S.slopeHint}. ${S.slopeUnknownNote}` : entry.slopePct === null && !rw.slopeSignKnown ? `${S.slopeHint}. ${S.slopeDirUnknown}` : S.slopeHint}
+            hint={entry.slopePct === null && rw.slopePct === null ? S.slopeUnknownNote : entry.slopePct === null && !rw.slopeSignKnown ? S.slopeDirUnknown : S.slopeHint}
             onchange={(v) => setEntry('slopePct', v)}
           />
           {#if !rw.ddTrusted}
@@ -542,7 +542,6 @@
           {/if}
           {#if toRes?.status === 'ok'}<p class="small muted">{S.tableWeightNote(fm.w(toRes.tableWeightLb))}</p>{/if}
           {#if perf.demonstratedCrosswind?.flag}<Flags flags={[perf.demonstratedCrosswind.flag]} />{/if}
-          {#if !perf.demonstratedCrosswind}<p class="small">{S.crosswindNotPublished}</p>{/if}
           {#if perf.tailwindRefSpeed.flag}<Flags flags={[perf.tailwindRefSpeed.flag]} />{/if}
         {:else}
           <p>{S.noRunways}</p>
@@ -555,7 +554,7 @@
   {#if t && perf && app.variant}
     <details class="card">
       <summary><h2>{S.fuelDetail}</h2></summary>
-      <p class="small">{S.cruiseTableUsed(app.variant.label, app.variant.cruiseRef)}</p>
+      <p class="small">{S.cruiseTableUsed(app.variant.cruiseRef)}</p>
       <div class="grid2">
         <div class="field">
           <label for="cr-alt">{S.cruiseAlt}</label>
@@ -597,7 +596,6 @@
       {:else}
         <p>{row ? S.enterAllowance : S.noCruiseRow}</p>
       {/if}
-      <p class="small muted">{S.cruiseNote}</p>
       <ul class="small">{#each app.variant.notes as n}<li>{n}</li>{/each}</ul>
     </details>
   {/if}
@@ -616,7 +614,6 @@
           {#each perf.variants as v}<option value={v.id}>{v.label}</option>{/each}
         </select>
       </div>
-      <p class="small">{S.variantUnverified}</p>
       <Flags flags={app.aircraft.flags} only={['unverified']} />
     </details>
   {/if}

@@ -14,14 +14,13 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
 - **Weight and balance**: basic weight from the aircraft's schedule, plus each station at its arm, plus
   usable fuel. Checks maximum weight, station limits, and the CG at the loaded point, at zero usable fuel and
   at every point between. Draws the envelope.
-- **Max fuel**: the most usable fuel that keeps every limit, at full and at zero usable fuel, capped at
-  tank capacity.
+- **Max fuel**: the most usable fuel that keeps every limit all the way down to zero usable fuel.
 - **Take-off and landing**: the flight manual's table figure (linear interpolation inside the table only),
   the manual's own corrections where it has them, the CAA SafetySense factors where it does not, then the CAA
   general safety factor (x1.33 take-off, x1.43 landing). Compared with TORA and LDA. Every factor is a
-  separate line that can be switched off for the session; with any factor off there is no GO.
-- **Wind**: head, tail and crosswind for the runway. Headwind credit uses the mean wind; tailwind and
-  crosswind use the gust; METAR variation sectors and uncertain runway headings use the worst case.
+  separate line that can be switched off for the session, and with any factor off there is no GO.
+- **Wind**: head, tail and crosswind for the runway. Headwind credit uses the mean wind but tailwind and
+  crosswind use the gust. METAR variation sectors and uncertain runway headings use the worst case.
 - **Endurance**: from the manual's cruise table, with a reserve and a taxi, take-off and climb allowance.
 - **Weather**: fetches the METAR for the airfield's station through a small relay (see below). Fields the
   pilot has typed in are never overwritten. Without the relay, weather is entered by hand.
@@ -64,8 +63,8 @@ npm run build     # type-check and build to dist/
 npm run preview   # serve dist/ locally
 ```
 
-The calculation code is in `src/lib/` (pure TypeScript, no UI) and the tests are in `tests/`. Every
-user-visible string is in `src/lib/strings.ts`.
+The calculation code is in `src/lib/` (pure TypeScript, no UI) and the tests are in `tests/`. UI strings
+are in `src/lib/strings.ts`. Source notes and flags are with the data in `src/data/`.
 
 ## Deploy
 

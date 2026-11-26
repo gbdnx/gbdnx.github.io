@@ -12,11 +12,11 @@ const ginfo = (id: number): SourceNote => ({
 
 const CESSNA_PLACEHOLDER: Flag = {
   level: 'placeholder',
-  text: 'Placeholder: enter your weighing figures. G-INFO publishes no empty weight or CG for this aircraft.',
+  text: 'G-INFO publishes no empty weight or CG for this aircraft.',
 };
 const PROP_DCM: Flag = {
   level: 'unverified',
-  text: 'Propeller McCauley 1A101/DCM6948 per G-INFO; the cruise table for that propeller is used. Check which table the aircraft\'s own manual carries.',
+  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller, so the cruise table for that propeller is used. Check which table the aircraft\'s own manual carries.',
 };
 
 export const PRESET_AIRCRAFT: Aircraft[] = [
@@ -39,16 +39,15 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     flags: [
       {
         level: 'info',
-        text: 'Propeller: McCauley 1A105/SCM7154 (G-INFO), which sits between the POH\'s 71/53 climb and 71/57 cruise propellers. The climb-propeller tables are used as the closer match (syndicate member, Nov 2026).',
+        text: 'The McCauley 1A105/SCM7154 propeller (G-INFO) sits between the POH\'s 71/53 climb and 71/57 cruise propellers. The climb-propeller tables are the closer match (syndicate member, Nov 2026).',
       },
       {
         level: 'unverified',
-        text: 'Engine: G-INFO lists a Lycoming O-235-L2C. The POH tables are for the O-235-C2C (108 hp). Check the aircraft\'s supplements.',
+        text: 'G-INFO lists a Lycoming O-235-L2C engine but the POH tables are for the O-235-C2C (108 hp). Check the aircraft\'s supplements.',
       },
-      { level: 'info', text: 'Basic weight includes full oil, so no oil line is added.' },
       { level: 'info', text: 'The weight control sheet has no entries after the 2004 weighing.' },
     ],
-    notes: ['Serial AA1B-0590, built 1975. Registered to the Eshott Grumman Group. G-INFO MTOM 708 kg.'],
+    notes: ['Grumman AA-1B, serial AA1B-0590, built 1975. G-INFO MTOM 708 kg.'],
   },
   {
     id: 'g-atrm',
@@ -97,10 +96,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     basicMomentLbIn: null,
     preset: true,
     source: [ginfo(1549)],
-    flags: [
-      CESSNA_PLACEHOLDER,
-      { level: 'unverified', text: 'Serial: one third-party site gives FR17200020; G-INFO gives 0020.' },
-    ],
+    flags: [CESSNA_PLACEHOLDER],
     notes: ['Reims Cessna FR172E Rocket, serial 0020, built 1968. G-INFO MTOM 1134 kg.'],
   },
 ];
@@ -123,7 +119,7 @@ function designatorRunway(
     designator: id,
     headingDeg: num * 10,
     headingUncertaintyDeg: DESIGNATOR_BAND,
-    headingNote: `Heading ${String(num * 10).padStart(3, '0')} taken from the designator (magnetic). Wind components use the worst heading within ${DESIGNATOR_BAND} degrees.`,
+    headingNote: `Heading ${String(num * 10).padStart(3, '0')} from the designator (magnetic).`,
     surface,
     slopePct: null,
     slopeSignKnown: true,
@@ -149,7 +145,7 @@ function aipRunway(
     designator: id,
     headingDeg: trueDeg,
     headingUncertaintyDeg: 0,
-    headingNote: `True bearing ${trueDeg.toFixed(2)} as published.`,
+    headingNote: `True bearing ${trueDeg.toFixed(2)}°.`,
     surface,
     slopePct: null,
     slopeSignKnown: true,
@@ -163,14 +159,13 @@ function aipRunway(
 }
 
 const ESHOTT_OWNER: SourceNote = {
-  text: 'Syndicate member, Nov 2026. Full length assumed as TORA and LDA in both directions: no declared distances are published.',
+  text: 'Syndicate member, Nov 2026: full length used as TORA and LDA both ways, as no declared distances are published.',
 };
 const ESHOTT_OP: SourceNote = { text: 'Eshott Airfield pilot information (elevation, circuit, boundary fence)', url: 'https://eshottairfield.com/pilot-info' };
 const ESHOTT_ORDERS: SourceNote = {
   text: 'Older flying order book, undated, mentions 2018 (obstacles)',
   url: 'https://purple-aviation-8na2.squarespace.com/flying-orders',
 };
-const SLOPE_UNKNOWN: Flag = { level: 'info', text: 'Slope not published. 0% is used unless you enter one.' };
 
 const EGCM_AIP: SourceNote = {
   text: 'UK AIP AD 2.EGCM, AIRAC 26 Nov 2026',
@@ -210,22 +205,22 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     metar: { icao: 'EGNT', name: 'Newcastle', onSite: false, distanceNm: 15 },
     preset: true,
     runways: [
-      designatorRunway('01', 'paved', { toraM: 610, ldaM: 610, ddTrusted: true, source: [ESHOTT_OWNER], flags: [SLOPE_UNKNOWN] }),
-      designatorRunway('19', 'paved', { toraM: 610, ldaM: 610, ddTrusted: true, source: [ESHOTT_OWNER], flags: [SLOPE_UNKNOWN] }),
-      designatorRunway('07', 'grass', { toraM: 550, ldaM: 550, ddTrusted: true, source: [ESHOTT_OWNER], flags: [SLOPE_UNKNOWN] }),
-      designatorRunway('25', 'grass', { toraM: 550, ldaM: 550, ddTrusted: true, source: [ESHOTT_OWNER], flags: [SLOPE_UNKNOWN] }),
+      designatorRunway('01', 'paved', { toraM: 610, ldaM: 610, ddTrusted: true, source: [ESHOTT_OWNER] }),
+      designatorRunway('19', 'paved', { toraM: 610, ldaM: 610, ddTrusted: true, source: [ESHOTT_OWNER] }),
+      designatorRunway('07', 'grass', { toraM: 550, ldaM: 550, ddTrusted: true, source: [ESHOTT_OWNER] }),
+      designatorRunway('25', 'grass', { toraM: 550, ldaM: 550, ddTrusted: true, source: [ESHOTT_OWNER] }),
     ],
     source: [ESHOTT_OWNER, ESHOTT_OP, ESHOTT_ORDERS, AWC],
     flags: [
       {
         level: 'unverified',
-        text: 'Runway names and lengths differ between published sources (operator site: 07/25 asphalt 500 m and 01/19 asphalt 610 m plus grass 550 m; older orders: 08/26). The figures here are from a syndicate member, Nov 2026.',
+        text: 'Published sources differ on runway names and lengths (operator site: 07/25 asphalt 500 m, 01/19 asphalt 610 m and grass 550 m; older orders: 08/26), so a syndicate member\'s figures are used.',
       },
     ],
     notes: [
-      'Unlicensed. PPR 01670 787 881. Elevation 197 ft (operator page).',
+      'Unlicensed. PPR 01670 787 881.',
       'Be above 20 ft at the boundary fences (operator page).',
-      'Older orders list trees of 20 to 35 ft close to several thresholds, and a fence 25 m before one.',
+      'Older orders list trees of 20 to 35 ft close to several thresholds and a fence 25 m before one.',
     ],
   },
   {
@@ -241,7 +236,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         flags: [
           {
             level: 'unverified',
-            text: 'The AIP publishes LDA 1711 m for 06 but also says its threshold is displaced 134 m, which gives 1826 - 134 = 1692 m. The lower 1692 m is used until the operator confirms.',
+            text: 'The AIP gives LDA 1711 m for 06 but also a 134 m displaced threshold, which gives 1692 m (1826 m less 134 m). The lower 1692 m is used until the operator confirms.',
           },
         ],
       }),
@@ -249,7 +244,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     ],
     source: [EGCM_AIP, AWC],
     flags: [],
-    notes: ['PPR for all movements. Intersection departures are published in the AIP and are not in the app.'],
+    notes: ['PPR for all movements. The AIP\'s intersection departures are not in the app.'],
   },
   {
     id: 'kirkbride',
@@ -259,12 +254,12 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     metar: { icao: 'EGOM', name: 'Spadeadam', onSite: false, distanceNm: 25 },
     preset: true,
     runways: [
-      designatorRunway('10', 'paved', { source: [KIRK_OP], flags: [SLOPE_UNKNOWN] }),
-      designatorRunway('28', 'paved', { source: [KIRK_OP], flags: [SLOPE_UNKNOWN] }),
+      designatorRunway('10', 'paved', { source: [KIRK_OP] }),
+      designatorRunway('28', 'paved', { source: [KIRK_OP] }),
     ],
     source: [KIRK_OP, AWC],
     flags: [
-      { level: 'unverified', text: 'No declared distances published. The operator gives the runway as 1280 x 46 m asphalt, unlicensed.' },
+      { level: 'unverified', text: 'No declared distances published. The operator gives an unlicensed 1280 x 46 m asphalt runway.' },
       { level: 'unverified', text: 'Elevation: 38 ft per the operator; one database gives 16 ft.' },
       { level: 'unverified', text: 'A grass 05/23 mentioned by one third party is not on the operator\'s page and is left out.' },
     ],
@@ -282,31 +277,31 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         slopePct: 0.75,
         slopeSignKnown: false,
         flags: [
-          { level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 1690, LDA 1490. Confirm current figures with the airport.' },
+          { level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 1690 m, LDA 1490 m.' },
         ],
       }),
       aipRunway('24', 239.77, 'paved', null, null, [EGNC_OP, EGNC_AIP_2023], {
         slopePct: 0.75,
         slopeSignKnown: false,
         flags: [
-          { level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 1690, LDA 1446. Confirm current figures with the airport.' },
+          { level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 1690 m, LDA 1446 m.' },
         ],
       }),
       aipRunway('01', 1.23, 'paved', null, null, [EGNC_OP, EGNC_AIP_2023], {
-        flags: [{ level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 761, LDA 761.' }, SLOPE_UNKNOWN],
+        flags: [{ level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 761 m, LDA 761 m.' }],
       }),
       aipRunway('19', 181.23, 'paved', null, null, [EGNC_OP, EGNC_AIP_2023], {
-        flags: [{ level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 883, LDA 762.' }, SLOPE_UNKNOWN],
+        flags: [{ level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 883 m, LDA 762 m.' }],
       }),
     ],
     source: [EGNC_OP, EGNC_AIP_2023, AWC],
     flags: [
       {
         level: 'unverified',
-        text: '06/24 slope: the operator gives 0.75%, but sources disagree on its direction. 0.75% is applied as a penalty for both take-off and landing.',
+        text: '06/24 slope: the operator gives 0.75% but sources disagree on its direction, so it is applied as a penalty for take-off and landing.',
       },
     ],
-    notes: ['PPR mandatory. Hours 0900-1700 local.'],
+    notes: ['PPR mandatory. Hours 0900 to 1700 local.'],
   },
   {
     id: 'teesside',
@@ -323,7 +318,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       {
         level: 'unverified',
-        text: 'Slope: the AIP slope entry ("1: 7516") cannot be read as a gradient. Threshold elevations suggest about 0.02%. 0% is used unless you enter one.',
+        text: 'Slope: the AIP entry ("1: 7516") cannot be read as a gradient and threshold elevations suggest about 0.02%.',
       },
     ],
     notes: ['PPR and handling for all visiting aircraft. Class D.'],
@@ -336,17 +331,17 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     metar: { icao: 'EGNM', name: 'Leeds Bradford', onSite: false, distanceNm: 17 },
     preset: true,
     runways: [
-      aipRunway('01', 8.06, 'grass', 553, 525, [EGCJ_AIP], { flags: [SHERBURN_0119, SLOPE_UNKNOWN] }),
-      aipRunway('19', 188.06, 'grass', 553, 525, [EGCJ_AIP], { flags: [SHERBURN_0119, SLOPE_UNKNOWN] }),
-      aipRunway('06', 58.46, 'grass', 696, 676, [EGCJ_AIP], { flags: [SHERBURN_0624, SLOPE_UNKNOWN] }),
-      aipRunway('24', 238.46, 'grass', 696, 676, [EGCJ_AIP], { flags: [SHERBURN_0624, SLOPE_UNKNOWN] }),
-      aipRunway('10', 103.23, 'paved', 612, 612, [EGCJ_AIP], { flags: [SLOPE_UNKNOWN] }),
-      aipRunway('28', 283.23, 'paved', 799, 612, [EGCJ_AIP], { flags: [SLOPE_UNKNOWN] }),
-      aipRunway('10G', 103.25, 'grass', 622, 622, [EGCJ_AIP], { flags: [SLOPE_UNKNOWN] }),
-      aipRunway('28G', 283.26, 'grass', 622, 622, [EGCJ_AIP], { flags: [SLOPE_UNKNOWN] }),
+      aipRunway('01', 8.06, 'grass', 553, 525, [EGCJ_AIP], { flags: [SHERBURN_0119] }),
+      aipRunway('19', 188.06, 'grass', 553, 525, [EGCJ_AIP], { flags: [SHERBURN_0119] }),
+      aipRunway('06', 58.46, 'grass', 696, 676, [EGCJ_AIP], { flags: [SHERBURN_0624] }),
+      aipRunway('24', 238.46, 'grass', 696, 676, [EGCJ_AIP], { flags: [SHERBURN_0624] }),
+      aipRunway('10', 103.23, 'paved', 612, 612, [EGCJ_AIP]),
+      aipRunway('28', 283.23, 'paved', 799, 612, [EGCJ_AIP]),
+      aipRunway('10G', 103.25, 'grass', 622, 622, [EGCJ_AIP]),
+      aipRunway('28G', 283.26, 'grass', 622, 622, [EGCJ_AIP]),
     ],
     source: [EGCJ_AIP, AWC],
     flags: [],
-    notes: ['PPR. Power lines and pylons 258 m south of the 01 threshold; mast 830 m from the 28 threshold.'],
+    notes: ['PPR. Power lines and pylons 258 m south of the 01 threshold and a mast 830 m from the 28 threshold.'],
   },
 ];

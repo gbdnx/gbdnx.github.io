@@ -25,10 +25,10 @@ const rear = st('Rear seats');
 const baggage = st('Baggage');
 
 const flags: Flag[] = [
-  { level: 'placeholder', text: 'No performance data for this type yet. Take-off, landing and endurance are off.' },
+  { level: 'placeholder', text: 'No performance data: the FR172E owner\'s manual has not been obtained.' },
   {
     level: 'unverified',
-    text: 'Baggage limit: the TCDS limitation says 120 lb, but the placard it requires says 200 lb (as on the US R172E). 120 lb is used until the aircraft\'s placard is checked.',
+    text: 'Baggage limit: the TCDS limitation says 120 lb but the placard it requires says 200 lb (as on the US R172E), so 120 lb is used until the aircraft\'s placard is checked.',
   },
   {
     level: 'unverified',
@@ -36,9 +36,9 @@ const flags: Flag[] = [
   },
   {
     level: 'info',
-    text: 'The TCDS envelope stops at 1950 lb. A lighter loading shows "below charted envelope" rather than a pass.',
+    text: 'The TCDS envelope stops at 1950 lb, so a lighter loading is not assessed.',
   },
-  { level: 'info', text: 'Normal category envelope only. The utility category (2200 lb, rear seats and baggage empty) is not in the app.' },
+  { level: 'info', text: 'Normal category envelope only: the utility category (2200 lb, rear seats and baggage empty) is not in the app.' },
 ];
 
 export const FR172E: ReadyType = {
@@ -48,7 +48,7 @@ export const FR172E: ReadyType = {
   mgwLb: data.limitations.max_weight_lb.value,
   mgwSource: [TCDS, TCDS_3A17],
   basicWeightIncludes:
-    'unusable fuel (6 US gal, 36 lb at +46) per the TCDS. The certificated empty weight excludes oil; check whether the schedule includes it.',
+    'unusable fuel (6 US gal, 36 lb at +46). No oil is added, so it must also include full oil.',
   stations: [
     { id: 'seat1', label: 'pilot', kind: 'seat', armIn: front.arm_in!, source: [{ text: 'TCDS A18EU p2: front seats at +36 (single point, UNVERIFIED)' }] },
     { id: 'seat2', label: 'front passenger', kind: 'seat', armIn: front.arm_in!, source: [{ text: 'TCDS A18EU p2: front seats at +36 (single point, UNVERIFIED)' }] },

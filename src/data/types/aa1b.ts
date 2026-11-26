@@ -83,18 +83,20 @@ const baggage = stationsJson[1];
 
 const crosswind = poh.airspeeds.demonstrated_crosswind;
 
+const CROSSWIND_FLAG: Flag = {
+  level: 'unverified',
+  text: 'Demonstrated crosswind: the TCDS gives 18 mph for the AA-1B but the POH gives none and mentions 13 mph elsewhere (the AA-1A figure). Check the placard or UK supplement.',
+};
+
 const flags: Flag[] = [
+  CROSSWIND_FLAG,
   {
-    level: 'unverified',
-    text: 'Demonstrated crosswind: the TCDS gives 18 mph for the AA-1B. The POH has no demonstrated figure and mentions 13 mph elsewhere (the AA-1A figure). Check the placard or UK supplement.',
+    level: 'info',
+    text: 'The take-off and landing tables are for 1560 lb and standard temperature only.',
   },
   {
     level: 'info',
-    text: 'Take-off and landing tables exist only for 1560 lb and standard temperature. 1560 lb figures are used for every weight, which overstates distances at lower weights.',
-  },
-  {
-    level: 'info',
-    text: 'Below 1300 lb no source bounds the CG envelope. The app closes it at 1100 lb, the lowest weight on the POH chart (forward 75.0 in, aft 80.0 in).',
+    text: 'No source bounds the CG envelope below 1300 lb, so it is closed at 1100 lb (forward 75.0 in, aft 80.0 in), the lowest weight on the POH chart.',
   },
 ];
 
@@ -131,14 +133,14 @@ const perf: TypePerf = {
   tailwindRefSpeed: {
     kt: mphToKt(60),
     text: 'POH 2-4 and 3-3 give rotation at 60 to 65 MPH and no lift-off speed. 60 MPH, the lowest figure, is used: it gives the largest tailwind factor.',
-    flag: { level: 'unverified', text: 'Lift-off speed not stated in the POH; 60 MPH assumed for the tailwind factor.' },
+    flag: { level: 'unverified', text: 'The POH gives no lift-off speed, so the tailwind factor assumes 60 mph.' },
   },
   demonstratedCrosswind: {
     kt: mphToKt(crosswind.value_mph),
-    text: 'TCDS A11EA p7: 18 mph (AA-1B)',
-    flag: { level: 'unverified', text: crosswind.reason },
+    text: 'TCDS',
+    flag: CROSSWIND_FLAG,
     lowerKt: mphToKt(13),
-    lowerText: 'POH 3-6 mentions 13 MPH (the AA-1A\'s TCDS figure)',
+    lowerText: 'POH',
   },
   cruiseSpeedUnit: 'mph',
 };
@@ -149,7 +151,7 @@ export const AA1B: ReadyType = {
   name: 'Grumman AA-1B Trainer / TR-2',
   mgwLb: poh.limitations.max_weight_lb.value,
   mgwSource: [POH, TCDS],
-  basicWeightIncludes: 'unusable fuel (2 US gal) per the TCDS. Whether oil is included depends on the aircraft\'s schedule.',
+  basicWeightIncludes: 'unusable fuel (2 US gal). No oil is added, so it must also include full oil.',
   stations: [
     { id: 'seat1', label: 'pilot', kind: 'seat', armIn: seatArm, source: [{ text: 'POH 4-5; TCDS p5: both seats at 92.5 in' }] },
     { id: 'seat2', label: 'passenger', kind: 'seat', armIn: seatArm, source: [{ text: 'POH 4-5; TCDS p5: both seats at 92.5 in' }] },
