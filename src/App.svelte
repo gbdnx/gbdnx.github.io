@@ -9,6 +9,7 @@
   import { pressureAltitudeFt, isaDeviationC, densityAltitudeFt } from './lib/atmosphere';
   import { endurance, cruiseAltitudes, cruiseRowsAt, climbAllowanceUsg } from './lib/endurance';
   import { ageMinutes } from './lib/metar';
+  import { METAR_RELAY_URL } from './config';
   import { lbTo, toLb, usgTo, toUsg, mTo, toM, type Units } from './lib/units';
   import type { Flag } from './lib/model';
   import NumField from './components/NumField.svelte';
@@ -191,8 +192,11 @@
       status: mf?.ok ? fm.f(mf.usg, 'down') : S.notAssessed,
       detail: mf?.ok ? S.maxFuelLine(fm.fAlt(mf.usg, 'down'), S.limitedBy[mf.limitedBy]) : mf ? S.maxFuelReason(mf.reason) : '',
     });
-    items.push(perfItem('to', S.vTakeoff, toRes, toraM, S.tora));
-    items.push(perfItem('ld', S.vLanding, ldRes, ldaM, S.lda, !perf || !!perf.landing));
+    const toItem = perfItem('to', S.vTakeoff, toRes, toraM, S.tora);
+    const ldItem = perfItem('ld', S.vLanding, ldRes, ldaM, S.lda, !perf || !!perf.landing);
+    // The same reason twice reads as noise: Landing then shows its status alone.
+    if (ldItem.detail === toItem.detail) ldItem.detail = '';
+    items.push(toItem, ldItem);
     if (perf && !perf.demonstratedCrosswind && wind) {
       items.push({ key: 'xw', label: S.vCrosswind, tone: 'none', status: F.kt1(wind.crosswindKt), detail: S.crosswindNotPublished });
     }
@@ -445,7 +449,7 @@
         <p class="badge warnfill block">{S.noPerfForType}</p>
       {:else}
         <h3>{S.weather}</h3>
-        {#if app.airfield.metar && !app.airfield.metar.onSite}
+        {#if METAR_RELAY_URL && app.airfield.metar && !app.airfield.metar.onSite}
           <p class="caveat" role="note">
             {S.metarCaveat(app.airfield.metar.icao, app.airfield.metar.name, app.airfield.name, app.airfield.metar.distanceNm ? `${app.airfield.metar.distanceNm} nm` : null)}
           </p>
@@ -460,7 +464,7 @@
           {:else if app.metar.status === 'error'}
             <span>{app.metar.reason === 'no-station' ? S.noStation : S.metarError(app.metar.reason)}</span>
           {/if}
-          {#if app.airfield.metar}
+          {#if METAR_RELAY_URL && app.airfield.metar}
             <button type="button" onclick={() => app.refreshMetar()} disabled={app.metar.status === 'loading'}>{S.metarRefresh}</button>
           {/if}
         </div>

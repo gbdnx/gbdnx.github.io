@@ -217,7 +217,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       {
         level: 'unverified',
-        text: 'Published sources differ on runway names and lengths (operator site: 07/25 asphalt 500 m, 01/19 asphalt 610 m and grass 550 m; older orders: 08/26). A syndicate member\'s figures are used.',
+        text: 'Published sources differ on runway names and lengths (operator site: 07/25 asphalt 500 m, 01/19 asphalt 610 m and grass 550 m; older orders: 08/26). The app uses a syndicate member\'s figures.',
       },
     ],
     notes: [
@@ -264,7 +264,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       { level: 'unverified', text: 'No declared distances published. The operator gives an unlicensed 1280 x 46 m asphalt runway.' },
       { level: 'unverified', text: 'Elevation: 38 ft per the operator; one database gives 16 ft.' },
-      { level: 'unverified', text: 'One third party mentions a grass 05/23. The operator\'s page doesn\'t. The app leaves it out.' },
+      { level: 'unverified', text: 'The app leaves out a grass 05/23 that only one third party mentions.' },
     ],
     notes: ['Treat as PPR.'],
   },

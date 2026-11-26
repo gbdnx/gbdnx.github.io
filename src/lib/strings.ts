@@ -56,7 +56,7 @@ export const S = {
 
   // pending / incomplete
   typePending: (name: string) => `No flight manual data for the ${name} yet.`,
-  basicUnknown: 'Under Aircraft and airfields, enter the basic weight and arm from the weight schedule.',
+  basicUnknown: 'Enter the basic weight and arm under Aircraft and airfields.',
   noPerfForType: 'No performance data for this type yet.',
   noLandingTable: 'No landing table for this type.',
   stationArmUnknown: (names: string) => `No arm for ${names}. Enter the arms under Aircraft and airfields or leave those loads empty.`,
@@ -256,7 +256,7 @@ export const S = {
       case 'slope': {
         const s = p.slopePct as number;
         const known = p.known as boolean;
-        if (!known) return { name: 'Slope', detail: 'Not published: 0% used' };
+        if (!known) return { name: 'Slope', detail: '' };
         if (!p.signKnown) return { name: 'Slope', detail: `${fmt.pct(Math.abs(s))} of unknown direction: penalty applied` };
         const dir = s > 0 ? 'uphill' : s < 0 ? 'downhill' : 'level';
         const hurts = (p.penalisedPct as number) > 0;
