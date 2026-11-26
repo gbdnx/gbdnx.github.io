@@ -7,6 +7,7 @@ describe('saved state', () => {
     expect(parseSaved(null)).toEqual(defaultSaved());
     expect(parseSaved('{oops')).toEqual(defaultSaved());
     expect(parseSaved('{"v":2}')).toEqual(defaultSaved());
+    expect(parseSaved(JSON.stringify({ ...defaultSaved(), tab: 'nope' })).tab).toBe('wb');
   });
   it('round trip through a storage object', () => {
     const mem = new Map<string, string>();
@@ -14,6 +15,7 @@ describe('saved state', () => {
     const s = defaultSaved();
     s.units.weight = 'lb';
     s.theme = 'dark';
+    s.tab = 'fuel';
     s.last.loads = { seat1: 180 };
     s.last.fuelUsg = 15;
     s.aircraft = [{ ...PRESET_AIRCRAFT[0], id: 'mine', preset: undefined, basedOn: 'g-bdnx' }];
@@ -22,6 +24,7 @@ describe('saved state', () => {
     const back = loadSaved(st);
     expect(back.units.weight).toBe('lb');
     expect(back.theme).toBe('dark');
+    expect(back.tab).toBe('fuel');
     expect(back.last.loads).toEqual({ seat1: 180 });
     // Switched-off factors are never saved: a new session always starts with every factor on.
     expect('disabledTo' in back.last).toBe(false);
@@ -82,14 +85,16 @@ describe('export and import', () => {
   it('round trip', () => {
     const s = defaultSaved();
     s.aircraft = [{ ...PRESET_AIRCRAFT[0], id: 'mine', basedOn: 'g-bdnx', basicWeightLb: 1100 }];
-    s.runwayEntries = { 'kirkbride/10': { toraM: 1200, ldaM: 1200, slopePct: null } };
     const r = parseImport(JSON.stringify(makeExport(s, new Date('2026-11-26T12:00:00Z'))));
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.aircraft[0].basicWeightLb).toBe(1100);
-      expect(r.runwayEntries['kirkbride/10'].toraM).toBe(1200);
       expect(r.skipped).toBe(0);
     }
+  });
+  it('older files with runway entries still import', () => {
+    const r = parseImport(JSON.stringify({ kind: 'gbdnx-user-data', v: 1, aircraft: [], airfields: [], runwayEntries: { 'kirkbride/10': { toraM: 1200 } } }));
+    expect(r).toEqual({ ok: true, aircraft: [], airfields: [], skipped: 0 });
   });
   it('rejects other files', () => {
     expect(parseImport('not json')).toEqual({ ok: false, reason: 'not-json' });

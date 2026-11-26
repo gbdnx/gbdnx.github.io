@@ -41,6 +41,13 @@ export const S = {
     rpm: 'rpm',
   },
 
+  // tabs
+  tabsLabel: 'Sections',
+  tabWb: 'Weight and balance',
+  tabPerf: 'Take-off and landing',
+  tabFuel: 'Fuel',
+  tabManage: 'Aircraft and airfields',
+
   // pickers
   aircraft: 'Aircraft',
   airfield: 'Airfield',
@@ -122,7 +129,6 @@ export const S = {
   maxFuelLine: (v: string, by: string) => (by ? `${v} · limited by ${by}` : v),
 
   // weight and balance detail
-  wbDetail: 'Weight and balance',
   colItem: 'Item',
   colWeight: 'Weight',
   colArm: 'Arm',
@@ -141,7 +147,6 @@ export const S = {
   basicIncludes: (s: string) => `Basic weight must include ${s}`,
 
   // performance detail
-  perfDetail: 'Take-off and landing',
   weather: 'Weather',
   qnh: 'QNH',
   oat: 'Temperature',
@@ -159,7 +164,6 @@ export const S = {
   metarLoading: 'Fetching weather',
   metarError: (r: Extract<MetarFetch, { ok: false }>['reason']): string =>
     ({
-      'no-relay': '',
       'bad-station': 'This airfield\'s weather station code isn\'t recognised. Enter the weather by hand.',
       offline: 'Couldn\'t get the weather. Enter it by hand.',
       http: 'Couldn\'t get the weather. Enter it by hand.',
@@ -185,9 +189,10 @@ export const S = {
   isaDev: 'ISA deviation',
   tora: 'TORA',
   lda: 'LDA',
-  declared: 'Declared distances',
-  ddEnteredByYou: 'your entry',
   ddEnter: 'Enter the current TORA and LDA from the airfield.',
+  edited: 'Edited',
+  headingBand: (deg: number) => `±${deg}°`,
+  resetRunway: 'Reset to airfield data',
   heading: 'Runway heading',
   headwind: 'Headwind',
   tailwind: 'Tailwind',
@@ -333,31 +338,28 @@ export const S = {
   removeRunway: 'Remove runway',
   exportData: 'Export to file',
   importData: 'Import from file',
-  exportHint: 'Share your aircraft, airfields and runway entries with the group.',
+  exportHint: 'Send the file to another pilot to import.',
   importDone: (n: number, skipped: number) => `Imported ${n}.${skipped ? ` Skipped ${skipped} invalid.` : ''}`,
   importBad: { 'not-json': 'That file didn\'t come from this app.', 'wrong-kind': 'That file didn\'t come from this app.' } as const,
   copyOf: (n: string) => `${n} (copy)`,
 
-  // sources and flags
-  showSources: 'Sources and notes',
-  unverified: 'UNVERIFIED',
-  toCheck: (n: number) => `${n} to check`,
-  placeholder: 'PLACEHOLDER',
-  note: 'Note',
+  // sources
+  sources: 'Sources',
 
   // about
-  about: 'How it works and sources',
+  about: 'How it works',
   aboutBody: [
     'Weight and balance: the schedule\'s basic weight, each load at its arm and the usable fuel. The CG must stay inside the envelope from the loaded point down to zero usable fuel.',
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
     'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. If the runway heading is uncertain or the wind varies, the app takes the worst case.',
+    'Runway: edits on the Take-off and landing tab are lost when you reload or close the page. To keep them, edit the airfield under Aircraft and airfields.',
     'Endurance: how long the fuel lasts after taxi, take-off and climb. The app uses the higher of the POH cruise fuel flow and your planning burn.',
     'Data stays in this browser.',
   ],
   aboutSources: 'Documents',
   aboutSourceList: [
-    { text: 'Grumman American AA-1B Trainer and Tr2 Owner\'s Manual (1975; tables checked against the 1979 reissue)', url: 'https://yankee-aviation.com/docs/AA1B%20POH.pdf' },
+    { text: 'Gulfstream American Owner\'s Manual, Model AA-1B Trainer and Tr2, AA1B-137-3 reissue (Jan 1979)', url: 'https://yankee-aviation.com/docs/AA1B%20POH%20w:DMA%20AUX%20Fuel.pdf' },
     { text: 'FAA Type Certificate Data Sheet A11EA (AA-1 series)', url: 'https://library.grumman-parts.com/wp-content/uploads/2014/04/A11EA.pdf' },
     { text: 'FAA Type Certificate Data Sheet 3A19 (Cessna 150 series)', url: 'https://resources.univair.com/docs/tcds-for-cessna' },
     { text: 'FAA Type Certificate Data Sheet A13EU (Reims F150 series)', url: 'https://cessna150152club.org/wp-content/uploads/2023/01/Reims-150.pdf' },
@@ -366,7 +368,8 @@ export const S = {
     { text: 'CAA SafetySense 12, Strip Flying', url: 'https://www.caa.co.uk/media/lpwhsrfn/safetysense12-strip-flying.pdf' },
     { text: 'UK AIP (NATS)', url: 'https://nats-uk.ead-it.com/cms-nats/opencms/en/Publications/AIP/' },
     { text: 'UK CAA aircraft register (G-INFO)', url: 'https://www.caa.co.uk/aircraft-register/g-info/search-g-info/' },
-    { text: 'Weather: aviationweather.gov', url: 'https://aviationweather.gov/' },
+    { text: 'SkyDemon (Eshott runways, Nov 2026)', url: 'https://www.skydemon.aero/' },
+    { text: 'Weather: METARs from metar.vatsim.net', url: 'https://metar.vatsim.net/' },
   ],
 
   saveFailed: 'Couldn\'t save. Changes will be lost when you close this page.',

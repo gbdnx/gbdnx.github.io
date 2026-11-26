@@ -4,7 +4,8 @@
 import { PRESET_AIRCRAFT, PRESET_AIRFIELDS } from '../data/presets';
 import { typeById } from '../data/types';
 import { fetchMetar, type Metar, type MetarFetch } from './metar';
-import { isReady, type Aircraft, type Airfield, type ReadyType, type Runway } from './model';
+import { isReady, type Aircraft, type Airfield, type ReadyType, type Runway, type Surface } from './model';
+import { effectiveRunway, hasChanges, setChange, type AirfieldChanges, type RunwayField } from './runway';
 import { effectiveList, loadSaved, save, type Saved } from './storage';
 
 import type { FactorId } from './performance';
@@ -38,7 +39,11 @@ class AppState {
   typed = $state<Record<string, boolean>>({});
   metar = $state<MetarState>({ status: 'idle' });
   now = $state(Date.now());
+  /** Runway parameter changes by airfield id. Session only. */
+  changes = $state<Record<string, AirfieldChanges>>({});
   private metarSeq = 0;
+  /** Station whose METAR filled the weather fields. */
+  private filledFrom: string | null = null;
 
   aircraftList = $derived(effectiveList(PRESET_AIRCRAFT, this.saved.aircraft));
   airfieldList = $derived(effectiveList(PRESET_AIRFIELDS, this.saved.airfields));
@@ -65,8 +70,13 @@ class AppState {
     return entered !== undefined ? entered : (this.aircraft.planningBurnUsgPerHr ?? null);
   });
 
-  runwayKey = $derived(this.runway ? `${this.airfield.id}/${this.runway.id}` : '');
-  runwayEntry = $derived(this.saved.runwayEntries[this.runwayKey] ?? { toraM: null, ldaM: null, slopePct: null });
+  airfieldChanges = $derived(this.changes[this.airfield.id]);
+  /** Runway parameters every calculation uses: airfield data plus this session's changes. */
+  eff = $derived(this.runway ? effectiveRunway(this.airfield, this.runway, this.airfieldChanges) : null);
+  elevationFt = $derived(
+    this.eff ? this.eff.elevationFt : this.airfieldChanges?.elevationFt !== undefined ? this.airfieldChanges.elevationFt : this.airfield.elevationFt,
+  );
+  changed = $derived(hasChanges(this.airfieldChanges));
 
   persist() {
     this.saveOk = save($state.snapshot(this.saved) as Saved);
@@ -81,6 +91,15 @@ class AppState {
   resetPlanningBurn(aircraftId: string) {
     const { [aircraftId]: _drop, ...rest } = this.saved.last.planningBurnUsgPerHr;
     this.saved.last.planningBurnUsgPerHr = rest;
+  }
+
+  setRunwayValue(field: RunwayField, value: number | Surface | null) {
+    this.changes[this.airfield.id] = setChange(this.airfield, this.runway, this.airfieldChanges, field, value);
+  }
+
+  resetRunway() {
+    const { [this.airfield.id]: _drop, ...rest } = this.changes;
+    this.changes = rest;
   }
 
   selectAircraft(id: string) {
@@ -99,13 +118,25 @@ class AppState {
     this.typed[field] = true;
   }
 
+  /** Another station's weather must not stay in the fields: clear what a METAR filled. */
+  private clearFilled() {
+    for (const k of Object.keys(this.weather) as (keyof Weather)[]) {
+      if (this.typed[k]) continue;
+      if (k === 'windVrb') this.weather.windVrb = false;
+      else this.weather[k] = null;
+    }
+    this.filledFrom = null;
+  }
+
   async refreshMetar() {
     const station = this.airfield.metar?.icao ?? null;
     const seq = ++this.metarSeq;
     if (!station) {
+      if (this.filledFrom !== null) this.clearFilled();
       this.metar = { status: 'error', station: null, reason: 'no-station' };
       return;
     }
+    if (this.filledFrom !== null && this.filledFrom !== station) this.clearFilled();
     this.metar = { status: 'loading', station };
     const r = await fetchMetar(station);
     if (seq !== this.metarSeq) return; // a newer request (airfield changed) wins
@@ -114,6 +145,7 @@ class AppState {
       return;
     }
     this.metar = { status: 'ok', station, metar: r.metar };
+    this.filledFrom = station;
     const m = r.metar;
     const fill = <K extends keyof Weather>(k: K, v: Weather[K]) => {
       if (!this.typed[k]) this.weather[k] = v;

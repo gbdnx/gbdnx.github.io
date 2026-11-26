@@ -1,8 +1,7 @@
 // Deployment settings.
 
 /**
- * Base URL of the METAR relay (the Cloudflare Worker in worker/), without a trailing slash, for
- * example 'https://gbdnx-metar.<account>.workers.dev'. Empty: the app does not fetch weather and
- * pilots enter it by hand.
+ * Where the app gets a METAR. `{ICAO}` is replaced by the station code. The service must return the
+ * raw METAR line as plain text and send Access-Control-Allow-Origin.
  */
-export const METAR_RELAY_URL = '';
+export const METAR_URL = 'https://metar.vatsim.net/{ICAO}';

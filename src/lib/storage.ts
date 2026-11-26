@@ -9,6 +9,9 @@ export const EXPORT_KIND = 'gbdnx-user-data';
 
 export type Theme = 'system' | 'dark' | 'light';
 
+export const TABS = ['wb', 'perf', 'fuel', 'manage'] as const;
+export type TabId = (typeof TABS)[number];
+
 export interface LastInputs {
   aircraftId: string | null;
   airfieldId: string | null;
@@ -35,10 +38,10 @@ export interface Saved {
   v: 1;
   units: Units;
   theme: Theme;
+  /** The tab last shown. */
+  tab: TabId;
   aircraft: Aircraft[];
   airfields: Airfield[];
-  /** Declared distances and slopes the user entered for runways, keyed `${airfieldId}/${runwayId}`. */
-  runwayEntries: Record<string, { toraM: number | null; ldaM: number | null; slopePct: number | null }>;
   /** Performance variant (propeller) per aircraft id. */
   variants: Record<string, string>;
   last: LastInputs;
@@ -65,9 +68,9 @@ export function defaultSaved(): Saved {
     v: 1,
     units: { ...DEFAULT_UNITS },
     theme: 'system',
+    tab: 'wb',
     aircraft: [],
     airfields: [],
-    runwayEntries: {},
     variants: {},
     last: { ...DEFAULT_LAST, loads: {}, planningBurnUsgPerHr: {} },
   };
@@ -210,13 +213,9 @@ export function parseSaved(raw: string | null): Saved {
     distance: u.distance === 'ft' ? 'ft' : 'm',
   };
   d.theme = x.theme === 'dark' || x.theme === 'light' ? x.theme : 'system';
+  d.tab = (TABS as readonly unknown[]).includes(x.tab) ? (x.tab as TabId) : 'wb';
   d.aircraft = Array.isArray(x.aircraft) ? x.aircraft.map(validateAircraft).filter((a): a is Aircraft => !!a) : [];
   d.airfields = Array.isArray(x.airfields) ? x.airfields.map(validateAirfield).filter((a): a is Airfield => !!a) : [];
-  if (isObj(x.runwayEntries)) {
-    for (const [k, v] of Object.entries(x.runwayEntries)) {
-      if (isObj(v)) d.runwayEntries[k] = { toraM: numOrNull(v.toraM), ldaM: numOrNull(v.ldaM), slopePct: numOrNull(v.slopePct) };
-    }
-  }
   if (isObj(x.variants)) for (const [k, v] of Object.entries(x.variants)) if (typeof v === 'string') d.variants[k] = v;
   if (isObj(x.last)) {
     const l = x.last;
@@ -274,7 +273,6 @@ export interface ExportFile {
   exportedAt: string;
   aircraft: Aircraft[];
   airfields: Airfield[];
-  runwayEntries: Saved['runwayEntries'];
 }
 
 export function makeExport(s: Saved, now = new Date()): ExportFile {
@@ -284,12 +282,11 @@ export function makeExport(s: Saved, now = new Date()): ExportFile {
     exportedAt: now.toISOString(),
     aircraft: s.aircraft,
     airfields: s.airfields,
-    runwayEntries: s.runwayEntries,
   };
 }
 
 export type ImportResult =
-  | { ok: true; aircraft: Aircraft[]; airfields: Airfield[]; runwayEntries: Saved['runwayEntries']; skipped: number }
+  | { ok: true; aircraft: Aircraft[]; airfields: Airfield[]; skipped: number }
   | { ok: false; reason: 'not-json' | 'wrong-kind' };
 
 export function parseImport(text: string): ImportResult {
@@ -304,13 +301,8 @@ export function parseImport(text: string): ImportResult {
   const rawF = Array.isArray(x.airfields) ? x.airfields : [];
   const aircraft = rawA.map(validateAircraft).filter((a): a is Aircraft => !!a);
   const airfields = rawF.map(validateAirfield).filter((a): a is Airfield => !!a);
-  const runwayEntries: Saved['runwayEntries'] = {};
-  if (isObj(x.runwayEntries)) {
-    for (const [k, v] of Object.entries(x.runwayEntries)) {
-      if (isObj(v)) runwayEntries[k] = { toraM: numOrNull(v.toraM), ldaM: numOrNull(v.ldaM), slopePct: numOrNull(v.slopePct) };
-    }
-  }
-  return { ok: true, aircraft, airfields, runwayEntries, skipped: rawA.length + rawF.length - aircraft.length - airfields.length };
+  // Files from earlier versions may carry runway entries: they are ignored.
+  return { ok: true, aircraft, airfields, skipped: rawA.length + rawF.length - aircraft.length - airfields.length };
 }
 
 /** Items in `incoming` replace items with the same id; the rest are appended. */

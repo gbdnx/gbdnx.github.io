@@ -1,5 +1,0 @@
-# METAR relay for the G-BDNX app. Deploy with: npx wrangler deploy (from this folder).
-name = "gbdnx-metar"
-main = "src/index.js"
-compatibility_date = "2026-11-01"
-workers_dev = true

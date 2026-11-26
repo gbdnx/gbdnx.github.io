@@ -4,6 +4,10 @@ A static web app for the Eshott Grumman group (G-BDNX, Grumman AA-1B) and the ot
 It works out weight and balance, maximum fuel, endurance, and take-off and landing distances against the
 selected runway. It runs in the browser, installs as an app and works offline.
 
+The aircraft, airfield and runway pickers and the verdict sit at the top. The rest is in four tabs: Weight
+and balance, Take-off and landing, Fuel, and Aircraft and airfields. Sources and How it works are at the
+bottom, closed.
+
 It does not replace the aircraft's flight manual or weight schedule. The commander is responsible for the
 flight.
 
@@ -21,21 +25,27 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
   separate line that can be switched off for the session, and with any factor off there is no GO.
 - **Wind**: head, tail and crosswind for the runway. Headwind credit uses the mean wind but tailwind and
   crosswind use the gust. METAR variation sectors and uncertain runway headings use the worst case.
-- **Endurance**: from the higher of the manual's cruise table fuel flow and the aircraft's planning fuel burn, with a reserve and a taxi, take-off and climb allowance.
-- **Weather**: fetches the METAR for the airfield's station through a small relay (see below). Fields the
-  pilot has typed in are never overwritten. Without the relay, weather is entered by hand.
+- **Runway parameters**: elevation, runway heading, surface, TORA, LDA and slope for the selected runway,
+  filled from the airfield data. Changes made on the Take-off and landing tab last for the session, are
+  marked "Edited" and are used in every calculation. "Reset to airfield data" undoes them.
+- **Endurance**: from the higher of the manual's cruise table fuel flow and the aircraft's planning fuel
+  burn, with a reserve and a taxi, take-off and climb allowance. US gal or litres.
+- **Weather**: fetches the raw METAR for the airfield's station from https://metar.vatsim.net (on load,
+  when the airfield changes and on Refresh) and fills QNH, temperature and wind. Fields the pilot has typed
+  in are never overwritten. The URL is `METAR_URL` in `src/config.ts`. Offline, weather is entered by hand.
 - **Your data**: add, edit, copy or delete aircraft and airfields. Stored in the browser only. Export and
   import a JSON file to share with the group.
 
 ## Data sources
 
-All figures carry their source in the app ("Sources and notes"). The research files are in `research/`:
+All figures carry their source in the app ("Sources", at the bottom). The research files are in `research/`:
 
-- `aa1b-poh.json`, `aa1b-poh-notes.md`: Grumman AA-1B Trainer / Tr2 Owner's Manual (1975, checked against
-  the 1979 reissue), https://yankee-aviation.com/docs/AA1B%20POH.pdf ; FAA TCDS A11EA,
-  https://library.grumman-parts.com/wp-content/uploads/2014/04/A11EA.pdf
+- `aa1b-poh.json`, `aa1b-poh-notes.md`: Gulfstream American Owner's Manual, Model AA-1B Trainer and Tr2,
+  AA1B-137-3 reissue (Jan 1979), bundled with the Dallas Metroplex Aviation auxiliary fuel supplement,
+  https://yankee-aviation.com/docs/AA1B%20POH%20w:DMA%20AUX%20Fuel.pdf ; FAA TCDS A11EA where the POH is
+  silent, https://library.grumman-parts.com/wp-content/uploads/2014/04/A11EA.pdf
 - `c150-poh.json`, `c150-poh-notes.md`: Cessna 150E / Reims F150F / F150H. FAA TCDS 3A19 and A13EU; owner's
-  manual tables as recorded there, with their UNVERIFIED flags.
+  manual tables as recorded there.
 - `fr172e-poh.json`, `fr172e-poh-notes.md`: Reims FR172E. FAA TCDS A18EU (weight and balance only; no
   performance data).
 - UK CAA SafetySense 09, Weight, Balance and Performance (Aug 2024),
@@ -43,8 +53,11 @@ All figures carry their source in the app ("Sources and notes"). The research fi
   12, Strip Flying (May 2024), https://www.caa.co.uk/media/lpwhsrfn/safetysense12-strip-flying.pdf
 - `aircraft.json`: UK CAA register (G-INFO), https://www.caa.co.uk/aircraft-register/g-info/search-g-info/
 - `airfields.json`, `data-notes.md`: UK AIP (AIRAC 26 Nov 2026), https://nats-uk.ead-it.com/cms-nats/opencms/en/Publications/AIP/ ,
-  and operator pages. Eshott runways come from a syndicate member (Nov 2026).
-- Weather: https://aviationweather.gov/
+  and operator pages.
+- Eshott runways: SkyDemon (Nov 2026). Unlicensed: no declared distances are
+  published, so the app uses the full length as TORA and LDA. The table is `ESHOTT_RUNWAYS` in
+  `src/data/presets.ts`.
+- Weather: https://metar.vatsim.net/
 
 The source PDFs are copyright and are not in the repository.
 
@@ -70,22 +83,6 @@ are in `src/lib/strings.ts`. Source notes and flags are with the data in `src/da
 
 Pushing to `main` runs `.github/workflows/deploy.yml`: tests, build, then GitHub Pages
 (`actions/deploy-pages`). In the repository settings, set Pages to deploy from GitHub Actions.
-
-## METAR relay (Cloudflare Worker)
-
-aviationweather.gov sends no CORS header and the browser cannot read it directly. `worker/` holds a small
-Cloudflare Worker that relays `GET /metar?ids=XXXX` (one 4-letter ICAO id) to
-`https://aviationweather.gov/api/data/metar?ids=XXXX&format=json`, adds `Access-Control-Allow-Origin` for
-`https://gbdnx.github.io` and `http://localhost:*`, and caches for about 5 minutes.
-
-```sh
-cd worker
-npx wrangler login
-npx wrangler deploy
-```
-
-Then put the worker's URL (for example `https://gbdnx-metar.<account>.workers.dev`) in
-`METAR_RELAY_URL` in `src/config.ts` and push. While it is empty the app uses manual weather entry.
 
 ## Licence
 

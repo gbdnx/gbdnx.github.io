@@ -84,7 +84,6 @@
     } else {
       app.saved.aircraft = mergeById(app.saved.aircraft, r.aircraft);
       app.saved.airfields = mergeById(app.saved.airfields, r.airfields);
-      app.saved.runwayEntries = { ...app.saved.runwayEntries, ...r.runwayEntries };
       importMsg = S.importDone(r.aircraft.length + r.airfields.length, r.skipped);
     }
     if (fileInput) fileInput.value = '';
