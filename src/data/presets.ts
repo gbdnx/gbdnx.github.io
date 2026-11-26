@@ -3,7 +3,7 @@
 // research/data-notes.md for the full trail). Nothing here is invented: unknown values are null and
 // the UI asks for them.
 
-import type { Aircraft, Airfield, Flag, Runway, SourceNote } from '../lib/model';
+import type { Aircraft, Airfield, Flag, Runway, SourceNote, Surface } from '../lib/model';
 import { LITRES_PER_USG } from '../lib/units';
 
 const ginfo = (id: number): SourceNote => ({
@@ -17,7 +17,7 @@ const CESSNA_PLACEHOLDER: Flag = {
 };
 const PROP_DCM: Flag = {
   level: 'unverified',
-  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app uses the cruise table for that propeller. Check which table the aircraft\'s own manual carries.',
+  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app defaults to the cruise table for that propeller. Check which table the aircraft\'s own manual carries.',
 };
 
 export const PRESET_AIRCRAFT: Aircraft[] = [
@@ -29,7 +29,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     basicArmIn: 73.54,
     basicMomentLbIn: 80730,
     variantId: 'climb',
-    // 23 L/h (syndicate figure, Nov 2026): the POH's C2C fuel flows understate the L2C's burn.
+    // 23 L/h planning burn: the POH's O-235-C2C fuel flows understate the O-235-L2C's burn.
     planningBurnUsgPerHr: 23 / LITRES_PER_USG,
     preset: true,
     source: [
@@ -42,7 +42,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     flags: [
       {
         level: 'info',
-        text: 'The McCauley 1A105/SCM7154 propeller (G-INFO) sits between the POH\'s 71/53 climb and 71/57 cruise propellers. The climb-propeller tables are the closer match (syndicate member, Nov 2026).',
+        text: 'G-INFO gives a McCauley 1A105/SCM7154 propeller (71/54). The POH has tables for the 71/53 climb and 71/57 cruise propellers. The app defaults to the climb-propeller tables.',
       },
       {
         level: 'info',
@@ -161,9 +161,8 @@ function aipRunway(
   };
 }
 
-const ESHOTT_OWNER: SourceNote = {
-  text: 'Syndicate member, Nov 2026. No declared distances are published. The app uses full length as TORA and LDA both ways.',
-};
+const ESHOTT_SKYDEMON: SourceNote = { text: 'SkyDemon, Nov 2026.' };
+const ESHOTT_DD: SourceNote = { text: 'Unlicensed: no declared distances published. Full length used for TORA and LDA.' };
 const ESHOTT_OP: SourceNote = { text: 'Eshott Airfield pilot information (elevation, circuit, boundary fence)', url: 'https://eshottairfield.com/pilot-info' };
 const ESHOTT_ORDERS: SourceNote = {
   text: 'Older flying order book, undated, mentions 2018 (obstacles)',
@@ -199,6 +198,21 @@ const SHERBURN_0119: Flag = {
   text: 'The AIP gives a 28 m displaced threshold at each end of 01/19, but publishes LDA 553 m for 01 (equal to its TORA) and 525 m for 19. The lower 525 m is used for both until the club confirms.',
 };
 
+// ---------------------------------------------------------------- Eshott runways
+// Lengths in metres, one line per runway direction (SkyDemon, Nov 2026).
+// Eshott is unlicensed and publishes no declared distances, so TORA and LDA are the full length.
+// Null makes the app ask the pilot. Headings come from the designators; slope isn't published.
+const ESHOTT_RUNWAYS: { id: string; designator: string; surface: Surface; toraM: number | null; ldaM: number | null }[] = [
+  { id: '01', designator: '01', surface: 'paved', toraM: 610, ldaM: 610 },
+  { id: '19', designator: '19', surface: 'paved', toraM: 610, ldaM: 610 },
+  { id: '07', designator: '07', surface: 'paved', toraM: 550, ldaM: 550 },
+  { id: '25', designator: '25', surface: 'paved', toraM: 550, ldaM: 550 },
+  { id: '01G', designator: '01G', surface: 'grass', toraM: 610, ldaM: 610 },
+  { id: '19G', designator: '19G', surface: 'grass', toraM: 610, ldaM: 610 },
+  { id: '07G', designator: '07G', surface: 'grass', toraM: 400, ldaM: 400 },
+  { id: '25G', designator: '25G', surface: 'grass', toraM: 400, ldaM: 400 },
+];
+
 export const PRESET_AIRFIELDS: Airfield[] = [
   {
     id: 'eshott',
@@ -207,21 +221,20 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     elevationFt: 197,
     metar: { icao: 'EGNT', name: 'Newcastle', onSite: false, distanceNm: 15 },
     preset: true,
-    runways: [
-      designatorRunway('01', 'paved', { toraM: 610, ldaM: 610, ddTrusted: true, source: [ESHOTT_OWNER] }),
-      designatorRunway('19', 'paved', { toraM: 610, ldaM: 610, ddTrusted: true, source: [ESHOTT_OWNER] }),
-      designatorRunway('07', 'grass', { toraM: 550, ldaM: 550, ddTrusted: true, source: [ESHOTT_OWNER] }),
-      designatorRunway('25', 'grass', { toraM: 550, ldaM: 550, ddTrusted: true, source: [ESHOTT_OWNER] }),
-    ],
-    source: [ESHOTT_OWNER, ESHOTT_OP, ESHOTT_ORDERS, AWC],
-    flags: [
-      {
-        level: 'unverified',
-        text: 'Published sources differ on runway names and lengths (operator site: 07/25 asphalt 500 m, 01/19 asphalt 610 m and grass 550 m; older orders: 08/26). The app uses a syndicate member\'s figures.',
-      },
-    ],
+    runways: ESHOTT_RUNWAYS.map((r) =>
+      designatorRunway(r.id, r.surface, {
+        designator: r.designator,
+        toraM: r.toraM,
+        ldaM: r.ldaM,
+        ddTrusted: r.toraM !== null && r.ldaM !== null,
+        source: [ESHOTT_SKYDEMON, ESHOTT_DD],
+      }),
+    ),
+    source: [ESHOTT_SKYDEMON, ESHOTT_DD, ESHOTT_OP, ESHOTT_ORDERS, AWC],
+    flags: [],
     notes: [
-      'Unlicensed. PPR 01670 787 881.',
+      'PPR 01670 787 881.',
+      'Circuits: left-hand on 01 and 25, right-hand on 19 and 07.',
       'Be above 20 ft at the boundary fences (operator page).',
       'Older orders list trees of 20 to 35 ft close to several thresholds and a fence 25 m before one.',
     ],

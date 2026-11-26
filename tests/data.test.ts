@@ -179,14 +179,19 @@ describe('presets', () => {
       }
     }
   });
-  it('Eshott: EGNT with the caveat, owner-supplied runways', () => {
+  it('Eshott: EGNT with the caveat, 01/19 and 07/25 each paved and grass, full length (SkyDemon)', () => {
     const e = PRESET_AIRFIELDS.find((a) => a.id === 'eshott')!;
     expect(e.metar).toMatchObject({ icao: 'EGNT', onSite: false });
-    expect(e.runways.map((r) => [r.id, r.surface, r.toraM, r.ldaM, r.headingDeg])).toEqual([
-      ['01', 'paved', 610, 610, 10],
-      ['19', 'paved', 610, 610, 190],
-      ['07', 'grass', 550, 550, 70],
-      ['25', 'grass', 550, 550, 250],
+    expect(e.elevationFt).toBe(197);
+    expect(e.runways.map((r) => [r.id, r.designator, r.surface, r.headingDeg, r.toraM, r.ldaM, r.ddTrusted])).toEqual([
+      ['01', '01', 'paved', 10, 610, 610, true],
+      ['19', '19', 'paved', 190, 610, 610, true],
+      ['07', '07', 'paved', 70, 550, 550, true],
+      ['25', '25', 'paved', 250, 550, 550, true],
+      ['01G', '01G', 'grass', 10, 610, 610, true],
+      ['19G', '19G', 'grass', 190, 610, 610, true],
+      ['07G', '07G', 'grass', 70, 400, 400, true],
+      ['25G', '25G', 'grass', 250, 400, 400, true],
     ]);
     for (const r of e.runways) expect(r.slopePct).toBeNull();
   });

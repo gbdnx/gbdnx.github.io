@@ -50,16 +50,16 @@ export const FR172E: ReadyType = {
   basicWeightIncludes:
     'unusable fuel (6 US gal, 36 lb at +46) and full oil.',
   stations: [
-    { id: 'seat1', label: 'pilot', kind: 'seat', armIn: front.arm_in!, source: [{ text: 'TCDS A18EU p2: front seats at +36 (single point, UNVERIFIED)' }] },
-    { id: 'seat2', label: 'front passenger', kind: 'seat', armIn: front.arm_in!, source: [{ text: 'TCDS A18EU p2: front seats at +36 (single point, UNVERIFIED)' }] },
-    { id: 'rear', label: 'rear passengers', kind: 'seat', armIn: rear.arm_in!, source: [{ text: 'TCDS A18EU p2: rear seats at +70 (single point, UNVERIFIED)' }] },
+    { id: 'seat1', label: 'pilot', kind: 'seat', armIn: front.arm_in!, source: [{ text: 'TCDS A18EU p2: front seats at 36 in' }] },
+    { id: 'seat2', label: 'front passenger', kind: 'seat', armIn: front.arm_in!, source: [{ text: 'TCDS A18EU p2: front seats at 36 in' }] },
+    { id: 'rear', label: 'rear passengers', kind: 'seat', armIn: rear.arm_in!, source: [{ text: 'TCDS A18EU p2: rear seats at 70 in' }] },
     {
       id: 'baggage',
       label: 'baggage',
       kind: 'baggage',
       armIn: baggage.arm_in!,
       maxLb: baggage.max_lb ?? undefined,
-      source: [{ text: 'TCDS A18EU p2: 120 lb at +95. The required placard says 200 lb (UNVERIFIED conflict).' }],
+      source: [{ text: 'TCDS A18EU p2: 120 lb at 95 in' }],
     },
   ],
   fuel: {

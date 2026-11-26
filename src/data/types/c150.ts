@@ -1,7 +1,7 @@
 // Cessna 150E, Reims F150F and Reims F150H. Built from research/c150-poh.json: weight and balance
 // limits from FAA TCDS 3A19 and A13EU; performance only where the notes say a table belongs to the
 // model. Nothing is borrowed from a neighbouring model unless the research file says so, and then it
-// carries its UNVERIFIED flag.
+// carries a note saying so.
 
 import data from '../../../research/c150-poh.json';
 import type { ClimbRow, CruiseRow, Flag, PerfVariant, ReadyType, SourceNote, Station, TakeoffTable, TypePerf } from '../../lib/model';
