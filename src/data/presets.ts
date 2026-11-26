@@ -11,9 +11,13 @@ const ginfo = (id: number): SourceNote => ({
   url: `https://ginfoapi.caa.co.uk/api/aircraft/details/${id}`,
 });
 
-const CESSNA_PLACEHOLDER: Flag = {
-  level: 'placeholder',
-  text: 'G-INFO publishes no empty weight or CG for this aircraft.',
+// Cessna R172E (T-41C) flight handbook D563-13, p3-5 sample loading problem: licensed empty weight
+// 1443 lb, moment/1000 54.1; oil 19 lb, moment/1000 -0.4. Same airframe arms as TCDS A18EU (seats 36
+// and 70, baggage 95, fuel 47.8 against 48). The T-41C has a fixed-pitch propeller, the FR172E a
+// constant-speed one.
+const R172E_HANDBOOK: SourceNote = {
+  text: 'Cessna R172E (Air Force Model T-41C) Flight Handbook, D563-13, p3-5 sample loading problem',
+  url: 'https://data.ntsb.gov/Docket/Document/docBLOB?ID=40205132&FileExtension=.PDF&FileName=Cessna+Model+R172E+Flight+Handbook-Master.PDF',
 };
 const PROP_DCM: Flag = {
   level: 'unverified',
@@ -101,12 +105,12 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     id: 'g-awcn',
     registration: 'G-AWCN',
     typeId: 'fr172e',
-    basicWeightLb: null,
+    basicWeightLb: 1462,
     basicArmIn: null,
-    basicMomentLbIn: null,
+    basicMomentLbIn: 53700,
     preset: true,
-    source: [ginfo(1549)],
-    flags: [CESSNA_PLACEHOLDER],
+    source: [ginfo(1549), R172E_HANDBOOK],
+    flags: [{ level: 'placeholder', text: 'Basic weight comes from the example aircraft in the Cessna R172E (T-41C) flight handbook (1443 lb empty plus 19 lb oil). That aircraft has a fixed-pitch propeller. Enter G-AWCN\'s own weight schedule under Change aircraft.' }],
     notes: ['Reims Cessna FR172E Rocket, serial 0020, built 1968. G-INFO MTOM 1134 kg.'],
   },
 ];

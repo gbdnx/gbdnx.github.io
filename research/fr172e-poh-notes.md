@@ -92,7 +92,13 @@ baggage (see below) and a few governor and propeller part numbers.
 
 1. Treat G-AWCN as **W&B only**. With `performance_available: false`, the take-off and landing checks should
    be disabled or show "no POH data", not fall back to another aircraft.
-2. The W&B inputs that still need G-AWCN's own schedule are: basic weight and arm, whether oil is included,
+2. Placeholder basic weight until the schedule arrives: 1462 lb, moment 53,700 lb-in (arm 36.73 in). That is
+   the sample airplane in the Cessna R172E (Air Force Model T-41C) Flight Handbook, D563-13, p3-5 (licensed
+   empty weight 1443 lb at moment/1000 54.1, plus 19 lb oil at -0.4), from the NTSB docket copy:
+   https://data.ntsb.gov/Docket/Document/docBLOB?ID=40205132&FileExtension=.PDF&FileName=Cessna+Model+R172E+Flight+Handbook-Master.PDF
+   Its loading arms match TCDS A18EU (seats 36 and 70, baggage 95, fuel 47.8) and its envelope has the same
+   1950 lb utility kink. The T-41C has a fixed-pitch propeller and the FR172E a constant-speed one.
+   The W&B inputs that still need G-AWCN's own schedule are: basic weight and arm, whether oil is included,
    seat arms, and the baggage limit placarded in the aircraft.
 3. The `uk_caa_performance_factors` block is copied from `aa1b-poh.json` so both files share a shape. With no
    POH distances to factor, it does nothing for this aircraft yet.

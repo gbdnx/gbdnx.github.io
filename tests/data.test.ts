@@ -165,7 +165,7 @@ describe('presets', () => {
     expect([basic('g-atrm').basicWeightLb, basic('g-atrm').basicArmIn]).toEqual([1049, 32.37]);
     expect([basic('g-awuj').basicWeightLb, basic('g-awuj').basicArmIn]).toEqual([1049, 32.37]);
     expect([basic('g-aszu').basicWeightLb, basic('g-aszu').basicArmIn]).toEqual([1049, 32.37]);
-    expect(basic('g-awcn').basicWeightLb).toBeNull();
+    expect([basic('g-awcn').basicWeightLb, basic('g-awcn').basicMomentLbIn]).toEqual([1462, 53700]);
   });
   it('each Cessna gets its own model', () => {
     const ty = (id: string) => PRESET_AIRCRAFT.find((a) => a.id === id)!.typeId;

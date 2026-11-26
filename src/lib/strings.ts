@@ -418,6 +418,7 @@ export const S = {
     { text: 'FAA Type Certificate Data Sheet A11EA (AA-1 series)', url: 'https://library.grumman-parts.com/wp-content/uploads/2014/04/A11EA.pdf' },
     { text: 'FAA Type Certificate Data Sheet 3A19 (Cessna 150 series)', url: 'https://resources.univair.com/docs/tcds-for-cessna' },
     { text: 'FAA Type Certificate Data Sheet A13EU (Reims F150 series)', url: 'https://cessna150152club.org/wp-content/uploads/2023/01/Reims-150.pdf' },
+    { text: 'Cessna R172E (Air Force Model T-41C) Flight Handbook', url: 'https://data.ntsb.gov/Docket/Document/docBLOB?ID=40205132&FileExtension=.PDF&FileName=Cessna+Model+R172E+Flight+Handbook-Master.PDF' },
     { text: 'FAA Type Certificate Data Sheet A18EU (Reims FR172 series)', url: 'https://drs.faa.gov/browse/excelExternalWindow/DRSDOCID189199282620250117143432.0001' },
     { text: 'CAA SafetySense 09, Weight, Balance and Performance', url: 'https://www.caa.co.uk/media/wcebqozv/ssl09-caa-safety-sense-weight-balance-and-performance.pdf' },
     { text: 'CAA SafetySense 12, Strip Flying', url: 'https://www.caa.co.uk/media/lpwhsrfn/safetysense12-strip-flying.pdf' },
