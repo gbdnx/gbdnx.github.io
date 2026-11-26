@@ -4,9 +4,11 @@ A static web app for the Eshott Grumman group (G-BDNX, Grumman AA-1B) and the ot
 It works out weight and balance, maximum fuel, endurance, and take-off and landing distances against the
 selected runway. It runs in the browser, installs as an app and works offline.
 
-The aircraft, airfield and runway pickers and the verdict sit at the top. The rest is in four tabs: Weight
-and balance, Take-off and landing, Fuel, and Aircraft and airfields. Sources and How it works are at the
-bottom, closed.
+On the first visit the app opens on a short setup: choose an aircraft, check its figures and confirm,
+then the same for the airfield. After that it opens on the calculator. The confirmed aircraft and airfield
+sit at the top, each on one line with a Change button, next to the runway picker and the verdict. The rest
+is in four tabs: Weight and balance, Take-off and landing, Fuel, and Aircraft and airfields. Sources and How
+it works are at the bottom, closed.
 
 It does not replace the aircraft's flight manual or weight schedule. The commander is responsible for the
 flight.
@@ -25,16 +27,29 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
   separate line that can be switched off for the session, and with any factor off there is no GO.
 - **Wind**: head, tail and crosswind for the runway. Headwind credit uses the mean wind but tailwind and
   crosswind use the gust. METAR variation sectors and uncertain runway headings use the worst case.
-- **Runway parameters**: elevation, runway heading, surface, TORA, LDA and slope for the selected runway,
-  filled from the airfield data. Changes made on the Take-off and landing tab last for the session, are
-  marked "Edited" and are used in every calculation. "Reset to airfield data" undoes them.
+- **Setup**: pick a preset aircraft or Custom, then check every figure: registration, type, basic weight,
+  arm and moment, maximum weight, the arm of each seat and baggage area, tank capacity, usable fuel, fuel arm,
+  planning fuel burn and, where the type has them, the propeller tables. Each section lists the source of
+  its figures, and a figure that differs from the preset shows the preset value. "Back to preset values"
+  restores them. Airfields work the same way: name, ICAO code, elevation, weather station and each runway
+  (designator, surface, heading, TORA, LDA, slope), with runways added or removed for a custom airfield.
+  Confirm stores the figures in the browser. A preset confirmed unchanged stores nothing, so later corrections
+  to the preset still reach it. The type's figures are stored only where they differ from the type.
+- **Runway**: the picker at the top starts on the runway with the most headwind when the wind is known, else
+  on the last one used. The Take-off and landing tab shows the runway's figures; "Change runway figures"
+  opens the airfield setup on that runway.
 - **Endurance**: from the higher of the manual's cruise table fuel flow and the aircraft's planning fuel
-  burn, with a reserve and a taxi, take-off and climb allowance. US gal or litres.
+  burn (set in the aircraft setup), with a reserve and a taxi, take-off and climb allowance. US gal or
+  litres.
 - **Weather**: fetches the raw METAR for the airfield's station from https://metar.vatsim.net (on load,
   when the airfield changes and on Refresh) and fills QNH, temperature and wind. Fields the pilot has typed
   in are never overwritten. The URL is `METAR_URL` in `src/config.ts`. Offline, weather is entered by hand.
-- **Your data**: add, edit, copy or delete aircraft and airfields. Stored in the browser only. Export and
-  import a JSON file to share with the group.
+- **Your data**: the Aircraft and airfields tab lists the aircraft and airfields you have saved, to
+  duplicate or delete. Deleting a changed preset brings the preset back. Everything is stored in the browser
+  only. Export writes a JSON file with your aircraft, airfields and confirmed setup; import merges one and
+  switches to the setup it names. Files from earlier versions still import. Data saved by earlier versions
+  is migrated on load: what was selected counts as confirmed, and a propeller choice or a planning burn
+  entered on the Fuel tab moves into the aircraft.
 
 ## Data sources
 
@@ -76,7 +91,8 @@ npm run build     # type-check and build to dist/
 npm run preview   # serve dist/ locally
 ```
 
-The calculation code is in `src/lib/` (pure TypeScript, no UI) and the tests are in `tests/`. UI strings
+The calculation code is in `src/lib/` (pure TypeScript, no UI) and the tests are in `tests/`. The setup's
+storage, confirm and migration rules are in `src/lib/setup.ts`. UI strings
 are in `src/lib/strings.ts`. Source notes and flags are with the data in `src/data/`.
 
 ## Deploy
