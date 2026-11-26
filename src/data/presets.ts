@@ -38,8 +38,8 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     ],
     flags: [
       {
-        level: 'unverified',
-        text: 'Propeller: G-INFO lists a McCauley 1A105/SCM7154. The POH tables are for the 71/53 climb or 71/57 cruise propeller. Climb-propeller tables are used until the equipment list confirms which applies.',
+        level: 'info',
+        text: 'Propeller: McCauley 1A105/SCM7154 (G-INFO), which sits between the POH\'s 71/53 climb and 71/57 cruise propellers. The climb-propeller tables are used as the closer match (syndicate member, Nov 2026).',
       },
       {
         level: 'unverified',
