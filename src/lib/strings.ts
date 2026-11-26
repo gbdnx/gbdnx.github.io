@@ -217,6 +217,7 @@ export const S = {
     switch (l.id) {
       case 'headwind':
         if (p.noCredit) return { name: 'Headwind', detail: 'None in the manual.' };
+        if (!((p.kt as number) > 0)) return { name: 'Headwind', detail: '' };
         if (phase === 'takeoff')
           return {
             name: 'Headwind',
@@ -249,7 +250,7 @@ export const S = {
         const s = p.surface === 'grass' ? (p.wet ? 'Wet grass' : 'Dry grass') : p.wet ? 'Wet paved' : 'Dry paved';
         if (p.noFactor) return { name: 'Surface', detail: `${s}: the CAA gives no take-off factor` };
         if (l.source === 'POH') return { name: 'Surface', detail: `${s}: the manual's correction` };
-        return { name: 'Surface', detail: p.surface === 'grass' ? `${s} up to 20 cm` : s };
+        return { name: 'Surface', detail: p.surface === 'grass' ? `${s} up to 20 cm` : p.wet ? s : '' };
       }
       case 'soft':
         return { name: 'Soft ground or snow', detail: p.soft ? '25% or more: add more if the ground is very soft' : '' };
@@ -280,7 +281,7 @@ export const S = {
   allowanceHint: (v: string, ref: string) => `Climb table: ${v} (${ref})`,
   fuelFlow: 'Fuel flow',
   planningBurn: 'Planning fuel burn',
-  planningBurnHint: 'Leave blank to use the POH figures only.',
+  planningBurnHint: 'Leave blank to use the POH figures.',
   flowFromPlanning: 'Using your planning burn. It\'s higher than the POH figure.',
   flowFromPoh: 'Using the POH figure. It\'s higher than your planning burn.',
   cruiseFuel: 'Fuel for cruise',

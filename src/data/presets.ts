@@ -17,7 +17,7 @@ const CESSNA_PLACEHOLDER: Flag = {
 };
 const PROP_DCM: Flag = {
   level: 'unverified',
-  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app uses its cruise table. Check which table the aircraft\'s own manual carries.',
+  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app uses the cruise table for that propeller. Check which table the aircraft\'s own manual carries.',
 };
 
 export const PRESET_AIRCRAFT: Aircraft[] = [
@@ -46,7 +46,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
       },
       {
         level: 'info',
-        text: 'Engine: Lycoming O-235-L2C per G-INFO. No flight manual supplement. The POH tables are for the 108 hp O-235-C2C. Take-off and landing use the POH tables. Endurance uses the planning fuel burn where it is higher.',
+        text: 'Engine: Lycoming O-235-L2C per G-INFO. No flight manual supplement. The POH tables are for the 108 hp O-235-C2C. Take-off and landing use the POH tables.',
       },
       { level: 'info', text: 'The weight control sheet has no entries after the 2004 weighing.' },
     ],
@@ -162,7 +162,7 @@ function aipRunway(
 }
 
 const ESHOTT_OWNER: SourceNote = {
-  text: 'Syndicate member, Nov 2026. No declared distances are published. Full length is used as TORA and LDA both ways.',
+  text: 'Syndicate member, Nov 2026. No declared distances are published. The app uses full length as TORA and LDA both ways.',
 };
 const ESHOTT_OP: SourceNote = { text: 'Eshott Airfield pilot information (elevation, circuit, boundary fence)', url: 'https://eshottairfield.com/pilot-info' };
 const ESHOTT_ORDERS: SourceNote = {
@@ -301,7 +301,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       {
         level: 'unverified',
-        text: '06/24 slope: the operator gives 0.75% but sources disagree on its direction. It is applied as a penalty both ways.',
+        text: '06/24 slope: the operator gives 0.75% but sources disagree on its direction. The app penalises it both ways.',
       },
     ],
     notes: ['PPR mandatory. Hours 0900 to 1700 local.'],
