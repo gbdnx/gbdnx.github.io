@@ -51,7 +51,7 @@
     } else {
       app.saved.aircraft = mergeById(app.saved.aircraft, r.aircraft);
       app.saved.airfields = mergeById(app.saved.airfields, r.airfields);
-      importMsg = S.importDone(r.aircraft.length + r.airfields.length, r.skipped);
+      importMsg = S.importDone(r.aircraft.length, r.airfields.length, r.skipped);
       if (r.setup) {
         const used = app.useImportedSetup(r.setup);
         const names = [used.aircraft?.registration, used.airfield?.name].filter((n): n is string => !!n);
