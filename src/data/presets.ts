@@ -17,7 +17,7 @@ const CESSNA_PLACEHOLDER: Flag = {
 };
 const PROP_DCM: Flag = {
   level: 'unverified',
-  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app defaults to the cruise table for that propeller. Check which table its own manual has.',
+  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app defaults to its cruise table. Check which table each aircraft\'s manual has.',
 };
 
 export const PRESET_AIRCRAFT: Aircraft[] = [
