@@ -350,7 +350,7 @@ export const S = {
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
     'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. An uncertain runway heading or a varying wind uses the worst case.',
-    'Endurance: usable fuel minus the taxi, take-off and climb allowance, divided by the higher of the POH cruise table\'s fuel flow and the aircraft\'s planning fuel burn.',
+    'Endurance: the fuel left after taxi, take-off and climb. It burns at the higher of the POH cruise fuel flow and the planning fuel burn.',
     'Data stays in this browser.',
   ],
   aboutSources: 'Documents',
