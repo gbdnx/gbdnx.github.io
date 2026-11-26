@@ -1,166 +1,272 @@
 <script lang="ts">
-  import type { Airfield, Runway } from '../lib/model';
+  // Step 2 of the airfield setup: the airfield and each runway, prefilled and editable. Nothing is
+  // stored until Confirm. Distances are held in metres and converted for display only.
+  import { tick } from 'svelte';
+  import type { Airfield } from '../lib/model';
+  import { PRESET_AIRFIELDS } from '../data/presets';
   import { S } from '../lib/strings';
-  import { mTo, toM, type DistanceUnit } from '../lib/units';
-  import { isValidIcao } from '../lib/metar';
+  import * as F from '../lib/format';
+  import { app } from '../lib/app.svelte';
+  import { mTo, toM } from '../lib/units';
+  import {
+    airfieldDraft,
+    airfieldFromDraft,
+    airfieldHasProblems,
+    airfieldProblems,
+    blankAirfieldDraft,
+    newRunwayDraft,
+    originOf,
+    type AirfieldDraft,
+  } from '../lib/setup';
   import NumField from './NumField.svelte';
+  import FieldSources from './FieldSources.svelte';
 
   interface Props {
-    initial: Airfield;
-    distanceUnit: DistanceUnit;
-    onsave: (a: Airfield) => void;
-    oncancel: () => void;
+    base: Airfield;
+    custom: boolean;
+    /** Open this runway's figures. */
+    runwayId?: string;
+    onconfirm: (a: Airfield) => void;
+    onback: () => void;
+    oncancel?: () => void;
   }
-  let { initial, distanceUnit, onsave, oncancel }: Props = $props();
-
-  interface RwDraft {
-    key: number;
-    src: Runway | null;
-    designator: string;
-    heading: number | null;
-    band: number | null;
-    surface: 'paved' | 'grass';
-    slope: number | null;
-    tora: number | null;
-    lda: number | null;
-  }
-
-  let k = 0;
-  const toDraft = (r: Runway): RwDraft => ({
-    key: k++,
-    src: r,
-    designator: r.designator,
-    heading: r.headingDeg,
-    band: r.headingUncertaintyDeg,
-    surface: r.surface,
-    slope: r.slopePct,
-    tora: r.toraM === null ? null : mTo(r.toraM, distanceUnit),
-    lda: r.ldaM === null ? null : mTo(r.ldaM, distanceUnit),
-  });
+  let { base, custom, runwayId, onconfirm, onback, oncancel }: Props = $props();
 
   // svelte-ignore state_referenced_locally
-  let name = $state(initial.name);
+  let d = $state<AirfieldDraft>(custom ? blankAirfieldDraft() : airfieldDraft(base, PRESET_AIRFIELDS));
   // svelte-ignore state_referenced_locally
-  let icao = $state(initial.icao ?? '');
-  // svelte-ignore state_referenced_locally
-  let elev = $state<number | null>(initial.elevationFt);
-  // svelte-ignore state_referenced_locally
-  let station = $state(initial.metar?.icao ?? '');
-  // svelte-ignore state_referenced_locally
-  let stationName = $state(initial.metar?.name ?? '');
-  // svelte-ignore state_referenced_locally
-  let onSite = $state(initial.metar?.onSite ?? false);
-  // svelte-ignore state_referenced_locally
-  let stationNm = $state<number | null>(initial.metar?.distanceNm ?? null);
-  // svelte-ignore state_referenced_locally
-  let note = $state(initial.source.find((s) => !s.url)?.text ?? '');
-  // svelte-ignore state_referenced_locally
-  let runways = $state<RwDraft[]>(initial.runways.map(toDraft));
+  let open = $state<Record<number, boolean>>(Object.fromEntries(d.runways.map((r) => [r.key, custom || r.srcId === runwayId])));
+  let tried = $state(false);
 
-  const stationOk = $derived(station.trim() === '' || isValidIcao(station.trim().toUpperCase()));
-  const valid = $derived(name.trim() !== '' && stationOk && runways.every((r) => r.designator.trim() !== '' && (r.heading === null || (r.heading >= 0 && r.heading <= 360))));
+  const u = $derived(app.saved.units);
+  // svelte-ignore state_referenced_locally
+  const origin = originOf(base, PRESET_AIRFIELDS);
+  const p = $derived(airfieldProblems(d));
+  const bad = $derived(airfieldHasProblems(p));
+  const dist = (m: number) => F.dist(m, u.distance);
 
   function addRunway() {
-    runways.push({ key: k++, src: null, designator: '', heading: null, band: 6, surface: 'paved', slope: null, tora: null, lda: null });
+    const r = newRunwayDraft();
+    d.runways.push(r);
+    open[r.key] = true;
   }
 
-  function submit(e: SubmitEvent) {
-    e.preventDefault();
-    if (!valid) return;
-    const st = station.trim().toUpperCase();
-    const out: Runway[] = runways.map((d) => {
-      const base = d.src;
-      // Unit round trips (m -> ft -> m) must not count as an edit.
-      const keep = (typed: number | null, orig: number | null | undefined): number | null => {
-        const m = typed !== null && typed > 0 ? toM(typed, distanceUnit) : null;
-        return m !== null && orig != null && Math.abs(m - orig) < 0.5 ? orig : m;
-      };
-      const toraM = keep(d.tora, base?.toraM);
-      const ldaM = keep(d.lda, base?.ldaM);
-      const changedDd = !base || toraM !== base.toraM || ldaM !== base.ldaM;
-      return {
-        id: base?.id ?? d.designator.trim(),
-        designator: d.designator.trim(),
-        headingDeg: d.heading,
-        headingUncertaintyDeg: Math.max(0, Math.min(180, d.band ?? 0)),
-        headingNote: base && base.headingDeg === d.heading ? base.headingNote : '',
-        surface: d.surface,
-        slopePct: d.slope,
-        slopeSignKnown: base && base.slopePct === d.slope ? base.slopeSignKnown : true,
-        toraM,
-        ldaM,
-        // Figures the user typed are theirs to stand behind; unchanged preset figures keep their status.
-        ddTrusted: changedDd ? toraM !== null && ldaM !== null : (base?.ddTrusted ?? false),
-        source: note.trim() && changedDd ? [{ text: note.trim() }, ...(base?.source ?? [])] : (base?.source ?? (note.trim() ? [{ text: note.trim() }] : [])),
-        flags: base?.flags ?? [],
-      };
-    });
-    onsave({
-      ...initial,
-      name: name.trim(),
-      icao: icao.trim().toUpperCase() || null,
-      elevationFt: elev,
-      metar: st ? { icao: st, name: stationName.trim() || st, onSite, distanceNm: stationNm ?? undefined } : null,
-      runways: out,
-      source: note.trim() ? [{ text: note.trim() }, ...initial.source.filter((s) => s.url)] : initial.source,
-      preset: undefined,
-    });
+  function removeRunway(i: number) {
+    d.runways.splice(i, 1);
   }
+
+  function presetValues() {
+    if (!origin) return;
+    d = airfieldDraft(origin, PRESET_AIRFIELDS);
+    open = {};
+  }
+
+  async function submit(e: SubmitEvent) {
+    e.preventDefault();
+    if (bad) {
+      tried = true;
+      for (const k of Object.keys(p.runways)) open[Number(k)] = true;
+      await tick();
+      (document.querySelector('.editor [aria-invalid="true"]') as HTMLElement | null)?.focus();
+      return;
+    }
+    onconfirm(airfieldFromDraft($state.snapshot(d) as AirfieldDraft, base, PRESET_AIRFIELDS));
+  }
+
+  /** The preset's runway a row started from, to show what changed. */
+  const srcOf = (srcId: string | null) => (srcId && origin ? (origin.runways.find((r) => r.id === srcId) ?? null) : null);
+  function was(v: number | null, r: number | null | undefined, show: (n: number) => string, tol = 1e-6): string {
+    if (r === null || r === undefined) return '';
+    if (v !== null && Math.abs(v - r) <= tol) return '';
+    return S.presetValue(show(r));
+  }
+  const rowSummary = (r: AirfieldDraft['runways'][number]) =>
+    [r.designator.trim().toUpperCase() || S.newRunway, r.surface === 'grass' ? S.grass : S.paved, r.toraM !== null ? `${S.tora} ${dist(r.toraM)}` : '']
+      .filter(Boolean)
+      .join(' · ');
+
+  const afSources = $derived(origin ? origin.source.map((s) => ({ label: S.secAirfield.toLowerCase(), text: s.text })) : []);
+  const rwSources = (srcId: string | null) => {
+    const r = srcId ? base.runways.find((x) => x.id === srcId) : null;
+    if (!r) return [];
+    return [
+      ...(r.headingNote ? [{ label: S.heading.toLowerCase(), text: r.headingNote }] : []),
+      ...r.source.map((s) => ({ label: S.runway.toLowerCase(), text: s.text })),
+      ...r.flags.map((fl) => ({ label: S.runway.toLowerCase(), text: fl.text })),
+    ];
+  };
 </script>
 
-<form class="editor" onsubmit={submit}>
-  <div class="field">
-    <label for="af-name">{S.name}</label>
-    <input id="af-name" type="text" bind:value={name} required />
+<form class="editor" onsubmit={submit} novalidate>
+  <div class="setrow">
+    <span class="seglabel" id="af-u-d">{S.distanceUnit}</span>
+    <div class="seg" role="group" aria-labelledby="af-u-d">
+      <button type="button" aria-pressed={u.distance === 'm'} onclick={() => (app.saved.units.distance = 'm')}>{S.unit.m}</button>
+      <button type="button" aria-pressed={u.distance === 'ft'} onclick={() => (app.saved.units.distance = 'ft')}>{S.unit.ft}</button>
+    </div>
   </div>
-  <div class="field">
-    <label for="af-icao">{S.icao}</label>
-    <input id="af-icao" type="text" bind:value={icao} maxlength="4" autocomplete="off" />
-  </div>
-  <NumField id="af-elev" label={S.elevation} unit={S.unit.ft} value={elev} dp={0} allowNegative onchange={(v) => (elev = v)} />
-  <div class="field" class:invalid={!stationOk}>
-    <label for="af-st">{S.metarStation}</label>
-    <input id="af-st" type="text" bind:value={station} maxlength="4" autocomplete="off" aria-invalid={!stationOk} />
-  </div>
-  <div class="field">
-    <label for="af-stn">{S.metarStationName}</label>
-    <input id="af-stn" type="text" bind:value={stationName} />
-  </div>
-  <label class="check"><input type="checkbox" bind:checked={onSite} /> {S.metarOnSite}</label>
-  {#if !onSite}
-    <NumField id="af-nm" label={S.stationDistance} value={stationNm} dp={0} onchange={(v) => (stationNm = v)} />
-  {/if}
 
-  {#each runways as r, i (r.key)}
-    <fieldset class="rw">
-      <legend>{S.runway} {r.designator}</legend>
-      <div class="field">
-        <label for="rw-d-{r.key}">{S.runwayDesignator}</label>
-        <input id="rw-d-{r.key}" type="text" bind:value={r.designator} maxlength="8" required />
+  <h3>{S.secAirfield}</h3>
+  <div class="grid2">
+    <div class="field wide" class:invalid={tried && p.name}>
+      <label for="af-name">{S.name}</label>
+      <input id="af-name" type="text" bind:value={d.name} aria-invalid={tried && p.name} />
+    </div>
+    <div class="field" class:invalid={p.icao}>
+      <label for="af-icao">{S.icao}</label>
+      <input id="af-icao" type="text" bind:value={d.icao} maxlength="4" autocomplete="off" autocapitalize="characters" aria-invalid={p.icao} />
+    </div>
+    <NumField
+      id="af-elev"
+      label={S.elevation}
+      unit={S.unit.ft}
+      value={d.elevationFt}
+      dp={0}
+      allowNegative
+      hint={was(d.elevationFt, origin?.elevationFt, (n) => F.ft(n))}
+      onchange={(v) => (d.elevationFt = v)}
+    />
+  </div>
+
+  <h3>{S.secWeatherStation}</h3>
+  <div class="grid2">
+    <div class="field" class:invalid={p.station}>
+      <label for="af-st">{S.metarStation}</label>
+      <input id="af-st" type="text" bind:value={d.station} maxlength="4" autocomplete="off" autocapitalize="characters" aria-invalid={p.station} />
+    </div>
+    <div class="field">
+      <label for="af-stn">{S.metarStationName}</label>
+      <input id="af-stn" type="text" bind:value={d.stationName} />
+    </div>
+    <label class="check wide"><input type="checkbox" bind:checked={d.onSite} /> {S.metarOnSite}</label>
+    {#if !d.onSite}
+      <NumField id="af-nm" label={S.stationDistance} value={d.stationNm} dp={0} onchange={(v) => (d.stationNm = v)} />
+    {/if}
+  </div>
+  <FieldSources rows={afSources} />
+
+  <h3>{S.secRunways}</h3>
+  {#each d.runways as r, i (r.key)}
+    {@const src = srcOf(r.srcId)}
+    {@const rp = p.runways[r.key]}
+    <details class="rwrow" bind:open={() => open[r.key] ?? false, (v) => (open[r.key] = v)}>
+      <summary>{rowSummary(r)}</summary>
+      <div class="grid2">
+        <div class="field" class:invalid={rp && (rp.duplicate || (tried && rp.designator))}>
+          <label for="rw-d-{r.key}">{S.runwayDesignator}</label>
+          <input
+            id="rw-d-{r.key}"
+            type="text"
+            bind:value={r.designator}
+            maxlength="8"
+            autocapitalize="characters"
+            aria-invalid={!!rp && (rp.duplicate || (tried && rp.designator))}
+            aria-describedby={rp?.duplicate ? `rw-d-${r.key}-hint` : undefined}
+          />
+          {#if rp?.duplicate}<div class="hint" id="rw-d-{r.key}-hint">{S.duplicateDesignator}</div>{/if}
+        </div>
+        <div class="field">
+          <label for="rw-s-{r.key}">{S.surface}</label>
+          <select id="rw-s-{r.key}" bind:value={r.surface}>
+            <option value="paved">{S.paved}</option>
+            <option value="grass">{S.grass}</option>
+          </select>
+          {#if src && src.surface !== r.surface}<div class="hint">{S.presetValue(src.surface === 'grass' ? S.grass : S.paved)}</div>{/if}
+        </div>
+        <NumField
+          id="rw-h-{r.key}"
+          label={S.runwayHeadingTrue}
+          unit={S.unit.deg}
+          value={r.headingDeg}
+          dp={2}
+          hint={was(r.headingDeg, src?.headingDeg, (n) => `${F.num(n, 0)}°`)}
+          invalid={!!rp?.heading}
+          onchange={(v) => (r.headingDeg = v)}
+        />
+        <NumField id="rw-b-{r.key}" label={S.runwayHeadingBand} unit={S.unit.deg} value={r.bandDeg} dp={0} onchange={(v) => (r.bandDeg = v)} />
+        <NumField
+          id="rw-t-{r.key}"
+          label={S.tora}
+          unit={S.unit[u.distance]}
+          value={r.toraM === null ? null : mTo(r.toraM, u.distance)}
+          dp={0}
+          hint={was(r.toraM, src?.toraM, dist, 0.5)}
+          onchange={(v) => (r.toraM = v === null ? null : toM(v, u.distance))}
+        />
+        <NumField
+          id="rw-l-{r.key}"
+          label={S.lda}
+          unit={S.unit[u.distance]}
+          value={r.ldaM === null ? null : mTo(r.ldaM, u.distance)}
+          dp={0}
+          hint={was(r.ldaM, src?.ldaM, dist, 0.5)}
+          onchange={(v) => (r.ldaM = v === null ? null : toM(v, u.distance))}
+        />
+        <NumField
+          id="rw-sl-{r.key}"
+          label={S.slope}
+          unit={S.unit.pct}
+          value={r.slopePct}
+          dp={2}
+          allowNegative
+          hint={was(r.slopePct, src?.slopePct, F.pct) || S.slopeHint}
+          onchange={(v) => (r.slopePct = v)}
+        />
+        <FieldSources rows={rwSources(r.srcId)} />
+        <div class="wide">
+          <button type="button" onclick={() => removeRunway(i)}>{S.removeRunway}</button>
+        </div>
       </div>
-      <NumField id="rw-h-{r.key}" label={S.runwayHeadingTrue} unit={S.unit.deg} value={r.heading} dp={2} onchange={(v) => (r.heading = v)} />
-      <NumField id="rw-b-{r.key}" label={S.runwayHeadingBand} unit={S.unit.deg} value={r.band} dp={0} onchange={(v) => (r.band = v)} />
-      <div class="field">
-        <label for="rw-s-{r.key}">{S.surface}</label>
-        <select id="rw-s-{r.key}" bind:value={r.surface}>
-          <option value="paved">{S.paved}</option>
-          <option value="grass">{S.grass}</option>
-        </select>
-      </div>
-      <NumField id="rw-sl-{r.key}" label={S.slope} unit={S.unit.pct} value={r.slope} dp={2} hint={S.slopeHint} allowNegative onchange={(v) => (r.slope = v)} />
-      <NumField id="rw-t-{r.key}" label={S.tora} unit={S.unit[distanceUnit]} value={r.tora} dp={0} onchange={(v) => (r.tora = v)} />
-      <NumField id="rw-l-{r.key}" label={S.lda} unit={S.unit[distanceUnit]} value={r.lda} dp={0} onchange={(v) => (r.lda = v)} />
-      <button type="button" onclick={() => runways.splice(i, 1)}>{S.removeRunway}</button>
-    </fieldset>
+    </details>
   {/each}
-  <button type="button" onclick={addRunway}>{S.addRunway}</button>
+  <div>
+    <button type="button" onclick={addRunway}>{S.addRunway}</button>
+  </div>
 
   <div class="field">
     <label for="af-src">{S.sourceNote}</label>
-    <input id="af-src" type="text" bind:value={note} />
+    <input id="af-src" type="text" bind:value={d.note} />
   </div>
+
+  {#if origin}
+    <div>
+      <button type="button" onclick={presetValues}>{S.backToPreset}</button>
+    </div>
+  {/if}
+
+  {#if tried && bad}<p class="small" role="alert">{S.fixToConfirm}</p>{/if}
   <div class="actions">
-    <button type="submit" class="primary" disabled={!valid}>{S.save}</button>
-    <button type="button" onclick={oncancel}>{S.cancel}</button>
+    <button type="submit" class="primary">{S.confirmAirfield}</button>
+    <button type="button" onclick={onback}>{S.back}</button>
+    {#if oncancel}<button type="button" onclick={oncancel}>{S.cancel}</button>{/if}
   </div>
 </form>
+
+<style>
+  .wide {
+    grid-column: 1 / -1;
+  }
+  h3 {
+    margin: 0.5rem 0 0;
+  }
+  .rwrow {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0 0.6rem;
+  }
+  .rwrow[open] {
+    padding-bottom: 0.6rem;
+  }
+  .rwrow > summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    font-weight: 600;
+  }
+  .rwrow > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

@@ -1,65 +1,32 @@
 <script lang="ts">
+  // The user's saved aircraft and airfields (copy or delete), and export and import. Figures are
+  // changed only through the setup (Change at the top of the page).
   import { app } from '../lib/app.svelte';
   import type { Aircraft, Airfield } from '../lib/model';
   import { typeById } from '../data/types';
+  import { PRESET_AIRCRAFT, PRESET_AIRFIELDS } from '../data/presets';
   import { S } from '../lib/strings';
   import { makeExport, mergeById, newId, parseImport } from '../lib/storage';
-  import AircraftEditor from './AircraftEditor.svelte';
-  import AirfieldEditor from './AirfieldEditor.svelte';
+  import { originOf } from '../lib/setup';
 
-  let editingAc = $state<Aircraft | null>(null);
-  let editingAf = $state<Airfield | null>(null);
   let importMsg = $state('');
   let fileInput: HTMLInputElement | undefined = $state();
 
-  const isUser = <T extends { id: string }>(list: T[], id: string) => list.some((x) => x.id === id);
-
-  function copyAircraft(a: Aircraft, asReplacement: boolean) {
-    editingAc = {
-      ...$state.snapshot(a),
-      id: newId('ac'),
-      preset: undefined,
-      basedOn: asReplacement ? (a.basedOn ?? a.id) : undefined,
-      registration: asReplacement ? a.registration : S.copyOf(a.registration),
-    } as Aircraft;
-  }
-  function saveAircraft(a: Aircraft) {
-    app.saved.aircraft = mergeById(app.saved.aircraft, [a]);
-    app.saved.last.aircraftId = a.id;
-    // The editor sets the aircraft's planning burn: drop any fuel card entry so the new figure shows.
-    app.resetPlanningBurn(a.id);
-    editingAc = null;
+  function duplicateAircraft(a: Aircraft) {
+    const copy = { ...$state.snapshot(a), id: newId('ac'), basedOn: undefined, preset: undefined, registration: S.copyOf(a.registration) } as Aircraft;
+    app.openSetup({ kind: 'aircraft', step: 'form', item: copy });
   }
   function deleteAircraft(a: Aircraft) {
     if (!confirm(S.deleteConfirm(a.registration))) return;
-    app.saved.aircraft = app.saved.aircraft.filter((x) => x.id !== a.id);
-    if (app.saved.last.aircraftId === a.id) app.saved.last.aircraftId = a.basedOn ?? null;
+    app.deleteAircraft(a);
   }
-  function newAircraft() {
-    editingAc = { id: newId('ac'), registration: '', typeId: 'aa1b', basicWeightLb: null, basicArmIn: null, basicMomentLbIn: null, planningBurnUsgPerHr: null, source: [], flags: [], notes: [] };
-  }
-
-  function copyAirfield(a: Airfield, asReplacement: boolean) {
-    editingAf = {
-      ...$state.snapshot(a),
-      id: newId('af'),
-      preset: undefined,
-      basedOn: asReplacement ? (a.basedOn ?? a.id) : undefined,
-      name: asReplacement ? a.name : S.copyOf(a.name),
-    } as Airfield;
-  }
-  function saveAirfield(a: Airfield) {
-    app.saved.airfields = mergeById(app.saved.airfields, [a]);
-    app.selectAirfield(a.id);
-    editingAf = null;
+  function duplicateAirfield(a: Airfield) {
+    const copy = { ...$state.snapshot(a), id: newId('af'), basedOn: undefined, preset: undefined, name: S.copyOf(a.name) } as Airfield;
+    app.openSetup({ kind: 'airfield', step: 'form', item: copy });
   }
   function deleteAirfield(a: Airfield) {
     if (!confirm(S.deleteConfirm(a.name))) return;
-    app.saved.airfields = app.saved.airfields.filter((x) => x.id !== a.id);
-    if (app.saved.last.airfieldId === a.id) app.selectAirfield(a.basedOn ?? app.airfieldList[0].id);
-  }
-  function newAirfield() {
-    editingAf = { id: newId('af'), name: '', icao: null, elevationFt: null, metar: null, runways: [], source: [], flags: [], notes: [] };
+    app.deleteAirfield(a);
   }
 
   function doExport() {
@@ -84,76 +51,59 @@
     } else {
       app.saved.aircraft = mergeById(app.saved.aircraft, r.aircraft);
       app.saved.airfields = mergeById(app.saved.airfields, r.airfields);
-      importMsg = S.importDone(r.aircraft.length + r.airfields.length, r.skipped);
+      importMsg = S.importDone(r.aircraft.length, r.airfields.length, r.skipped);
+      if (r.setup) {
+        const used = app.useImportedSetup(r.setup);
+        const names = [used.aircraft?.registration, used.airfield?.name].filter((n): n is string => !!n);
+        if (names.length) importMsg += ` ${S.importUsing(S.list(names))}`;
+      }
     }
     if (fileInput) fileInput.value = '';
   }
 </script>
 
 <div class="manage">
-  <section aria-labelledby="m-ac">
-    <h3 id="m-ac">{S.yourAircraft}</h3>
-    {#if editingAc}
-      <AircraftEditor initial={editingAc} weightUnit={app.saved.units.weight} fuelUnit={app.saved.units.fuel} onsave={saveAircraft} oncancel={() => (editingAc = null)} />
-    {:else}
+  {#if app.saved.aircraft.length}
+    <section aria-labelledby="m-ac">
+      <h3 id="m-ac">{S.yourAircraft}</h3>
       <ul class="items">
-        {#each app.aircraftList as a (a.id)}
-          {@const mine = isUser(app.saved.aircraft, a.id)}
+        {#each app.saved.aircraft as a (a.id)}
           <li>
             <div>
               <strong>{a.registration}</strong>
               <span class="muted">{typeById(a.typeId)?.name ?? a.typeId}</span>
-              {#if mine}<span class="chip">{S.yours}</span>{/if}
-              {#if mine && a.basedOn}<span class="muted">{S.replacesPreset}</span>{/if}
+              {#if originOf(a, PRESET_AIRCRAFT)}<span class="muted">{S.replacesPreset}</span>{/if}
             </div>
             <div class="actions">
-              {#if mine}
-                <button type="button" onclick={() => (editingAc = $state.snapshot(a) as Aircraft)}>{S.edit}</button>
-                <button type="button" onclick={() => copyAircraft(a, false)}>{S.duplicate}</button>
-                <button type="button" onclick={() => deleteAircraft(a)}>{S.delete}</button>
-              {:else}
-                <button type="button" onclick={() => copyAircraft(a, true)}>{S.edit}</button>
-                <button type="button" onclick={() => copyAircraft(a, false)}>{S.duplicate}</button>
-              {/if}
+              <button type="button" onclick={() => duplicateAircraft(a)}>{S.duplicate}</button>
+              <button type="button" onclick={() => deleteAircraft(a)}>{S.delete}</button>
             </div>
           </li>
         {/each}
       </ul>
-      <button type="button" onclick={newAircraft}>{S.addAircraft}</button>
-    {/if}
-  </section>
+    </section>
+  {/if}
 
-  <section aria-labelledby="m-af">
-    <h3 id="m-af">{S.yourAirfields}</h3>
-    {#if editingAf}
-      <AirfieldEditor initial={editingAf} distanceUnit={app.saved.units.distance} onsave={saveAirfield} oncancel={() => (editingAf = null)} />
-    {:else}
+  {#if app.saved.airfields.length}
+    <section aria-labelledby="m-af">
+      <h3 id="m-af">{S.yourAirfields}</h3>
       <ul class="items">
-        {#each app.airfieldList as a (a.id)}
-          {@const mine = isUser(app.saved.airfields, a.id)}
+        {#each app.saved.airfields as a (a.id)}
           <li>
             <div>
               <strong>{a.name}</strong>
               {#if a.icao}<span class="muted">{a.icao}</span>{/if}
-              {#if mine}<span class="chip">{S.yours}</span>{/if}
-              {#if mine && a.basedOn}<span class="muted">{S.replacesPreset}</span>{/if}
+              {#if originOf(a, PRESET_AIRFIELDS)}<span class="muted">{S.replacesPreset}</span>{/if}
             </div>
             <div class="actions">
-              {#if mine}
-                <button type="button" onclick={() => (editingAf = $state.snapshot(a) as Airfield)}>{S.edit}</button>
-                <button type="button" onclick={() => copyAirfield(a, false)}>{S.duplicate}</button>
-                <button type="button" onclick={() => deleteAirfield(a)}>{S.delete}</button>
-              {:else}
-                <button type="button" onclick={() => copyAirfield(a, true)}>{S.edit}</button>
-                <button type="button" onclick={() => copyAirfield(a, false)}>{S.duplicate}</button>
-              {/if}
+              <button type="button" onclick={() => duplicateAirfield(a)}>{S.duplicate}</button>
+              <button type="button" onclick={() => deleteAirfield(a)}>{S.delete}</button>
             </div>
           </li>
         {/each}
       </ul>
-      <button type="button" onclick={newAirfield}>{S.addAirfield}</button>
-    {/if}
-  </section>
+    </section>
+  {/if}
 
   <section>
     <p class="muted">{S.exportHint}</p>

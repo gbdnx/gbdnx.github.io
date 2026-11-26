@@ -46,6 +46,8 @@ export interface FuelSystem {
   armIn: number;
   /** Usable fuel only. Unusable fuel is part of the basic weight. */
   usableUsg: number;
+  /** Total tank capacity, usable and unusable. Shown in the setup; no calculation uses it. */
+  totalUsg?: number;
   lbPerUsg: number;
   source: SourceNote[];
 }
@@ -148,6 +150,8 @@ export interface ReadyType {
   status: 'ready';
   id: string;
   name: string;
+  /** Short name for one-line summaries. */
+  shortName?: string;
   mgwLb: number;
   mgwSource: SourceNote[];
   basicWeightIncludes: string;
@@ -164,6 +168,7 @@ export interface PendingType {
   status: 'pending';
   id: string;
   name: string;
+  shortName?: string;
   pendingNote: string;
   sources: SourceNote[];
   flags: Flag[];
@@ -180,8 +185,16 @@ export interface Aircraft {
   basicArmIn: number | null;
   /** If the schedule states a moment, it is used for totals in preference to weight x arm. */
   basicMomentLbIn: number | null;
-  /** Arms for stations whose type gives none (from this aircraft's weight schedule), inches. */
+  /**
+   * Station arms for this airframe, inches. Required where the type gives none; elsewhere an
+   * override of the type's arm (from this aircraft's weight schedule).
+   */
   stationArms?: Record<string, number>;
+  /** Overrides of the type's figures for this airframe. Absent: the type's own. */
+  mgwLb?: number;
+  fuelArmIn?: number;
+  fuelUsableUsg?: number;
+  fuelTotalUsg?: number;
   /** Default performance variant (for example propeller) for this airframe. */
   variantId?: string;
   /**
@@ -195,6 +208,8 @@ export interface Aircraft {
   preset?: boolean;
   /** Set on a user copy of a preset: the copy replaces the preset in the lists. */
   basedOn?: string;
+  /** Presets only: where single figures come from, shown in the aircraft setup. */
+  fieldSources?: Partial<Record<'basic' | 'variant' | 'planningBurn', string>>;
 }
 
 export type Surface = 'paved' | 'grass';

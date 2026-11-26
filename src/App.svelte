@@ -5,12 +5,12 @@
   import * as F from './lib/format';
   import { computeWb, maxFuel } from './lib/wb';
   import { takeoffDistance, landingDistance, judge, type FactorId, type PerfInput, type PerfResult } from './lib/performance';
-  import { windComponents, type WindInput } from './lib/wind';
+  import { windComponents } from './lib/wind';
   import { pressureAltitudeFt, isaDeviationC, densityAltitudeFt } from './lib/atmosphere';
   import { endurance, cruiseAltitudes, cruiseRowsAt, climbAllowanceUsg } from './lib/endurance';
   import { ageMinutes } from './lib/metar';
   import { lbTo, toLb, usgTo, toUsg, mTo, toM, type Units, type FuelUnit } from './lib/units';
-  import type { Flag, Surface } from './lib/model';
+  import type { Flag } from './lib/model';
   import { TABS, type TabId } from './lib/storage';
   import { tick } from 'svelte';
   import NumField from './components/NumField.svelte';
@@ -19,6 +19,7 @@
   import EnvelopeChart from './components/EnvelopeChart.svelte';
   import FactorTable from './components/FactorTable.svelte';
   import Manage from './components/Manage.svelte';
+  import Setup from './components/Setup.svelte';
 
   const u = $derived<Units>(app.saved.units);
   const fm = $derived(F.fmt(u));
@@ -47,15 +48,7 @@
   const toraM = $derived(eff?.toraM ?? null);
   const ldaM = $derived(eff?.ldaM ?? null);
 
-  const windInput = $derived.by<WindInput | null>(() => {
-    const w = app.weather;
-    if (w.windKt === null) return null;
-    if (w.windKt === 0) return { dirDeg: 0, speedKt: 0, gustKt: w.gustKt };
-    if (w.windVrb) return { dirDeg: null, speedKt: w.windKt, gustKt: w.gustKt };
-    if (w.windDir === null) return null;
-    const varying = w.varFrom !== null && w.varTo !== null ? { from: w.varFrom, to: w.varTo } : null;
-    return { dirDeg: w.windDir, speedKt: w.windKt, gustKt: w.gustKt, varying };
-  });
+  const windInput = $derived(app.windInput);
 
   const perfInput = $derived.by<Omit<PerfInput, 'disabled'> | null>(() => {
     if (!eff || !wbr) return null;
@@ -94,7 +87,28 @@
 
   const wind = $derived(windInput && eff ? windComponents(windInput, eff.headingDeg, eff.headingUncertaintyDeg) : null);
   const pa = $derived(app.elevationFt !== null && app.weather.qnh !== null ? pressureAltitudeFt(app.elevationFt, app.weather.qnh) : null);
-  const editedHint = (on: boolean, rest = '') => [on ? S.edited : '', rest].filter(Boolean).join(' · ');
+
+  // ---------------------------------------------------------------- setup summaries
+  const typeShort = $derived(app.type?.shortName ?? app.type?.name ?? app.aircraft.typeId);
+  /** Basic arm as the schedule gives it, or from the moment. */
+  const basicArm = $derived(
+    app.aircraft.basicArmIn ??
+      (app.aircraft.basicMomentLbIn !== null && app.aircraft.basicWeightLb ? app.aircraft.basicMomentLbIn / app.aircraft.basicWeightLb : null),
+  );
+  const acSummary = $derived.by(() => {
+    const a = app.aircraft;
+    const basic = a.basicWeightLb !== null && basicArm !== null ? S.basicAt(fm.w(a.basicWeightLb), F.arm(basicArm)) : S.noBasicWeight;
+    return t ? S.summaryAircraft(a.registration, typeShort, basic, fm.w(t.mgwLb)) : `${a.registration} · ${typeShort}`;
+  });
+  const afSummary = $derived(
+    S.summaryAirfield(
+      [
+        app.airfield.icao ? `${app.airfield.name} ${app.airfield.icao}` : app.airfield.name,
+        app.airfield.elevationFt !== null ? F.ft(app.airfield.elevationFt) : '',
+        S.runwayCount(app.airfield.runways.length),
+      ].filter(Boolean),
+    ),
+  );
 
   // ---------------------------------------------------------------- endurance
   const alts = $derived(app.variant ? cruiseAltitudes(app.variant) : []);
@@ -126,6 +140,8 @@
     status: string;
     detail: string;
     tab?: TabId;
+    /** Opens the aircraft figures instead of a tab. */
+    setup?: boolean;
   }
 
   function perfItem(key: string, label: string, res: PerfResult | null, availM: number | null, availLabel: string, hasTable = true): VItem {
@@ -158,7 +174,7 @@
           : wb?.status === 'incomplete' && wb.reason === 'basic-mismatch'
             ? S.basicMismatch
             : S.basicUnknown;
-      return [{ key: 'basic', label: S.vWeight, tone: 'none', status: S.notAssessed, detail, tab: 'manage' }];
+      return [{ key: 'basic', label: S.vWeight, tone: 'none', status: S.notAssessed, detail, setup: true }];
     }
     // Nothing entered yet: no verdict rather than a misleading pass on an empty aircraft.
     const anyLoad = t.stations.some((s) => (last.loads[s.id] ?? null) !== null) || last.fuelUsg !== null;
@@ -263,6 +279,15 @@
     }
   });
 
+  /** A new setup request (or stage) starts the wizard afresh. */
+  const setupKey = $derived.by(() => {
+    const st = app.stage;
+    if (st.kind === 'calc') return 'calc';
+    const r = st.request;
+    const itemId = r?.item?.id ?? '';
+    return `${st.kind}:${r?.step ?? ''}:${itemId}`;
+  });
+
   // ---------------------------------------------------------------- tabs
   const tabLabel: Record<TabId, string> = { wb: S.tabWb, perf: S.tabPerf, fuel: S.tabFuel, manage: S.tabManage };
   const tab = $derived<TabId>(app.saved.tab);
@@ -341,35 +366,42 @@
 </header>
 
 <main class="layout">
+  {#if app.stage.kind !== 'calc'}
+    {#key setupKey}
+      <Setup kind={app.stage.kind} firstRun={app.stage.firstRun} request={app.stage.request} />
+    {/key}
+  {:else}
   <div class="summary">
-    <!-- Pickers -->
-    <section class="card pick" aria-label="{S.aircraft}, {S.airfield}">
-      <div class="row3">
-        <div class="field">
-          <label for="sel-ac">{S.aircraft}</label>
-          <select id="sel-ac" value={app.aircraft.id} onchange={(e) => app.selectAircraft((e.currentTarget as HTMLSelectElement).value)}>
-            {#each app.aircraftList as a (a.id)}<option value={a.id}>{a.registration}</option>{/each}
-          </select>
+    <!-- The confirmed setup and the runway for this flight -->
+    <section class="card pick" aria-label="{S.aircraft}, {S.airfield}, {S.runway}">
+      <div class="sumrow">
+        <div>
+          <span class="sumlabel">{S.aircraft}</span>
+          <span class="sumtext">{acSummary}</span>
+          {#if app.variant && perf && perf.variants.length > 1}<span class="muted small">{app.variant.label}</span>{/if}
         </div>
-        <div class="field">
-          <label for="sel-af">{S.airfield}</label>
-          <select id="sel-af" value={app.airfield.id} onchange={(e) => app.selectAirfield((e.currentTarget as HTMLSelectElement).value)}>
-            {#each app.airfieldList as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
-          </select>
-        </div>
-        <div class="field">
-          <label for="sel-rw">{S.runway}</label>
-          <select
-            id="sel-rw"
-            value={rw?.id ?? ''}
-            disabled={!app.airfield.runways.length}
-            onchange={(e) => (app.saved.last.runwayId = (e.currentTarget as HTMLSelectElement).value)}
-          >
-            {#each app.airfield.runways as r (r.id)}<option value={r.id}>{r.designator} {r.surface === 'grass' ? `(${S.grass.toLowerCase()})` : ''}</option>{/each}
-          </select>
-        </div>
+        <button type="button" id="chg-ac" aria-label={S.changeAircraft} onclick={() => app.openSetup({ kind: 'aircraft', step: 'form' })}>{S.change}</button>
       </div>
-      <p class="muted small">{app.type?.name ?? app.aircraft.typeId}{#if app.variant}{' · '}{app.variant.label}{/if}</p>
+      <div class="sumrow">
+        <div>
+          <span class="sumlabel">{S.airfield}</span>
+          <span class="sumtext">{afSummary}</span>
+        </div>
+        <button type="button" id="chg-af" aria-label={S.changeAirfield} onclick={() => app.openSetup({ kind: 'airfield', step: 'form' })}>{S.change}</button>
+      </div>
+      <div class="field">
+        <label for="sel-rw">{S.runway}</label>
+        <select
+          id="sel-rw"
+          value={rw?.id ?? ''}
+          disabled={!app.airfield.runways.length}
+          aria-describedby={app.runwayByWind ? 'sel-rw-hint' : undefined}
+          onchange={(e) => app.pickRunway((e.currentTarget as HTMLSelectElement).value)}
+        >
+          {#each app.airfield.runways as r (r.id)}<option value={r.id}>{r.designator} {r.surface === 'grass' ? `(${S.grass.toLowerCase()})` : ''}</option>{/each}
+        </select>
+        {#if app.runwayByWind}<div class="hint" id="sel-rw-hint">{S.runwayByWind}</div>{/if}
+      </div>
       {#if app.type?.status === 'pending'}
         <p class="small">{S.typePending(app.type.name)}</p>
       {/if}
@@ -381,8 +413,8 @@
       <ul class="vlist">
         {#each verdict as v (v.key)}
           <li>
-            {#if v.tab}
-              <button type="button" class="v {v.tone}" onclick={() => goTo(v.tab!)}>
+            {#if v.tab || v.setup}
+              <button type="button" class="v {v.tone}" onclick={() => (v.setup ? app.openSetup({ kind: 'aircraft', step: 'form' }) : goTo(v.tab!))}>
                 {#if v.label}<span class="vlabel">{v.label}</span>{/if}
                 <span class="vstatus num">{v.status}</span>
                 {#if v.detail}<span class="vdetail">{v.detail}</span>{/if}
@@ -538,76 +570,22 @@
       {#if rw && eff}
         <div class="head sect">
           <h2>{S.runway} {rw.designator}{rw.surface === 'grass' ? ` (${S.grass.toLowerCase()})` : ''}</h2>
-          {#if app.changed}<button type="button" onclick={() => app.resetRunway()}>{S.resetRunway}</button>{/if}
+          <button type="button" onclick={() => app.openSetup({ kind: 'airfield', step: 'form', runwayId: rw.id })}>{S.changeRunway}</button>
         </div>
-        <div class="grid3">
-          <NumField
-            id="rp-elev"
-            label={S.elevation}
-            unit={S.unit.ft}
-            dp={0}
-            allowNegative
-            value={eff.elevationFt}
-            hint={editedHint(eff.edited.elevationFt)}
-            onchange={(v) => app.setRunwayValue('elevationFt', v)}
-          />
-          <NumField
-            id="rp-hdg"
-            label={S.heading}
-            unit={S.unit.deg}
-            dp={2}
-            value={eff.headingDeg}
-            hint={editedHint(eff.edited.headingDeg, eff.headingUncertaintyDeg ? S.headingBand(eff.headingUncertaintyDeg) : S.windDirHint)}
-            invalid={eff.headingDeg !== null && (eff.headingDeg < 0 || eff.headingDeg > 360)}
-            onchange={(v) => app.setRunwayValue('headingDeg', v)}
-          />
-          <div class="field">
-            <label for="rp-surf">{S.surface}</label>
-            <select
-              id="rp-surf"
-              value={eff.surface}
-              aria-describedby={eff.edited.surface ? 'rp-surf-hint' : undefined}
-              onchange={(e) => app.setRunwayValue('surface', (e.currentTarget as HTMLSelectElement).value as Surface)}
-            >
-              <option value="paved">{S.paved}</option>
-              <option value="grass">{S.grass}</option>
-            </select>
-            {#if eff.edited.surface}<div class="hint" id="rp-surf-hint">{S.edited}</div>{/if}
-          </div>
-          <NumField
-            id="rp-tora"
-            label={S.tora}
-            unit={S.unit[u.distance]}
-            dp={0}
-            value={toraM === null ? null : mTo(toraM, u.distance)}
-            hint={editedHint(eff.edited.toraM)}
-            invalid={toraM === null}
-            onchange={(v) => app.setRunwayValue('toraM', v === null ? null : toM(v, u.distance))}
-          />
-          <NumField
-            id="rp-lda"
-            label={S.lda}
-            unit={S.unit[u.distance]}
-            dp={0}
-            value={ldaM === null ? null : mTo(ldaM, u.distance)}
-            hint={editedHint(eff.edited.ldaM)}
-            invalid={ldaM === null}
-            onchange={(v) => app.setRunwayValue('ldaM', v === null ? null : toM(v, u.distance))}
-          />
-          <NumField
-            id="rp-slope"
-            label={S.slope}
-            unit={S.unit.pct}
-            dp={2}
-            allowNegative
-            value={eff.slopePct}
-            hint={editedHint(
-              eff.edited.slopePct,
-              eff.slopePct === null ? S.slopeUnknownNote : !eff.slopeSignKnown ? S.slopeDirUnknown : S.slopeHint,
-            )}
-            onchange={(v) => app.setRunwayValue('slopePct', v)}
-          />
-        </div>
+        <dl class="kv">
+          <dt>{S.elevation}</dt>
+          <dd class="num">{eff.elevationFt !== null ? F.ft(eff.elevationFt) : ''}</dd>
+          <dt>{S.heading}</dt>
+          <dd class="num">{eff.headingDeg !== null ? `${F.num(eff.headingDeg, 0)}°${eff.headingUncertaintyDeg ? ` ${S.headingBand(eff.headingUncertaintyDeg)}` : ''}` : ''}</dd>
+          <dt>{S.surface}</dt>
+          <dd>{eff.surface === 'grass' ? S.grass : S.paved}</dd>
+          <dt>{S.tora}</dt>
+          <dd class="num">{toraM !== null ? fm.d(toraM, 'down') : ''}</dd>
+          <dt>{S.lda}</dt>
+          <dd class="num">{ldaM !== null ? fm.d(ldaM, 'down') : ''}</dd>
+          <dt>{S.slope}</dt>
+          <dd class="num">{eff.slopePct === null ? S.slopeUnknownNote : !eff.slopeSignKnown ? `${F.pct(Math.abs(eff.slopePct))} · ${S.slopeDirUnknown}` : F.pct(eff.slopePct)}</dd>
+        </dl>
         {#if toraM === null || ldaM === null}<p class="small">{S.ddEnter}</p>{/if}
 
         <dl class="kv">
@@ -640,10 +618,10 @@
         </div>
 
         {#if toRes}
-          <FactorTable phase="takeoff" result={toRes} availableM={toraM} availableNote={eff.edited.toraM ? S.edited : ''} units={u} onToggle={(id, on) => toggle('disabledTo', id, on)} />
+          <FactorTable phase="takeoff" result={toRes} availableM={toraM} units={u} onToggle={(id, on) => toggle('disabledTo', id, on)} />
         {/if}
         {#if ldRes}
-          <FactorTable phase="landing" result={ldRes} availableM={ldaM} availableNote={eff.edited.ldaM ? S.edited : ''} units={u} onToggle={(id, on) => toggle('disabledLdg', id, on)} quietNeedInput={toRes?.status === 'need-input' && ldRes.status === 'need-input' && toRes.missing.join() === ldRes.missing.join()} />
+          <FactorTable phase="landing" result={ldRes} availableM={ldaM} units={u} onToggle={(id, on) => toggle('disabledLdg', id, on)} quietNeedInput={toRes?.status === 'need-input' && ldRes.status === 'need-input' && toRes.missing.join() === ldRes.missing.join()} />
         {:else if !perf.landing}
           <h3>{S.landing}</h3>
           <p>{S.noLandingTable}</p>
@@ -693,18 +671,13 @@
             invalid={tableAllowance === null && last.allowanceUsg === null}
             onchange={(v) => (app.saved.last.allowanceUsg = v === null ? null : toUsg(v, u.fuel))}
           />
-          <NumField
-            id="cr-burn"
-            label={S.planningBurn}
-            unit={flowUnit}
-            value={app.planningBurn === null ? null : usgTo(app.planningBurn, u.fuel)}
-            hint={S.planningBurnHint}
-            invalid={app.planningBurn !== null && app.planningBurn <= 0}
-            onchange={(v) => app.setPlanningBurn(v === null ? null : toUsg(v, u.fuel))}
-          />
         </div>
         {#if end && row}
           <dl class="kv">
+            {#if app.planningBurn !== null}
+              <dt>{S.planningBurn}</dt>
+              <dd class="num">{F.num(usgTo(app.planningBurn, u.fuel), flowDp)} {flowUnit}</dd>
+            {/if}
             <dt>{S.fuelFlow}</dt>
             <dd class="num">{F.num(usgTo(end.fuelFlowUsgPerHr, u.fuel), flowDp)} {flowUnit}</dd>
             <dt>{S.cruiseFuel}</dt>
@@ -728,19 +701,6 @@
   <!-- Aircraft and airfields -->
   <div class="card panel" role="tabpanel" id="panel-manage" aria-labelledby="tab-manage" tabindex="-1" hidden={tab !== 'manage'}>
     <Manage />
-    {#if perf && perf.variants.length > 1}
-      <h3>{S.aircraftSettings}</h3>
-      <div class="field">
-        <label for="set-var">{S.variant}</label>
-        <select
-          id="set-var"
-          value={app.variant?.id}
-          onchange={(e) => (app.saved.variants = { ...app.saved.variants, [app.aircraft.id]: (e.currentTarget as HTMLSelectElement).value })}
-        >
-          {#each perf.variants as v}<option value={v.id}>{v.label}</option>{/each}
-        </select>
-      </div>
-    {/if}
     <h3>{S.settings}</h3>
     <div class="settings">
       <div class="setrow"><span class="seglabel">{S.weightUnit}</span>{@render weightUnitToggle()}</div>
@@ -798,5 +758,36 @@
     <summary><h2>{S.about}</h2></summary>
     {#each S.aboutBody as p}<p>{p}</p>{/each}
   </details>
+  {/if}
   <p class="disclaimer">{S.disclaimer}</p>
 </main>
+
+<style>
+  .sumrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0;
+  }
+  .sumrow + .sumrow {
+    border-top: 1px solid var(--line);
+  }
+  .sumrow > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .sumtext {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sumlabel {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .pick .field {
+    margin-top: 0.4rem;
+  }
+</style>

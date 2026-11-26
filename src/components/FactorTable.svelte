@@ -9,13 +9,12 @@
     phase: Phase;
     result: PerfResult;
     availableM: number | null;
-    availableNote: string;
     units: Units;
     onToggle: (id: FactorId, on: boolean) => void;
     /** Hide the need-input line when the panel above already shows the same one. */
     quietNeedInput?: boolean;
   }
-  let { phase, result, availableM, availableNote, units, onToggle, quietNeedInput = false }: Props = $props();
+  let { phase, result, availableM, units, onToggle, quietNeedInput = false }: Props = $props();
 
   const title = $derived(phase === 'takeoff' ? S.takeoff : S.landing);
   const availLabel = $derived(phase === 'takeoff' ? S.tora : S.lda);
@@ -98,7 +97,7 @@
       </div>
       <dl class="kv">
         <dt>{availLabel}</dt>
-        <dd class="num">{availableM !== null ? fm.d(availableM, 'down') : ''} <span class="muted">{availableNote}</span></dd>
+        <dd class="num">{availableM !== null ? fm.d(availableM, 'down') : ''}</dd>
         {#if j && j.marginM !== null}
           <dt>{S.marginLabel}</dt>
           <dd class="num">{fm.d(j.marginM, 'down')}</dd>

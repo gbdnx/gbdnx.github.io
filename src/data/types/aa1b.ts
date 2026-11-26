@@ -147,6 +147,7 @@ export const AA1B: ReadyType = {
   status: 'ready',
   id: 'aa1b',
   name: 'Grumman AA-1B Trainer / TR-2',
+  shortName: 'AA-1B',
   mgwLb: poh.limitations.max_weight_lb.value,
   mgwSource: [{ text: 'POH 4-1: 1560 lb', url: POH.url }],
   basicWeightIncludes: 'unusable fuel (2 US gal) and full oil.',
@@ -165,6 +166,7 @@ export const AA1B: ReadyType = {
   fuel: {
     armIn: poh.fuel.arm_in.value,
     usableUsg: poh.fuel.capacity_total_usg.usable,
+    totalUsg: poh.fuel.capacity_total_usg.total,
     lbPerUsg: poh.fuel.fuel_weight_lb_per_usg.value,
     source: [{ text: 'POH 1-3, 4-4 Figure 6 and 4-5 Figure 7: 24 US gal total, 22 usable, 84.5 in, 6 lb/US gal' }],
   },

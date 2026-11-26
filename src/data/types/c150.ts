@@ -31,6 +31,7 @@ const seats: Station[] = [
 const fuel = {
   armIn: fuelArm,
   usableUsg: usable,
+  totalUsg: data.fuel.standard.total_usg,
   lbPerUsg,
   source: [{ text: 'TCDS 3A19 p3, A13EU p2-3: standard tanks 26 US gal, 22.5 usable, +42 in. 6 lb/US gal from the manual\'s loading data.' }],
 };
@@ -164,6 +165,7 @@ export const C150E: ReadyType = {
   status: 'ready',
   id: 'c150e',
   name: 'Cessna 150E',
+  shortName: 'C150E',
   mgwLb: data.limitations.max_weight_lb.value,
   mgwSource: [T3A19],
   basicWeightIncludes: basicIncludes,
@@ -189,6 +191,7 @@ export const F150F: ReadyType = {
   status: 'ready',
   id: 'f150f',
   name: 'Reims F150F',
+  shortName: 'F150F',
   mgwLb: data.limitations.max_weight_lb.value,
   mgwSource: [TA13EU],
   basicWeightIncludes: basicIncludes,
@@ -215,6 +218,7 @@ export const F150H: ReadyType = {
   status: 'ready',
   id: 'f150h',
   name: 'Reims F150H',
+  shortName: 'F150H',
   mgwLb: data.limitations.max_weight_lb.value,
   mgwSource: [TA13EU],
   basicWeightIncludes: basicIncludes,

@@ -20,12 +20,15 @@
 
   // Keep the typed text while it parses to the same number, so "85." or "0,5" survive re-renders.
   let raw = $state('');
+  const same = (a: number | null, b: number | null) =>
+    a === b || (a !== null && b !== null && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)));
   let lastEmitted: number | null | undefined = undefined;
   $effect(() => {
     const v = value;
     untrack(() => {
-      if (lastEmitted !== undefined && v === lastEmitted) return; // our own edit coming back
-      if (v !== parseNumber(raw)) {
+      // Our own edit coming back, perhaps through a unit conversion and back.
+      if (lastEmitted !== undefined && same(v, lastEmitted)) return;
+      if (!same(v, parseNumber(raw))) {
         const f = 10 ** dp;
         raw = v === null ? '' : String(Math.round(v * f) / f);
       }
