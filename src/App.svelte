@@ -512,7 +512,6 @@
             </dd>
           {/if}
         </dl>
-        {#if wind?.widened}<p class="small muted">{S.windWorstCase}</p>{/if}
 
         {#if rw}
           <h3>{S.conditions}</h3>

@@ -72,7 +72,7 @@ const baggageFH: Station[] = [
 const baggageFHLimit = [{ id: 'bagTotal', label: 'baggage areas 1 and 2 together', stationIds: ['bag1', 'bag2'], maxLb: wb.baggage_combined_max_lb.value }];
 const baggageFlag: Flag = {
   level: 'placeholder',
-  text: 'Baggage arms are not published for this model: enter them from the weight schedule.',
+  text: 'Baggage arms aren\'t published. Enter them from the weight schedule.',
 };
 
 // ---------------------------------------------------------------- performance (F150F, F150H)

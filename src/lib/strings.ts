@@ -194,7 +194,6 @@ export const S = {
   crosswind: 'Crosswind',
   fromLeft: 'from the left',
   fromRight: 'from the right',
-  windWorstCase: 'Worst case for the heading range and wind.',
   demonstrated: (kt: string, src: string) => `demonstrated ${kt} (${src})`,
   crosswindAboveLower: (kt: string, src: string) => `above ${kt} (${src})`,
 
