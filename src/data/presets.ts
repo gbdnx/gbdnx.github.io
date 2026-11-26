@@ -4,6 +4,7 @@
 // the UI asks for them.
 
 import type { Aircraft, Airfield, Flag, Runway, SourceNote } from '../lib/model';
+import { LITRES_PER_USG } from '../lib/units';
 
 const ginfo = (id: number): SourceNote => ({
   text: 'UK CAA register (G-INFO), extract 25 Nov 2026: registration, type, serial, maximum take-off mass',
@@ -28,6 +29,8 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     basicArmIn: 73.54,
     basicMomentLbIn: 80730,
     variantId: 'climb',
+    // 23 L/h (syndicate figure, Nov 2026): the POH's C2C fuel flows understate the L2C's burn.
+    planningBurnUsgPerHr: 23 / LITRES_PER_USG,
     preset: true,
     source: [
       {
@@ -42,8 +45,8 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
         text: 'The McCauley 1A105/SCM7154 propeller (G-INFO) sits between the POH\'s 71/53 climb and 71/57 cruise propellers. The climb-propeller tables are the closer match (syndicate member, Nov 2026).',
       },
       {
-        level: 'unverified',
-        text: 'G-INFO lists a Lycoming O-235-L2C engine but the POH tables are for the O-235-C2C (108 hp). Check the aircraft\'s supplements.',
+        level: 'info',
+        text: 'Engine: Lycoming O-235-L2C (115 hp) per G-INFO, with no flight manual supplement. The POH tables are for the 108 hp O-235-C2C. Take-off and landing use the POH tables. Endurance uses the planning fuel burn where it is higher.',
       },
       { level: 'info', text: 'The weight control sheet has no entries after the 2004 weighing.' },
     ],

@@ -59,11 +59,28 @@ class AppState {
     return perf.variants.find((v) => v.id === id) ?? perf.variants.find((v) => v.id === perf.defaultVariantId)!;
   });
 
+  /** Planning fuel burn in use, US gal/h: the fuel card's entry if there is one, else the aircraft's. */
+  planningBurn = $derived.by<number | null>(() => {
+    const entered = this.saved.last.planningBurnUsgPerHr[this.aircraft.id];
+    return entered !== undefined ? entered : (this.aircraft.planningBurnUsgPerHr ?? null);
+  });
+
   runwayKey = $derived(this.runway ? `${this.airfield.id}/${this.runway.id}` : '');
   runwayEntry = $derived(this.saved.runwayEntries[this.runwayKey] ?? { toraM: null, ldaM: null, slopePct: null });
 
   persist() {
     this.saveOk = save($state.snapshot(this.saved) as Saved);
+  }
+
+  /** Set the planning burn for the current aircraft from the fuel card. Null clears it (table only). */
+  setPlanningBurn(usgPerHr: number | null) {
+    this.saved.last.planningBurnUsgPerHr = { ...this.saved.last.planningBurnUsgPerHr, [this.aircraft.id]: usgPerHr };
+  }
+
+  /** Forget the fuel card's entry so the aircraft's own figure shows again (after the aircraft is edited). */
+  resetPlanningBurn(aircraftId: string) {
+    const { [aircraftId]: _drop, ...rest } = this.saved.last.planningBurnUsgPerHr;
+    this.saved.last.planningBurnUsgPerHr = rest;
   }
 
   selectAircraft(id: string) {

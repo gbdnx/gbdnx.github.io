@@ -184,6 +184,11 @@ export interface Aircraft {
   stationArms?: Record<string, number>;
   /** Default performance variant (for example propeller) for this airframe. */
   variantId?: string;
+  /**
+   * Planning fuel burn, US gal per hour. Endurance uses the higher of this and the cruise table's
+   * fuel flow. Null or absent: the table only.
+   */
+  planningBurnUsgPerHr?: number | null;
   source: SourceNote[];
   flags: Flag[];
   notes: string[];

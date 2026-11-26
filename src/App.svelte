@@ -111,8 +111,17 @@
   // No silent zero: without a table figure or an entry, endurance is not assessed.
   const allowance = $derived(last.allowanceUsg ?? tableAllowance);
   const end = $derived(
-    row && allowance !== null ? endurance({ fuelUsg: last.fuelUsg ?? 0, row, allowanceUsg: allowance, reserveMin: last.reserveMin }) : null,
+    row && allowance !== null
+      ? endurance({ fuelUsg: last.fuelUsg ?? 0, row, allowanceUsg: allowance, reserveMin: last.reserveMin, planningBurnUsgPerHr: app.planningBurn })
+      : null,
   );
+  const flowUnit = $derived(u.fuel === 'l' ? S.unit.lph : S.unit.gph);
+  const flowDp = $derived(u.fuel === 'l' ? 0 : 1);
+  // One line when a planning burn is set and differs from the table: which figure endurance used.
+  const flowNote = $derived.by(() => {
+    if (!end || !row || app.planningBurn === null || !(app.planningBurn > 0) || app.planningBurn === row.fuelFlowUsgPerHr) return '';
+    return end.fuelFlowSource === 'planning' ? S.flowFromPlanning : S.flowFromPoh;
+  });
 
   // ---------------------------------------------------------------- verdict
   type Tone = 'pos' | 'neg' | 'warn' | 'none';
@@ -579,11 +588,20 @@
           invalid={tableAllowance === null && last.allowanceUsg === null}
           onchange={(v) => (app.saved.last.allowanceUsg = v === null ? null : toUsg(v, u.fuel))}
         />
+        <NumField
+          id="cr-burn"
+          label={S.planningBurn}
+          unit={flowUnit}
+          value={app.planningBurn === null ? null : usgTo(app.planningBurn, u.fuel)}
+          hint={S.planningBurnHint}
+          invalid={app.planningBurn !== null && app.planningBurn <= 0}
+          onchange={(v) => app.setPlanningBurn(v === null ? null : toUsg(v, u.fuel))}
+        />
       </div>
       {#if end && row}
         <dl class="kv">
           <dt>{S.fuelFlow}</dt>
-          <dd class="num">{F.num(end.fuelFlowUsgPerHr, 1)} {S.unit.gph}</dd>
+          <dd class="num">{F.num(usgTo(end.fuelFlowUsgPerHr, u.fuel), flowDp)} {flowUnit}</dd>
           <dt>{S.cruiseFuel}</dt>
           <dd class="num">{fm.f(Math.max(0, end.cruiseFuelUsg), 'down')}</dd>
           <dt>{S.reserve}</dt>
@@ -593,6 +611,7 @@
           <dt>{S.toReserve}</dt>
           <dd class="num"><strong>{F.hmm(end.toReserveMin)}</strong></dd>
         </dl>
+        {#if flowNote}<p class="small">{flowNote}</p>{/if}
       {:else}
         <p>{row ? S.enterAllowance : S.noCruiseRow}</p>
       {/if}

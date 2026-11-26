@@ -27,6 +27,13 @@ describe('saved state', () => {
     expect('disabledTo' in back.last).toBe(false);
     expect(back.aircraft[0].basedOn).toBe('g-bdnx');
     expect(back.aircraft[0].basicMomentLbIn).toBe(80730);
+    expect(back.aircraft[0].planningBurnUsgPerHr).toBe(PRESET_AIRCRAFT[0].planningBurnUsgPerHr);
+  });
+  it('planning burn entries: a cleared entry survives, junk and non-positive values are dropped', () => {
+    const raw = JSON.stringify({ ...defaultSaved(), last: { ...defaultSaved().last, planningBurnUsgPerHr: { 'g-bdnx': null, a: 6.5, b: 0, c: -1, d: 'x' } } });
+    expect(parseSaved(raw).last.planningBurnUsgPerHr).toEqual({ 'g-bdnx': null, a: 6.5 });
+    expect(validateAircraft({ id: 'a', registration: 'G-AAAA', typeId: 'aa1b', planningBurnUsgPerHr: -2 })!.planningBurnUsgPerHr).toBeNull();
+    expect(validateAircraft({ id: 'a', registration: 'G-AAAA', typeId: 'aa1b', planningBurnUsgPerHr: 6 })!.planningBurnUsgPerHr).toBe(6);
   });
   it('a storage that throws does not break the app', () => {
     const bad = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('full'); } };

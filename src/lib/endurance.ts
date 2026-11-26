@@ -1,4 +1,5 @@
-// Endurance from the manual's cruise table. Rows are picked, never interpolated.
+// Endurance from the manual's cruise table, or the aircraft's planning fuel burn where that is
+// higher. Rows are picked, never interpolated.
 
 import type { ClimbRow, CruiseRow, PerfVariant } from './model';
 import { interp1 } from './interp';
@@ -9,6 +10,8 @@ export interface EnduranceInput {
   /** Fuel for taxi, take-off and climb, US gal. */
   allowanceUsg: number;
   reserveMin: number;
+  /** Planning fuel burn, US gal/h. Null: the table's fuel flow only. */
+  planningBurnUsgPerHr?: number | null;
 }
 
 export interface EnduranceResult {
@@ -19,11 +22,29 @@ export interface EnduranceResult {
   /** Minutes of cruise until only the reserve is left. */
   toReserveMin: number;
   reserveUsg: number;
+  /** The fuel flow used: the higher of the table's and the planning burn. */
   fuelFlowUsgPerHr: number;
+  fuelFlowSource: FuelFlowSource;
+}
+
+export type FuelFlowSource = 'poh' | 'planning';
+
+/**
+ * The fuel flow to plan with: the higher of the table's figure and the planning burn. A planning burn
+ * that is null, zero, negative or not a number is ignored. A tie goes to the table.
+ */
+export function planningFuelFlow(
+  pohUsgPerHr: number,
+  planningUsgPerHr: number | null | undefined,
+): { usgPerHr: number; source: FuelFlowSource } {
+  const p = planningUsgPerHr ?? null;
+  if (p !== null && Number.isFinite(p) && p > 0 && p > pohUsgPerHr) return { usgPerHr: p, source: 'planning' };
+  return { usgPerHr: pohUsgPerHr, source: 'poh' };
 }
 
 export function endurance(inp: EnduranceInput): EnduranceResult {
-  const ff = inp.row.fuelFlowUsgPerHr;
+  const flow = planningFuelFlow(inp.row.fuelFlowUsgPerHr, inp.planningBurnUsgPerHr);
+  const ff = flow.usgPerHr;
   const cruiseFuelUsg = inp.fuelUsg - Math.max(0, inp.allowanceUsg);
   const toDryMin = ff > 0 ? Math.max(0, cruiseFuelUsg) / ff * 60 : 0;
   const reserveMin = Math.max(0, inp.reserveMin);
@@ -33,6 +54,7 @@ export function endurance(inp: EnduranceInput): EnduranceResult {
     toReserveMin: toDryMin - reserveMin,
     reserveUsg: (ff * reserveMin) / 60,
     fuelFlowUsgPerHr: ff,
+    fuelFlowSource: flow.source,
   };
 }
 

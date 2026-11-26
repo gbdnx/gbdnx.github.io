@@ -26,6 +26,8 @@
   function saveAircraft(a: Aircraft) {
     app.saved.aircraft = mergeById(app.saved.aircraft, [a]);
     app.saved.last.aircraftId = a.id;
+    // The editor sets the aircraft's planning burn: drop any fuel card entry so the new figure shows.
+    app.resetPlanningBurn(a.id);
     editingAc = null;
   }
   function deleteAircraft(a: Aircraft) {
@@ -34,7 +36,7 @@
     if (app.saved.last.aircraftId === a.id) app.saved.last.aircraftId = a.basedOn ?? null;
   }
   function newAircraft() {
-    editingAc = { id: newId('ac'), registration: '', typeId: 'aa1b', basicWeightLb: null, basicArmIn: null, basicMomentLbIn: null, source: [], flags: [], notes: [] };
+    editingAc = { id: newId('ac'), registration: '', typeId: 'aa1b', basicWeightLb: null, basicArmIn: null, basicMomentLbIn: null, planningBurnUsgPerHr: null, source: [], flags: [], notes: [] };
   }
 
   function copyAirfield(a: Airfield, asReplacement: boolean) {
@@ -93,7 +95,7 @@
   <section aria-labelledby="m-ac">
     <h3 id="m-ac">{S.yourAircraft}</h3>
     {#if editingAc}
-      <AircraftEditor initial={editingAc} weightUnit={app.saved.units.weight} onsave={saveAircraft} oncancel={() => (editingAc = null)} />
+      <AircraftEditor initial={editingAc} weightUnit={app.saved.units.weight} fuelUnit={app.saved.units.fuel} onsave={saveAircraft} oncancel={() => (editingAc = null)} />
     {:else}
       <ul class="items">
         {#each app.aircraftList as a (a.id)}

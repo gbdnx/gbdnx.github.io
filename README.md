@@ -21,7 +21,7 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
   separate line that can be switched off for the session, and with any factor off there is no GO.
 - **Wind**: head, tail and crosswind for the runway. Headwind credit uses the mean wind but tailwind and
   crosswind use the gust. METAR variation sectors and uncertain runway headings use the worst case.
-- **Endurance**: from the manual's cruise table, with a reserve and a taxi, take-off and climb allowance.
+- **Endurance**: from the higher of the manual's cruise table fuel flow and the aircraft's planning fuel burn, with a reserve and a taxi, take-off and climb allowance.
 - **Weather**: fetches the METAR for the airfield's station through a small relay (see below). Fields the
   pilot has typed in are never overwritten. Without the relay, weather is entered by hand.
 - **Your data**: add, edit, copy or delete aircraft and airfields. Stored in the browser only. Export and

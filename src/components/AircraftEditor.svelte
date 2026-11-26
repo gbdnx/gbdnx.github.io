@@ -3,16 +3,17 @@
   import { isReady } from '../lib/model';
   import { TYPES, typeById } from '../data/types';
   import { S } from '../lib/strings';
-  import { lbTo, toLb, type WeightUnit } from '../lib/units';
+  import { lbTo, toLb, usgTo, toUsg, type FuelUnit, type WeightUnit } from '../lib/units';
   import NumField from './NumField.svelte';
 
   interface Props {
     initial: Aircraft;
     weightUnit: WeightUnit;
+    fuelUnit: FuelUnit;
     onsave: (a: Aircraft) => void;
     oncancel: () => void;
   }
-  let { initial, weightUnit, onsave, oncancel }: Props = $props();
+  let { initial, weightUnit, fuelUnit, onsave, oncancel }: Props = $props();
 
   // A draft copy; nothing changes until Save.
   // svelte-ignore state_referenced_locally
@@ -28,6 +29,8 @@
   // svelte-ignore state_referenced_locally
   let variantId = $state(initial.variantId ?? '');
   // svelte-ignore state_referenced_locally
+  let burnDisp = $state<number | null>(initial.planningBurnUsgPerHr ? usgTo(initial.planningBurnUsgPerHr, fuelUnit) : null);
+  // svelte-ignore state_referenced_locally
   let arms = $state<Record<string, number | null>>({ ...(initial.stationArms ?? {}) });
   // svelte-ignore state_referenced_locally
   let note = $state(initial.source.find((s) => !s.url)?.text ?? '');
@@ -40,7 +43,9 @@
       ? Math.abs(toLb(wDisp, weightUnit) * armIn - momentLbIn) / Math.abs(momentLbIn) > 0.002
       : false,
   );
+  const burnBad = $derived(burnDisp !== null && burnDisp <= 0);
   const valid = $derived(
+    !burnBad &&
     reg.trim() !== '' && (wDisp === null || wDisp > 0) && !(wDisp !== null && armIn === null && momentLbIn === null) && !mismatch,
   );
 
@@ -56,6 +61,7 @@
       basicArmIn: armIn,
       basicMomentLbIn: momentLbIn,
       variantId: variantId || undefined,
+      planningBurnUsgPerHr: burnDisp === null ? null : toUsg(burnDisp, fuelUnit),
       stationArms: Object.fromEntries(Object.entries(arms).filter((e): e is [string, number] => e[1] !== null && Number.isFinite(e[1]))),
       source: note.trim() ? [{ text: note.trim() }, ...otherSources] : otherSources,
       // User-entered figures replace a placeholder.
@@ -95,6 +101,15 @@
       />
     {/each}
   {/if}
+  <NumField
+    id="ac-burn"
+    label={S.planningBurn}
+    unit={fuelUnit === 'l' ? S.unit.lph : S.unit.gph}
+    value={burnDisp}
+    hint={S.planningBurnHint}
+    invalid={burnBad}
+    onchange={(v) => (burnDisp = v)}
+  />
   {#if variants.length > 1}
     <div class="field">
       <label for="ac-var">{S.variant}</label>

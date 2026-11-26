@@ -24,6 +24,11 @@ export interface LastInputs {
   reserveMin: number;
   /** Null = use the climb table's figure. */
   allowanceUsg: number | null;
+  /**
+   * Planning fuel burn entered on the fuel card, US gal/h, by aircraft id. A key with null means
+   * the user cleared it (table only); no key means the aircraft's own figure.
+   */
+  planningBurnUsgPerHr: Record<string, number | null>;
 }
 
 export interface Saved {
@@ -52,6 +57,7 @@ export const DEFAULT_LAST: LastInputs = {
   cruiseRpm: null,
   reserveMin: 45,
   allowanceUsg: null,
+  planningBurnUsgPerHr: {},
 };
 
 export function defaultSaved(): Saved {
@@ -63,7 +69,7 @@ export function defaultSaved(): Saved {
     airfields: [],
     runwayEntries: {},
     variants: {},
-    last: { ...DEFAULT_LAST, loads: {} },
+    last: { ...DEFAULT_LAST, loads: {}, planningBurnUsgPerHr: {} },
   };
 }
 
@@ -73,6 +79,10 @@ const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 const str = (x: unknown, max = 500): string | null => (typeof x === 'string' && x.length <= max ? x : null);
 const numOrNull = (x: unknown): number | null => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 const bool = (x: unknown, d: boolean): boolean => (typeof x === 'boolean' ? x : d);
+const positiveOrNull = (x: unknown): number | null => {
+  const n = numOrNull(x);
+  return n !== null && n > 0 ? n : null;
+};
 
 function sources(x: unknown): SourceNote[] {
   if (!Array.isArray(x)) return [];
@@ -117,6 +127,7 @@ export function validateAircraft(x: unknown): Aircraft | null {
     basicMomentLbIn: numOrNull(x.basicMomentLbIn),
     stationArms: stationArms(x.stationArms),
     variantId: str(x.variantId, 50) ?? undefined,
+    planningBurnUsgPerHr: positiveOrNull(x.planningBurnUsgPerHr),
     source: sources(x.source),
     flags: flags(x.flags),
     notes: strings(x.notes),
@@ -211,6 +222,14 @@ export function parseSaved(raw: string | null): Saved {
     const l = x.last;
     const loads: Record<string, number | null> = {};
     if (isObj(l.loads)) for (const [k, v] of Object.entries(l.loads)) loads[k] = numOrNull(v);
+    const burns: Record<string, number | null> = {};
+    if (isObj(l.planningBurnUsgPerHr)) {
+      for (const [k, v] of Object.entries(l.planningBurnUsgPerHr)) {
+        // A cleared entry (null) is kept; anything else must be a positive number.
+        if (v === null) burns[k] = null;
+        else if (positiveOrNull(v) !== null) burns[k] = v as number;
+      }
+    }
     d.last = {
       aircraftId: str(l.aircraftId, 100),
       airfieldId: str(l.airfieldId, 100),
@@ -224,6 +243,7 @@ export function parseSaved(raw: string | null): Saved {
       cruiseRpm: numOrNull(l.cruiseRpm),
       reserveMin: numOrNull(l.reserveMin) ?? 45,
       allowanceUsg: numOrNull(l.allowanceUsg),
+      planningBurnUsgPerHr: burns,
     };
   }
   return d;
