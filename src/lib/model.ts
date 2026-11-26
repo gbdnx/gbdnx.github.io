@@ -147,18 +147,15 @@ export interface TypePerf {
 }
 
 /**
- * Utility category and spins. Absent on a type: the app says nothing about spins.
- * `envelope` null: the type's own envelope is the utility envelope (a utility-only type).
- * `maxWeightLb` null: the type's maximum weight is the utility maximum.
+ * A utility category with limits of its own, on a type certified in both categories. Absent on a
+ * utility-only type (its envelope and maximum weight are already the utility limits) and on a
+ * normal-only type.
  */
 export interface Utility {
-  envelope: Envelope | null;
-  maxWeightLb: number | null;
+  envelope: Envelope;
+  maxWeightLb: number;
   /** Stations that must carry nothing in the utility category. */
   emptyStationIds: string[];
-  spins:
-    | { status: 'approved'; /** The placard prohibits spins with flaps extended. */ flapsUp: boolean; source: SourceNote[] }
-    | { status: 'prohibited'; ref: string; source: SourceNote[] };
 }
 
 export interface ReadyType {

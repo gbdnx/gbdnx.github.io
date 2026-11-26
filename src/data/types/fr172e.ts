@@ -25,7 +25,7 @@ const rear = st('Rear seats');
 const baggage = st('Baggage');
 
 // Utility category (TCDS A18EU p2 and Note 2(2)): 2200 lb, rear seat and baggage compartment empty,
-// its own envelope. Its placard lists spins (slow deceleration entry) as an approved manoeuvre.
+// its own envelope.
 const utility: Utility = {
   envelope: {
     vertices: wb.cg_envelope_utility.vertices_weight_lb_arm_in.map((v) => [v[0], v[1]] as [number, number]),
@@ -34,7 +34,6 @@ const utility: Utility = {
   },
   maxWeightLb: data.limitations.max_weight_lb.utility_lb,
   emptyStationIds: ['rear', 'baggage'],
-  spins: { status: 'approved', flapsUp: false, source: [TCDS] },
 };
 
 const flags: Flag[] = [
@@ -55,7 +54,6 @@ const flags: Flag[] = [
     level: 'info',
     text: 'Utility category: up to 2200 lb with the rear seat and baggage compartment empty. CG 35.0 to 40.5 in at 1950 lb and 37.5 to 40.5 in at 2200 lb (TCDS A18EU p2).',
   },
-  { level: 'info', text: 'Spins are approved in the utility category with a slow deceleration entry (placard, TCDS A18EU Note 2(2)).' },
 ];
 
 export const FR172E: ReadyType = {

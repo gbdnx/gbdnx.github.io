@@ -225,9 +225,8 @@ export function maxFuel(t: ReadyType, ac: Aircraft, stations: LoadInput['station
   return { ok: true, usg, limitedBy };
 }
 
-export type SpinCheck =
-  | { status: 'prohibited'; ref: string }
-  | { status: 'ok'; flapsUp: boolean }
+export type UtilityCheck =
+  | { status: 'ok' }
   /** The utility envelope is not charted this low: neither pass nor fail. */
   | { status: 'below-chart' }
   | {
@@ -243,16 +242,15 @@ export type SpinCheck =
     };
 
 /**
- * Whether this loading allows spins. Null when the type has no utility data. Spins need the utility
- * category: its weight limit, its envelope from the loaded point down to zero usable fuel, its empty
- * stations, and every normal weight and balance limit.
+ * Whether this loading is within the utility category. Null when the type has no separate utility
+ * limits. It needs the utility weight limit, the utility envelope from the loaded point down to zero
+ * usable fuel, the empty stations, and every normal weight and balance limit.
  */
-export function spinCheck(t: ReadyType, r: WbResult): SpinCheck | null {
+export function utilityCheck(t: ReadyType, r: WbResult): UtilityCheck | null {
   const u = t.utility;
   if (!u) return null;
-  if (u.spins.status === 'prohibited') return { status: 'prohibited', ref: u.spins.ref };
-  const vertices = u.envelope?.vertices ?? t.envelope.vertices;
-  const maxLb = u.maxWeightLb ?? t.mgwLb;
+  const vertices = u.envelope.vertices;
+  const maxLb = u.maxWeightLb;
   const occupied = u.emptyStationIds.filter((id) => (r.lines.find((l) => l.id === id)?.weightLb ?? 0) !== 0);
   const over = r.loaded.weightLb > maxLb + 1e-9;
   const ls = cgStateIn(vertices, r.loaded);
@@ -266,5 +264,5 @@ export function spinCheck(t: ReadyType, r: WbResult): SpinCheck | null {
   const otherLimits = r.negativeInput || !r.fuel.ok || !r.mgw.ok || !r.stationLimits.every((s) => s.ok) || normalCgOut;
   if (occupied.length || over || cgOut || otherLimits) return { status: 'fail', occupied, overLb: over ? maxLb : null, cgOut, otherLimits };
   if (belowChart) return { status: 'below-chart' };
-  return { status: 'ok', flapsUp: u.spins.flapsUp };
+  return { status: 'ok' };
 }

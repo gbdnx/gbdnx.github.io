@@ -3,7 +3,7 @@
   import { app } from './lib/app.svelte';
   import { S } from './lib/strings';
   import * as F from './lib/format';
-  import { computeWb, maxFuel, spinCheck } from './lib/wb';
+  import { computeWb, maxFuel, utilityCheck } from './lib/wb';
   import { takeoffDistance, landingDistance, judge, type FactorId, type PerfInput, type PerfResult } from './lib/performance';
   import { windComponents } from './lib/wind';
   import { pressureAltitudeFt, isaDeviationC, densityAltitudeFt } from './lib/atmosphere';
@@ -203,18 +203,16 @@
       detail: mf?.ok ? S.maxFuelLine(fm.fAlt(mf.usg, 'down'), S.limitedBy[mf.limitedBy]) : mf ? S.maxFuelReason(mf.reason) : '',
     });
     for (const it of items) it.tab = 'wb';
-    const sp = spinCheck(t, wbr);
-    if (sp?.status === 'prohibited') items.push({ key: 'spin', label: S.vSpins, tone: 'none', status: S.prohibited, detail: sp.ref });
-    else if (sp?.status === 'ok') items.push({ key: 'spin', label: S.vSpins, tone: 'pos', status: S.ok, detail: S.spinsOk(sp.flapsUp), tab: 'wb' });
-    else if (sp?.status === 'below-chart') items.push({ key: 'spin', label: S.vSpins, tone: 'warn', status: S.notAssessed, detail: S.belowChart, tab: 'wb' });
-    else if (sp?.status === 'fail') {
+    const uc = utilityCheck(t, wbr);
+    if (uc?.status === 'ok') items.push({ key: 'util', label: S.vUtility, tone: 'pos', status: S.ok, detail: '', tab: 'wb' });
+    else if (uc?.status === 'below-chart') items.push({ key: 'util', label: S.vUtility, tone: 'warn', status: S.notAssessed, detail: S.belowChart, tab: 'wb' });
+    else if (uc?.status === 'fail') {
       const why = [
-        sp.occupied.length ? S.spinsEmpty(sp.occupied.map((id) => S.spinStation[id] ?? t.stations.find((s) => s.id === id)?.label ?? id)) : '',
-        // A utility-only type's weight and CG limits are the Weight and CG rows' own: no need to say them twice.
-        sp.overLb !== null && t.utility?.maxWeightLb != null ? S.spinsOver(fm.w(sp.overLb)) : '',
-        sp.cgOut && t.utility?.envelope ? S.spinsCgOut : '',
+        uc.occupied.length ? S.mustBeEmpty(uc.occupied.map((id) => S.utilityStation[id] ?? t.stations.find((s) => s.id === id)?.label ?? id)) : '',
+        uc.overLb !== null ? S.utilityOver(fm.w(uc.overLb)) : '',
+        uc.cgOut ? S.utilityCgOut : '',
       ].filter(Boolean);
-      items.push({ key: 'spin', label: S.vSpins, tone: 'warn', status: S.outOfLimits, detail: why.join(' '), tab: 'wb' });
+      items.push({ key: 'util', label: S.vUtility, tone: 'warn', status: S.outOfLimits, detail: why.join(' '), tab: 'wb' });
     }
     const toItem = perfItem('to', S.vTakeoff, toRes, toraM, S.tora);
     const ldItem = perfItem('ld', S.vLanding, ldRes, ldaM, S.lda, !perf || !!perf.landing);
@@ -496,8 +494,8 @@
           zeroFuel={wbr.zeroFuel}
           loadedOk={wbr.cgLoaded && wbr.mgw.ok}
           zeroFuelOk={wbr.cgZeroFuel}
-          envelopeLabel={t.utility ? (t.utility.envelope ? S.legendNormal : S.legendUtility) : ''}
-          utility={t.utility?.envelope?.vertices ?? null}
+          envelopeLabel={t.utility ? S.legendNormal : ''}
+          utility={t.utility?.envelope.vertices ?? null}
           description={S.envelopeDesc(F.weight(wbr.loaded.weightLb, 'lb'), F.arm(wbr.loaded.armIn), F.weight(wbr.zeroFuel.weightLb, 'lb'), F.arm(wbr.zeroFuel.armIn))}
         />
         <div class="table-wrap">

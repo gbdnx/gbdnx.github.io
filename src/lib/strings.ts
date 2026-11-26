@@ -91,7 +91,7 @@ export const S = {
   vLanding: 'Landing',
   vCrosswind: 'Crosswind',
   vEndurance: 'Endurance',
-  vSpins: 'Spins',
+  vUtility: 'Utility category',
   ok: 'OK',
   over: 'Over',
   outOfLimits: 'Out of limits',
@@ -113,15 +113,13 @@ export const S = {
   enterLoad: 'Enter the load.',
   noCruiseRow: 'Pick a cruise setting.',
   needWb: 'Needs a valid weight and balance.',
-  prohibited: 'Prohibited',
-  spinsOk: (flapsUp: boolean) => (flapsUp ? 'Utility category. Flaps up.' : 'Utility category.'),
-  spinStation: { rear: 'rear seat', baggage: 'baggage compartment' } as Record<string, string>,
-  spinsEmpty: (names: string[]) => {
+  utilityStation: { rear: 'rear seat', baggage: 'baggage compartment' } as Record<string, string>,
+  mustBeEmpty: (names: string[]) => {
     const l = S.list(names);
     return `${l.charAt(0).toUpperCase()}${l.slice(1)} must be empty.`;
   },
-  spinsOver: (w: string) => `Over ${w}.`,
-  spinsCgOut: 'CG outside the utility envelope.',
+  utilityOver: (w: string) => `Over ${w}.`,
+  utilityCgOut: 'CG outside the utility envelope.',
 
   missingNames: { elevation: 'airfield elevation', qnh: 'QNH', oat: 'temperature', wind: 'wind' } as Record<Missing, string>,
 
@@ -405,13 +403,13 @@ export const S = {
   about: 'How it works',
   aboutBody: [
     'Weight and balance: the schedule\'s basic weight, each load at its arm and the usable fuel. The CG must stay inside the envelope from the loaded point down to zero usable fuel.',
-    'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
+    'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero usable fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
     'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. If the runway heading is uncertain or the wind varies, the app takes the worst case.',
     'Setup: choose an aircraft and an airfield, check the figures and confirm. The app keeps them until you change them.',
     'Runway: when the wind is known the app starts on the runway with the most headwind.',
     'Endurance: how long the fuel lasts after taxi, take-off and climb. The app uses the higher of the POH cruise fuel flow and your planning burn.',
-    'Spins: OK only if the placard allows them and the loading stays within utility limits down to zero usable fuel.',
+    'Utility category: whether the loading stays within the utility limits all the way down to zero usable fuel. Shown only for aircraft with separate utility limits.',
     'Data stays in this browser.',
   ],
   aboutSources: 'Documents',
