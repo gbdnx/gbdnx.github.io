@@ -1,12 +1,13 @@
-"""Build aa1b-poh.json from values transcribed by hand from the scanned POH and the FAA TCDS.
+"""Build aa1b-poh.json from values transcribed by hand from the scanned 1979 POH and the FAA TCDS.
 
-Every number here was read off a page image (see the "ref" fields). Nothing is interpolated.
-Run: python3 -I scripts/build_json.py <output.json>
+Every number here was read off a page image of the Gulfstream American AA-1B Owner's Manual,
+AA1B-137-3 Reissue Jan 15/79 (see the "ref" fields, which use the manual's own page numbers).
+The TCDS is used only where that POH is silent. Nothing is interpolated.
+Run from research/: python3 -I scripts/build_aa1b.py aa1b-poh.json
 """
 import json
 import sys
 
-POH75 = "POH-1975"   # AA1B-137-3-RAND-8000-5/75, Grumman American, May 1975
 POH79 = "POH-1979"   # AA1B-137-3 Reissue: Jan 15/79, Gulfstream American
 TCDS = "TCDS-A11EA-R13"
 
@@ -76,68 +77,64 @@ doc = {
     "_about": {
         "aircraft": "Grumman American AA-1B Trainer / TR-2 (UK G-BDNX, c.1975)",
         "purpose": "Data for a weight & balance and performance app. Every value transcribed cell-for-cell "
-                   "from scanned page images; nothing interpolated. Items the source does not give are null "
-                   "with a reason. Items marked status UNVERIFIED need a check against the aircraft's own "
-                   "documents before use.",
+                   "from page images of the 1979 reissue of the AA-1B POH (POH-1979); nothing interpolated. "
+                   "The FAA TCDS is used only where that POH is silent. Items the sources do not give are "
+                   "null with a reason.",
         "transcribed_utc": "2026-11-26",
         "units_note": "Speeds in the POH are MPH (statute) unless marked; wind in the take-off table and "
                       "landing note is KNOTS; temperatures in deg F; distances in feet; weights lb; arms inches "
                       "aft of datum; moments lb.in (POH tables show moment/1000); fuel US gallons.",
     },
     "sources": {
-        POH75: {
-            "title": "Grumman American Model AA-1B Trainer and Tr2 Owner's Manual",
-            "pub_no": "AA1B-137-3-RAND-8000-5/75 (May 1975)",
-            "url": "https://yankee-aviation.com/docs/AA1B%20POH.pdf",
-            "listed_on": "https://yankee-aviation.com/pohs.htm",
-            "local_file": "download/AA1B_POH.pdf",
-            "sha256": "6712d6044e17f799818ed4c7c7b27f47f92aff4287b0daeca11c1e08ca73b60b",
-            "note": "26 scanned booklet spreads; PDF page numbers do not follow manual page numbers. "
-                    "Refs below use manual page numbers (e.g. 5-2).",
-        },
         POH79: {
             "title": "Gulfstream American Owner's Manual Model AA-1B Trainer & Tr2",
             "pub_no": "AA1B-137-3 Reissue: Jan 15/79",
             "url": "https://yankee-aviation.com/docs/AA1B%20POH%20w:DMA%20AUX%20Fuel.pdf",
-            "local_file": "download/AA1B_POH_DMA_AUX_Fuel.pdf",
+            "listed_on": "https://yankee-aviation.com/pohs.htm",
+            "local_file": "poh-sources/AA1B_POH_DMA_AUX_Fuel.pdf",
             "sha256": "26400e244e5c9ec96f7d55b8926fea63041c47a4e96ee7e422520c3e198e21f9",
-            "note": "Same file bundles 4 pages of a Dallas Metroplex Aviation extended-range fuel STC "
-                    "(drawing AUX100, 2 of 13 sheets only). Every table checked below is identical "
-                    "to the 1975 edition.",
+            "note": "60 scanned single pages, no text layer. Refs use the manual's own page numbers "
+                    "(e.g. 5-2); 'inside front cover' is the Performance-Specifications page and "
+                    "'inside back cover' the Service Requirements page, as the table of contents names them. "
+                    "PDF pages 13-16, bound between manual pages 1-4 and 1-5, are a Dallas Metroplex "
+                    "Aviation extended-range fuel system description (page 1 and a blank page) and "
+                    "drawing AUX100 sheets 1 and 2 of 13. Nothing in this file is taken from them.",
         },
         TCDS: {
             "title": "FAA Type Certificate Data Sheet A11EA, Revision 13, December 12, 2013 (True Flight Holdings)",
             "url": "https://data.ntsb.gov/Docket/Document/docBLOB?ID=40440381&FileExtension=.PDF&FileName=FAA+AA-1+Type+Certificate+Data+Sheet-Master.PDF",
             "alt_url_rev12": "https://library.grumman-parts.com/wp-content/uploads/2014/04/A11EA.pdf",
-            "local_file": "download/TCDS_A11EA_ntsb.pdf",
+            "local_file": "poh-sources/TCDS_A11EA_ntsb.pdf",
             "sha256": "dfa91936dde1413887992bc8809a271ab7978720c2dd92c694836f8d584bafa3",
-            "note": "Text PDF; AA-1B section is Part III, pages 4-5; general data pages 6-8.",
+            "note": "Text PDF; AA-1B section is Part III, pages 4-5; general data pages 6-8. "
+                    "Used only where POH-1979 is silent.",
         },
         "CAA-SS09": {
             "title": "CAA SafetySense SS09 Weight, Balance and Performance (August 2024)",
             "url": "https://www.caa.co.uk/media/wcebqozv/ssl09-caa-safety-sense-weight-balance-and-performance.pdf",
             "listing": "https://www.caa.co.uk/general-aviation/safety-topics/safety-sense-leaflets/",
-            "local_file": "download/CAA_SafetySense_SS09_Weight_Balance_Performance_Aug2024.pdf",
+            "local_file": "poh-sources/CAA_SafetySense_SS09_Weight_Balance_Performance_Aug2024.pdf",
             "sha256": "41a5e23c35760439254c9c0ba1033f9ef8fbf578f13e80563432ea2fda478cc3",
         },
         "CAA-SS12": {
             "title": "CAA SafetySense SS12 Strip Flying (May 2024)",
             "url": "https://www.caa.co.uk/media/lpwhsrfn/safetysense12-strip-flying.pdf",
-            "local_file": "download/CAA_SafetySense_SS12_Strip_Flying_May2024.pdf",
+            "local_file": "poh-sources/CAA_SafetySense_SS12_Strip_Flying_May2024.pdf",
             "sha256": "064bef9659f61ab81306b20887cde58f63f394cb4b2b27c42d8745aa5c3b0f55",
         },
     },
 
     "limitations": {
-        "category": {"value": "Utility only", "ref": [f"{POH75} 4-1", f"{TCDS} p4"]},
-        "max_weight_lb": {"value": 1560, "ref": [f"{POH75} 4-1", f"{TCDS} p4"],
+        "category": {"value": "Utility only", "ref": [f"{POH79} 4-1", f"{TCDS} p4"]},
+        "max_weight_lb": {"value": 1560, "ref": [f"{POH79} 4-1", f"{TCDS} p4"],
                           "note": "No separate ramp, take-off or landing weight is given in either source."},
         "max_ramp_weight_lb": {"value": None, "reason": "Not specified; only a single maximum weight (1560 lb)."},
         "max_landing_weight_lb": {"value": None, "reason": "Not specified; only a single maximum weight (1560 lb)."},
-        "load_factors": {"flaps_up": "+4.4 / -1.76", "flaps_down": "+3.5", "ref": [f"{POH75} 4-1", f"{TCDS} p7"]},
-        "spins": "PROHIBITED (placard). 1979 reissue adds a page-iv note that a spin can still develop.",
+        "load_factors": {"flaps_up": "+4.4 / -1.76", "flaps_down": "+3.5", "ref": [f"{POH79} 4-1", f"{TCDS} p7"]},
+        "spins": {"value": "PROHIBITED", "ref": f"{POH79} 4-1, iv",
+                  "note": "POH iv: a spin allowed to go beyond one turn without proper recovery can develop into a mode from which recovery is not possible."},
         "approved_manoeuvres": {"chandelles_mph_cas": 135, "lazy_eights_mph_cas": 135, "steep_turns_mph_cas": 135,
-                                "stalls_except_whip": "slow deceleration", "ref": f"{POH75} 4-1"},
+                                "stalls_except_whip": "slow deceleration", "ref": f"{POH79} 4-1"},
         "flight_in_known_icing": "Not approved",
         "max_altitude_loss_in_stall_ft": {"value": 300, "ref": f"{TCDS} p7"},
         "demonstrated_fuel_unbalance_usg": {"value": 7, "ref": f"{TCDS} p8 placard"},
@@ -145,113 +142,117 @@ doc = {
 
     "airspeeds": {
         "_units": "MPH CAS unless stated. TCDS knot equivalents in brackets where given.",
-        "Vne_mph_cas": {"value": 195, "kt": 169, "ref": [f"{POH75} 4-2", f"{TCDS} p4"]},
-        "Vno_mph_cas": {"value": 144, "kt": 125, "ref": [f"{POH75} 4-2 (top of green arc)", f"{TCDS} p4"]},
-        "Va_mph_cas": {"value": 135, "kt": 117, "ref": [f"{POH75} 4-1, 4-2", f"{TCDS} p4"]},
-        "Vfe_mph_cas": {"value": 115, "kt": 100, "ref": [f"{POH75} 4-2", f"{TCDS} p4"]},
-        "canopy_open_max_mph_cas": {"value": 130, "kt": 113, "ref": f"{POH75} 4-2; 1-2 says canopy may be slid half open up to 130 MPH"},
+        "Vne_mph_cas": {"value": 195, "kt": 169, "ref": [f"{POH79} 4-2", f"{TCDS} p4"]},
+        "Vno_mph_cas": {"value": 144, "kt": 125, "ref": [f"{POH79} 4-2 (top of green arc)", f"{TCDS} p4"]},
+        "Va_mph_cas": {"value": 135, "kt": 117, "ref": [f"{POH79} 4-1, 4-2", f"{TCDS} p4"]},
+        "Vfe_mph_cas": {"value": 115, "kt": 100, "ref": [f"{POH79} 4-2 (top of white arc), 2-5, 3-5", f"{TCDS} p4"]},
+        "canopy_open_max_mph_cas": {"value": 130, "kt": 113, "ref": f"{POH79} 4-2; 1-2 says canopy may be slid half open up to 130 MPH"},
         "arcs_mph_cas": {"white": [61, 115], "green": [64, 144], "yellow": [144, 195], "red_line": 195,
-                         "ref": f"{POH75} 4-2"},
+                         "ref": f"{POH79} 4-2"},
         "stall_speeds_mph_cas": {
-            "ref": f"{POH75} 5-6 Figure 12 (also 3-5 placard)",
+            "ref": f"{POH79} 5-6 Figure 12 (also 3-5 placard)",
             "conditions": "1560 lb, power off",
             "bank_angles_deg": [0, 20, 40, 60],
             "aft_cg": {"flaps_up": [62, 64, 71, 88], "flaps_down": [60, 62, 69, 85]},
             "forward_cg": {"flaps_up": [64, 66, 73, 91], "flaps_down": [61, 63, 70, 86]},
         },
         "Vso_mph_cas": {"value": 61, "note": "Forward CG, flaps down, 0 deg bank, 1560 lb (aft CG: 60). Bottom of white arc is 61.",
-                        "ref": f"{POH75} 5-6"},
+                        "ref": f"{POH79} 5-6"},
         "Vs1_mph_cas": {"value": 64, "note": "Forward CG, flaps up, 0 deg bank, 1560 lb (aft CG: 62). Bottom of green arc is 64.",
-                        "ref": f"{POH75} 5-6"},
-        "Vx_mph_ias": {"sea_level": 75, "at_10000ft": 80, "ref": f"{POH75} 3-3, 2-4",
+                        "ref": f"{POH79} 5-6"},
+        "Vx_mph_ias": {"sea_level": 75, "at_10000ft": 80, "ref": f"{POH79} 3-3, 2-4",
                        "note": "POH gives only the two end points; values between are not tabulated."},
         "Vy_mph_ias": {"by_altitude": [[0, 89], [2500, 88], [4500, 87], [6500, 86], [8500, 85], [10500, 84]],
-                       "ref": f"{POH75} 5-3 Figure 9 (IAS column); 3-3 says 89 at SL to 84 at 10,000 ft"},
-        "normal_climb_mph": {"value": 95, "ref": f"{POH75} 2-4, 3-3"},
-        "best_glide_mph_ias": {"value": 89, "ref": f"{POH75} 6-3; 5-7 Figure 13",
+                       "ref": f"{POH79} 5-3 Figure 9 (IAS column); 3-3 says 89 at SL to 84 at 10,000 ft"},
+        "normal_climb_mph": {"value": 95, "ref": f"{POH79} 2-4, 3-3"},
+        "best_glide_mph_ias": {"value": 89, "ref": f"{POH79} 6-3; 5-7 Figure 13",
                                "note": "Flaps up, propeller windmilling, zero wind."},
         "rotate_mph": {"normal": "raise nose wheel between 60 and 65", "obstacle": "back pressure at 60, lift nose wheel at 65, climb 75",
-                       "ref": f"{POH75} 2-4, 3-3"},
+                       "ref": f"{POH79} 2-4, 3-3"},
         "approach_mph": {"normal": "75 to 80 (normal 75)", "short_field_flaps_full": 72, "soft_field_flaps_full": 72,
-                         "obstacle_clearance_landing": 72, "slips": "80 to 85", "ref": f"{POH75} 2-4, 2-5, 3-5, 3-6"},
+                         "obstacle_clearance_landing": 72, "slips": "80 to 85", "ref": f"{POH79} 2-4, 2-5, 3-5, 3-6"},
         "airspeed_correction_mph": {"ias": [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170],
                                     "cas": [61, 70, 80, 90, 99, 109, 118, 128, 138, 147, 157, 166],
-                                    "conditions": "1560 lb, flaps up and flaps down", "ref": f"{POH75} 5-6 Figure 12"},
+                                    "conditions": "1560 lb, flaps up and flaps down", "ref": f"{POH79} 5-6 Figure 12"},
         "demonstrated_crosswind": {
             "value_mph": 18, "ref": f"{TCDS} p7 'Demonstrated Crosswind Velocity ... 18 mph (AA-1B)'",
-            "status": "UNVERIFIED",
-            "reason": "The POH has no 'demonstrated crosswind' entry. POH 3-6 says excessive touchdown speed "
-                      "'is not required with direct crosswinds up to 13 MPH', and 13 mph is the TCDS figure "
-                      "for the AA-1A. Check which figure is placarded / in G-BDNX's UK flight manual supplement.",
+            "status": "TCDS only; the POH is silent",
+            "reason": "POH-1979 gives no demonstrated crosswind, in the limitations (4-1, 4-2) or anywhere "
+                      "else. POH 3-6 says 'excessive touchdown speed is not required with direct crosswinds "
+                      "up to 13 MPH. Use normal crab or wing-low side-slip landing approach techniques under "
+                      "these conditions.' That is landing technique, not a demonstrated value, so it is not "
+                      "used as one.",
         },
     },
 
     "engine": {
         "model": "Lycoming O-235-C2C", "rated": "108 hp at 2600 rpm", "max_rpm": 2600,
         "tacho_green_rpm": [2000, 2600], "oil_temp_red_line_F": 245, "oil_pressure_psi": {"min_idle": 25, "normal": [60, 90], "max": 100},
-        "fuel_pressure_psi": [0.5, 8], "ref": [f"{POH75} inside front cover, 4-2", f"{TCDS} p4"],
+        "fuel_pressure_psi": [0.5, 8], "ref": [f"{POH79} inside front cover, 4-2", f"{TCDS} p4"],
         "propellers": {
             "Trainer_std_climb": "McCauley fixed pitch 71 in dia / 53 pitch",
             "TR2_std_cruise": "McCauley fixed pitch 71 in dia / 57 pitch",
-            "ref": f"{POH75} inside front cover; TCDS p4 lists approved McCauley 1A105/1A106 models",
+            "ref": f"{POH79} inside front cover; TCDS p4 lists approved McCauley 1A105/1A106 models",
             "note": "Which performance tables apply depends on the propeller fitted (and wheel fairings) - see POH 5-1.",
         },
     },
 
     "fuel": {
-        "grade": {"value": "80/87 minimum; 100/130 AVGAS permitted (2 cc TEL max)", "ref": [f"{POH75} 7-3, inside back cover", f"{TCDS} p4 (80/87 minimum)"],
-                  "note": "POH refers to latest Lycoming SI 1070 for approved grades. 100LL approval for this engine is not stated in the sources read here: UNVERIFIED, check SI 1070."},
+        "grade": {"value": "80/87 minimum; 100/130 AVGAS permitted (2 cc TEL max)", "ref": [f"{POH79} 7-3, inside back cover", f"{TCDS} p4 (80/87 minimum)"],
+                  "note": "POH 7-3 refers to the latest revision of Lycoming SI 1070 for approved grades. 100LL is not named in the POH or the TCDS; SI 1070 was not obtained."},
         "tanks": "Two integral tanks in the tubular main spar (one per wing), selector OFF-LEFT-RIGHT",
-        "capacity_per_tank_usg": {"total": 12, "usable": 11, "ref": f"{POH75} 1-3, inside back cover"},
-        "capacity_total_usg": {"total": 24, "usable": 22, "ref": [f"{POH75} 1-3, inside front cover", f"{TCDS} p5"]},
+        "capacity_per_tank_usg": {"total": 12, "usable": 11, "ref": f"{POH79} 1-3, inside back cover"},
+        "capacity_total_usg": {"total": 24, "usable": 22, "ref": [f"{POH79} 1-3, inside front cover", f"{TCDS} p5"]},
         "unusable_usg": {"value": 2, "per_tank": 1, "weight_lb": 12, "arm_in": 84.5,
-                         "ref": [f"{TCDS} p6 Note 1 (2 gal, 12 lb, included in certificated empty weight)", f"{POH75} 4-2 ('0' on gauge = one gallon unusable remaining in the tank)"]},
-        "fuel_weight_lb_per_usg": {"value": 6.0, "ref": f"{POH75} 4-4 loading graph label '6#/GALLON'; 4-5 sample 22 gal = 132 lb"},
-        "arm_in": {"value": 84.5, "both_tanks": True, "ref": [f"{POH75} 4-5 sample column", f"{TCDS} p5"]},
+                         "ref": [f"{TCDS} p6 Note 1 (2 gal, 12 lb, included in certificated empty weight)", f"{POH79} 4-2 ('0' on gauge = one gallon unusable remaining in the tank)"]},
+        "fuel_weight_lb_per_usg": {"value": 6.0, "ref": f"{POH79} 4-4 loading graph label '6#/GALLON'; 4-5 sample 22 gal = 132 lb"},
+        "arm_in": {"value": 84.5, "both_tanks": True, "ref": [f"{POH79} 4-5 sample column", f"{TCDS} p5"]},
         "operating_notes": ["Read fuel sight gauges in level, balanced flight only (POH 1-3, TCDS placard).",
                             "Change tanks about every 30 minutes in cruise; solo: keep left tank ~1/2 tank lower than right (POH 2-4, 3-4).",
                             "Auxiliary electric pump ON for take-off and landing (POH 2-4, 2-5)."],
     },
 
     "oil": {
-        "capacity_usqt": {"value": 6, "ref": [f"{POH75} 7-3", f"{TCDS} p5"]},
-        "minimum_safe_usqt": {"value": 2, "ref": f"{POH75} 7-3"},
-        "minimum_for_operation_usqt": {"value": 4, "ref": f"{POH75} 2-2 preflight item 8 ('DO NOT OPERATE ENGINE WITH LESS THAN 4 QUARTS')"},
-        "weight_lb": {"value": 11, "basis": "6 qt x 1.8 lb", "ref": f"{POH75} 4-5"},
-        "arm_in": {"value": 39.0, "ref": [f"{POH75} 4-5", f"{TCDS} p5"]},
+        "capacity_usqt": {"value": 6, "ref": [f"{POH79} 7-3", f"{TCDS} p5"]},
+        "minimum_safe_usqt": {"value": 2, "ref": f"{POH79} 7-3"},
+        "minimum_for_operation_usqt": {"value": 4, "ref": f"{POH79} 2-2 preflight item 8 ('DO NOT OPERATE ENGINE WITH LESS THAN 4 QUARTS')"},
+        "weight_lb": {"value": 11, "basis": "6 qt x 1.8 lb", "ref": f"{POH79} 4-5"},
+        "arm_in": {"value": 39.0, "ref": [f"{POH79} 4-5", f"{TCDS} p5"]},
         "grades": {"above_60F": "SAE 50 mineral / SAE 40 or 50 ashless dispersant",
                    "30_to_90F": "SAE 40 / SAE 40", "0_to_70F": "SAE 30 / SAE 40 or 30",
-                   "below_10F": "SAE 20 / SAE 30", "ref": f"{POH75} 7-3"},
+                   "below_10F": "SAE 20 / SAE 30", "ref": f"{POH79} 7-3"},
     },
 
     "weight_and_balance": {
         "units": {"weight": "lb", "arm": "inches aft of datum", "moment": "lb.in (POH charts use lb.in/1000)"},
         "datum": {"value": "50.0 inches forward of front face of firewall", "ref": f"{TCDS} p6",
-                  "note": "The POH itself does not define the datum anywhere in its 26 spreads. TCDS also gives wing chord 49.32 in for the AA-1A/B/C - not a datum."},
+                  "note": "The POH does not define the datum. The TCDS gives it for the AA-1B as 50.0 in forward of the front face of the firewall."},
         "levelling": {"value": "Top of fuselage canopy slide rail", "ref": f"{TCDS} p6"},
         "stations": [
-            {"item": "Pilot and passenger (both seats)", "arm_in": 92.5, "ref": [f"{POH75} 4-5", f"{TCDS} p5"]},
-            {"item": "Baggage", "arm_in": 120.0, "max_lb": 100, "ref": [f"{POH75} 1-2, 4-5", f"{TCDS} p5"],
+            {"item": "Pilot and passenger (both seats)", "arm_in": 92.5, "ref": [f"{POH79} 4-5", f"{TCDS} p5"]},
+            {"item": "Baggage", "arm_in": 120.0, "max_lb": 100, "ref": [f"{POH79} 1-2, 4-5", f"{TCDS} p5"],
              "note": "Max 90 lb with the optional child's seat installed (POH 1-2). No baggage sub-areas defined. Sample-problem footnote: 100 lb allowed only if CG stays within the envelope."},
-            {"item": "Fuel (both wing tanks)", "arm_in": 84.5, "max_usable_usg": 22, "ref": [f"{POH75} 4-5", f"{TCDS} p5"]},
-            {"item": "Oil (6 qt = 11 lb)", "arm_in": 39.0, "ref": [f"{POH75} 4-5", f"{TCDS} p5"],
-             "note": "POH sample adds oil as a separate line, i.e. the 1975 'licensed empty weight' excludes oil. Check what the aircraft's own schedule includes before adding it."},
+            {"item": "Fuel (both wing tanks)", "arm_in": 84.5, "max_usable_usg": 22, "ref": [f"{POH79} 4-5", f"{TCDS} p5"]},
+            {"item": "Oil (6 qt = 11 lb)", "arm_in": 39.0, "ref": [f"{POH79} 4-5", f"{TCDS} p5"],
+             "note": "POH sample adds oil as a separate line, i.e. the POH's 'licensed empty weight' excludes oil. Check what the aircraft's own schedule includes before adding it."},
             {"item": "Child's seat (optional)", "arm_in": None, "reason": "Arm not given; TCDS refers to the Equipment List."},
         ],
         "cg_envelope": {
             "category": "Utility (only category for AA-1B)",
             "source_definition": "(+78.25) to (+80.0) at 1560 lb; (+75.0) to (+80.0) at 1300 lb",
-            "ref": [f"{TCDS} p4 (text and figure)", f"{POH75} 4-3 Figure 5 (moment/1000 vs weight chart, 1100-1560 lb)"],
+            "ref": [f"{TCDS} p4 (text and figure)", f"{POH79} 4-3 Figure 5 (moment/1000 vs weight chart, 1100-1560 lb)"],
             "vertices_weight_lb_arm_in": [[1100, 75.0], [1300, 75.0], [1560, 78.25], [1560, 80.0], [1100, 80.0]],
+            "empty_weight_cg_range": "None (TCDS p4)",
+            "poh_chart_corners_moment_per_1000": {"note": "Read graphically from POH 4-3 Figure 5; consistent with the TCDS arms.",
+                                                  "1100_fwd": 82.5, "1100_aft": 88.0, "1560_fwd": 122.1, "1560_aft": 124.8},
             "notes": [
-                "Forward limit: straight line from 75.0 in at 1300 lb to 78.25 in at 1560 lb (TCDS figure shows a straight line; the AA-1B section does not repeat the 'straight line variation' sentence used for AA-1/AA-1A).",
-                "Below 1300 lb the TCDS figure shows the forward limit vertical at 75.0 in. TCDS sets no minimum weight; 1100 lb is only the lowest weight on the POH chart, used here to close the polygon.",
-                "POH Fig 5 corners read as moment/1000: about 82.5 at 1100 lb (=75.0 in), about 88.0 at 1100 lb (=80.0 in), about 122.1 at 1560 lb fwd, about 124.8 at 1560 lb aft. Chart reads are consistent with TCDS but are graphical; use the TCDS numbers.",
-                "Empty weight CG range: none (TCDS).",
+                "Forward limit 75.0 in at 1300 lb and below, then a straight line to 78.25 in at 1560 lb. Aft limit 80.0 in at all weights.",
+                "No minimum weight is set. The envelope is closed at 1100 lb, the lowest weight on the POH chart.",
+                "The POH gives the envelope only as a chart of moment against weight (4-3 Figure 5). These arms come from the TCDS and match the chart's corners.",
             ],
         },
         "sample_loading_problem": {
-            "ref": f"{POH75} 4-5 Figure 7 (identical in {POH79})",
+            "ref": f"{POH79} 4-5 Figure 7",
             "rows": [
                 {"item": "Licensed empty weight", "weight_lb": 1041, "arm_in": 73.4, "moment_lbin_per_1000": 76.449},
                 {"item": "Oil - 6 qts (1 qt = 1.8 lbs)", "weight_lb": 11, "arm_in": 39.0, "moment_lbin_per_1000": 0.429},
@@ -261,22 +262,22 @@ doc = {
                 {"item": "Total aircraft weight (loaded)", "weight_lb": 1560, "arm_in": 79.4, "moment_lbin_per_1000": 123.802},
             ],
             "footnote": "*Maximum allowable is 100 pounds if C.G. is within Center of Gravity Envelope.",
-            "print_defect": "The blank 'Your Airplane' column prints the fuel arm as 54.5 in both the 1975 and 1979 editions. The sample column (84.5), its moment (132 x 84.5 = 11,154) and the TCDS (+84.5) show 84.5 is correct; 54.5 is a misprint.",
+            "print_defect": "The blank 'Your Airplane' column prints the fuel arm as 54.5. The sample column (84.5), its moment (132 x 84.5 = 11,154) and the TCDS (+84.5) show 84.5 is correct; 54.5 is a misprint.",
         },
-        "loading_graph": {"ref": f"{POH75} 4-4 Figure 6", "lines": ["Pilot & passenger", "Fuel (22 gal usable, 6 lb/gal)", "Baggage"],
+        "loading_graph": {"ref": f"{POH79} 4-4 Figure 6", "lines": ["Pilot & passenger", "Fuel (22 gal usable, 6 lb/gal)", "Baggage"],
                           "axes": "Load weight 0-480 lb vs moment/1000 0-38",
                           "note": "Graphical form of the arms above; not transcribed point by point."},
     },
 
     "takeoff": {
-        "ref": f"{POH75} 5-2 Figure 8 (identical in {POH79})",
+        "ref": f"{POH79} 5-2 Figure 8",
         "conditions": {"surface": "Hard surface runway", "flaps": "UP", "weight_lb": 1560, "ias_at_50ft_mph": 75,
                        "headwind_units": "knots", "temperatures": "standard for each altitude"},
         "altitude_columns": ALT_HDR,
         "rows": takeoff_rows,
         "notes_verbatim": [
-            "1. Increase ground run 7% for each 20 deg F. above standard temperatures.",
-            "2. The increase in total take-off distance varies from 8% at sea level to 14% at 6000 feet for each 20 deg F. above standard temperature.",
+            "1. Increase ground run 7% for each 20° F. above standard temperatures.",
+            "2. The increase in total take-off distance varies from 8% at sea level to 14% at 6000 feet for each 20° F. above standard temperature.",
         ],
         "technique": {
             "normal": "Aux pump ON, full throttle, raise nose wheel between 60 and 65 MPH, climb 95 MPH (POH 2-4). Accelerate to 60 MPH before light back pressure; raising nose too early or too high increases ground distance (3-3).",
@@ -297,7 +298,7 @@ doc = {
     },
 
     "landing": {
-        "ref": f"{POH75} 5-6 Figure 12 (identical in {POH79})",
+        "ref": f"{POH79} 5-6 Figure 12",
         "conditions": {"surface": "Hard surface runway", "wind": "zero", "flaps": "DOWN (full)", "weight_lb": 1560,
                        "ias_at_50ft_mph": 72},
         "rows": [
@@ -314,7 +315,7 @@ doc = {
     },
 
     "rate_of_climb": {
-        "ref": f"{POH75} 5-3 Figure 9 (identical in {POH79})",
+        "ref": f"{POH79} 5-3 Figure 9",
         "conditions": "1560 lb, flaps retracted, full throttle",
         "columns": ["altitude_ft", "temp_F", "ias_mph", "roc_fpm", "fuel_used_from_SL_usg"],
         "Trainer_climb_prop_std": [[0, 59, 89, 705, 1.0], [2500, 50, 88, 585, 1.6], [4500, 43, 87, 485, 2.1],
@@ -326,11 +327,11 @@ doc = {
             "2. Fuel used includes taxi and warm up allowance.",
             "3. Power loss attributable to the presence of humidity can be as high as 7%, this represents approximately 100 FPM loss in climb rate at sea level.",
         ],
-        "service_ceiling_ft": {"Trainer": 12750, "TR2": 11550, "ref": f"{POH75} inside front cover"},
+        "service_ceiling_ft": {"Trainer": 12750, "TR2": 11550, "ref": f"{POH79} inside front cover"},
     },
 
     "cruise": {
-        "ref": f"{POH75} 5-4 Figure 10 (TR-2) and 5-5 Figure 11 (Trainer); identical in {POH79}",
+        "ref": f"{POH79} 5-4 Figure 10 (TR-2) and 5-5 Figure 11 (Trainer)",
         "conditions": "Gross weight 1560 lb, standard conditions, zero wind, lean mixture. Altitudes in ft (presumably pressure altitude; table just says ALTITUDE). TAS in MPH, range in statute miles.",
         "fuel_basis": "22 USG usable, no reserve (inside front cover 'No Reserve'); range/endurance include allowance for take-off and climb (table note 1).",
         "reserve_assumption": "None. Tables run to dry tanks (usable fuel). App must apply its own reserve.",
@@ -338,19 +339,19 @@ doc = {
             "1. Range and endurance data include allowance for take-off and climb.",
             "2. Fuel consumption is for level flight with mixture leaned. See Section III for proper leaning technique. Continuous operations at powers above 75% should be with full rich mixture.",
             "3. Speed performance is without wheel fairings. Add 2 MPH for wheel fairings.",
-            "4. For temperatures other than standard, add or subtract 1% power for each 10 deg F. below or above standard temperature respectively.",
+            "4. For temperatures other than standard, add or subtract 1% power for each 10° F. below or above standard temperature respectively.",
             "5. Climb propeller is standard on Trainer. For Trainers equipped with optional cruise propeller use TR-2 data and subtract 2 MPH if not equipped with wheel fairings.",
         ]},
         "TR2_cruise_prop_std": {"rows": cruise_tr2, "notes_verbatim": [
             "1. Range and endurance data include allowance for take-off and climb.",
             "2. Fuel consumption is for level flight with mixture leaned. See Section III for proper leaning technique. Continuous operations at powers above 75% should be with full rich mixture.",
             "3. Speed performance is with wheel fairings. Subtract 2 MPH for speed performance without wheel fairings.",
-            "4. For temperatures other than standard, add or subtract 1% power for each 10 deg F. below or above standard temperature respectively.",
+            "4. For temperatures other than standard, add or subtract 1% power for each 10° F. below or above standard temperature respectively.",
             "5. Cruise propeller is standard on TR-2. For TR-2's equipped with optional climb propeller use Trainer data and add 2 MPH.",
         ]},
         "leaning": "Mixture full rich for take-off and climb below 5000 ft MSL (POH 3-4). Max recommended cruise power 75%. Lean at 75% or less: move mixture toward lean until roughness, then enrich slightly until smooth (3-4). Cruise power 2100-2600 RPM (2-4).",
         "performance_specifications_summary": {
-            "ref": f"{POH75} inside front cover",
+            "ref": f"{POH79} inside front cover",
             "note": "Range/endurance here do NOT include take-off and climb allowance (note 1); all performance with wheel fairings (note 2).",
             "Trainer": {"top_speed_SL_mph": 138, "cruise_75pct_mph": "124 at 3000 ft", "cruise_65pct_8000ft_mph": 116,
                         "range_75pct": "435 mi / 3.52 hr at 3000 ft", "range_65pct_8000ft": "475 mi / 4.10 hr",
@@ -366,10 +367,10 @@ doc = {
     },
 
     "glide": {
-        "ref": f"{POH75} 5-7 Figure 13",
+        "ref": f"{POH79} 5-7 Figure 13",
         "conditions": "89 MPH IAS, propeller windmilling, flaps up, zero wind",
         "chart": "Straight line, height above terrain 0-12,000 ft vs ground distance 0-20 statute miles",
-        "glide_ratio": {"value": None, "status": "UNVERIFIED",
+        "glide_ratio": {"value": None, "status": "chart only",
                         "reason": "Only a graph; no number printed. The line appears to reach 12,000 ft at roughly 18 statute miles (about 8:1), but that is a visual chart read, not a printed value."},
     },
 
@@ -455,7 +456,7 @@ if __name__ == "__main__":
     probs = check(doc)
     doc["_about"]["arithmetic_crosschecks"] = {
         "flags": probs,
-        "explanation": "Empty-weight flag: printed arm 73.4 is rounded (76,449/1041 = 73.44); the printed moment 76.449 is the one the totals use, and the totals and 79.4 CG reproduce exactly. Cruise flags: printed range is below TAS x endurance at high altitude on the TR-2 table, consistent with the stated take-off/climb allowance; values are kept exactly as printed and were re-read in both editions.",
+        "explanation": "Empty-weight flag: printed arm 73.4 is rounded (76,449/1041 = 73.44); the printed moment 76.449 is the one the totals use, and the totals and 79.4 CG reproduce exactly. Cruise flags: printed range is below TAS x endurance at high altitude on the TR-2 table, consistent with the stated take-off/climb allowance; values are kept exactly as printed and were re-read in POH-1979.",
     } if probs else "Sample loading moments/totals/CG reproduce exactly; cruise range = TAS x endurance within 3% for every row."
     with open(sys.argv[1], "w") as f:
         json.dump(doc, f, indent=2)

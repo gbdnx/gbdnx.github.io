@@ -1,14 +1,14 @@
 // Grumman American AA-1B Trainer / TR-2. Built directly from research/aa1b-poh.json, which was
-// transcribed cell by cell from the 1975 owner's manual and checked against the 1979 reissue. Tests
-// check the figures that matter against the printed values.
+// transcribed cell by cell from the 1979 reissue of the AA-1B owner's manual (AA1B-137-3). The FAA TCDS
+// is used only where that manual is silent. Tests check the figures that matter against the printed values.
 
 import poh from '../../../research/aa1b-poh.json';
 import type { ClimbRow, CruiseRow, Flag, PerfVariant, ReadyType, SourceNote, TakeoffTable, TypePerf } from '../../lib/model';
 import { mphToKt } from '../../lib/units';
 
 const POH: SourceNote = {
-  text: 'Grumman American AA-1B Trainer and Tr2 Owner\'s Manual, AA1B-137-3 (May 1975); tables identical in the Jan 1979 reissue',
-  url: poh.sources['POH-1975'].url,
+  text: 'Gulfstream American Owner\'s Manual, Model AA-1B Trainer and Tr2, AA1B-137-3 reissue (Jan 1979)',
+  url: poh.sources['POH-1979'].url,
 };
 const TCDS: SourceNote = {
   text: 'FAA Type Certificate Data Sheet A11EA, Revision 13 (Dec 2013), AA-1B section',
@@ -31,7 +31,7 @@ function takeoffTable(variantKey: string): TakeoffTable {
       return r.total_to_clear_50ft_ft;
     }),
   );
-  return { weightLb: poh.takeoff.conditions.weight_lb, paFt, headwindKt, totalFt, ref: poh.takeoff.ref };
+  return { weightLb: poh.takeoff.conditions.weight_lb, paFt, headwindKt, totalFt, ref: 'POH 5-2 Figure 8' };
 }
 
 function cruiseRows(rows: typeof poh.cruise.Trainer_climb_prop_std.rows): CruiseRow[] {
@@ -88,15 +88,15 @@ const baggage = stationsJson[1];
 const crosswind = poh.airspeeds.demonstrated_crosswind;
 
 const CROSSWIND_FLAG: Flag = {
-  level: 'unverified',
-  text: 'Demonstrated crosswind: the TCDS gives 18 mph for the AA-1B. The POH\'s 13 mph is the AA-1A figure. Check the placard.',
+  level: 'info',
+  text: 'The POH gives no demonstrated crosswind. The app uses 18 mph from the TCDS.',
 };
 
 const flags: Flag[] = [
   CROSSWIND_FLAG,
   {
     level: 'info',
-    text: 'The TCDS sets no minimum weight. The POH chart stops at 1100 lb (forward 75.0 in, aft 80.0 in) and the app closes the envelope there.',
+    text: 'The TCDS sets no minimum weight. The POH chart stops at 1100 lb and the app closes the envelope there.',
   },
 ];
 
@@ -107,7 +107,7 @@ const perf: TypePerf = {
     weightLb: poh.landing.conditions.weight_lb,
     paFt: poh.landing.rows.map((r) => r.pressure_altitude_ft),
     totalFt: poh.landing.rows.map((r) => r.total_distance_ft),
-    ref: poh.landing.ref,
+    ref: 'POH 5-6 Figure 12',
   },
   corrections: {
     takeoffTemp: {
@@ -132,15 +132,13 @@ const perf: TypePerf = {
   },
   tailwindRefSpeed: {
     kt: mphToKt(60),
-    text: 'POH 2-4 and 3-3 give rotation at 60 to 65 MPH and no lift-off speed. 60 MPH, the lowest figure, is used: it gives the largest tailwind factor.',
-    flag: { level: 'unverified', text: 'The POH gives no lift-off speed. The tailwind factor assumes 60 mph.' },
+    text: 'POH 2-4 and 3-3 give rotation at 60 to 65 MPH and no lift-off speed. 60 MPH is used because it gives the largest tailwind factor.',
+    flag: { level: 'info', text: 'The POH gives rotation at 60 to 65 mph and no lift-off speed. The tailwind factor uses 60 mph.' },
   },
   demonstratedCrosswind: {
     kt: mphToKt(crosswind.value_mph),
     text: 'TCDS',
     flag: CROSSWIND_FLAG,
-    lowerKt: mphToKt(13),
-    lowerText: 'POH',
   },
   cruiseSpeedUnit: 'mph',
 };
@@ -150,29 +148,29 @@ export const AA1B: ReadyType = {
   id: 'aa1b',
   name: 'Grumman AA-1B Trainer / TR-2',
   mgwLb: poh.limitations.max_weight_lb.value,
-  mgwSource: [POH, TCDS],
+  mgwSource: [{ text: 'POH 4-1: 1560 lb', url: POH.url }],
   basicWeightIncludes: 'unusable fuel (2 US gal) and full oil.',
   stations: [
-    { id: 'seat1', label: 'pilot', kind: 'seat', armIn: seatArm, source: [{ text: 'POH 4-5; TCDS p5: both seats at 92.5 in' }] },
-    { id: 'seat2', label: 'passenger', kind: 'seat', armIn: seatArm, source: [{ text: 'POH 4-5; TCDS p5: both seats at 92.5 in' }] },
+    { id: 'seat1', label: 'pilot', kind: 'seat', armIn: seatArm, source: [{ text: 'POH 4-5 Figure 7: both seats at 92.5 in' }] },
+    { id: 'seat2', label: 'passenger', kind: 'seat', armIn: seatArm, source: [{ text: 'POH 4-5 Figure 7: both seats at 92.5 in' }] },
     {
       id: 'baggage',
       label: 'baggage',
       kind: 'baggage',
       armIn: baggage.arm_in,
       maxLb: baggage.max_lb ?? undefined,
-      source: [{ text: 'POH 1-2, 4-5; TCDS p5: 120.0 in, max 100 lb (90 lb with the optional child seat fitted)' }],
+      source: [{ text: 'POH 1-2 and 4-5 Figure 7: 120.0 in, max 100 lb (90 lb with the child seat fitted)' }],
     },
   ],
   fuel: {
     armIn: poh.fuel.arm_in.value,
     usableUsg: poh.fuel.capacity_total_usg.usable,
     lbPerUsg: poh.fuel.fuel_weight_lb_per_usg.value,
-    source: [{ text: 'POH 1-3, 4-4, 4-5; TCDS p5: 24 US gal total, 22 usable, 84.5 in, 6 lb/US gal' }],
+    source: [{ text: 'POH 1-3, 4-4 Figure 6 and 4-5 Figure 7: 24 US gal total, 22 usable, 84.5 in, 6 lb/US gal' }],
   },
   envelope: {
     vertices: env.vertices_weight_lb_arm_in.map((v) => [v[0], v[1]] as [number, number]),
-    source: [TCDS, { text: 'POH 4-3 Figure 5' }],
+    source: [{ text: 'POH 4-3 Figure 5 (chart only)' }, TCDS],
     notes: env.notes,
   },
   perf,

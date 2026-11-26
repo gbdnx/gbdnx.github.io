@@ -80,10 +80,18 @@ describe('AA-1B type data matches the POH', () => {
     expect(c.cruise.find((r) => r.altitudeFt === 2500 && r.rpm === 2600)!.fuelFlowUsgPerHr).toBe(6.5);
     expect(t.cruise.find((r) => r.altitudeFt === 10500 && r.rpm === 2400)!.fuelFlowUsgPerHr).toBe(5.0);
   });
-  it('crosswind: 18 mph from the TCDS, flagged', () => {
+  it('crosswind: 18 mph from the TCDS (the POH gives none), no lower figure', () => {
     expect(perf.demonstratedCrosswind!.kt).toBeCloseTo(15.64, 2);
-    expect(perf.demonstratedCrosswind!.flag!.level).toBe('unverified');
-    expect(perf.demonstratedCrosswind!.lowerKt).toBeCloseTo(11.30, 2);
+    expect(perf.demonstratedCrosswind!.flag!.level).toBe('info');
+    expect(perf.demonstratedCrosswind!.lowerKt).toBeUndefined();
+  });
+  it('cites only the 1979 reissue, every flag is info, and no other AA-1 model is mentioned', () => {
+    expect(AA1B.sources[0].text).toContain('AA1B-137-3 reissue (Jan 1979)');
+    expect(AA1B.sources[0].url).toBe('https://yankee-aviation.com/docs/AA1B%20POH%20w:DMA%20AUX%20Fuel.pdf');
+    const flags = [...AA1B.flags, perf.tailwindRefSpeed.flag!, perf.demonstratedCrosswind!.flag!];
+    for (const f of flags) expect(f.level).toBe('info');
+    const text = JSON.stringify(AA1B);
+    expect(text).not.toMatch(/1975|AA-1A|AA-1C|AA-1\/|UNVERIFIED/);
   });
 });
 
