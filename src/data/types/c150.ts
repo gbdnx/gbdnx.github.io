@@ -47,7 +47,7 @@ const basicIncludes =
 const commonFlags: Flag[] = [
   { level: 'unverified', text: 'Demonstrated crosswind: none in the TCDS or the manuals we have.' },
   { level: 'info', text: 'Standard tanks only (22.5 US gal usable).' },
-  { level: 'info', text: 'The TCDS gives no limit below 1280 lb. The 1969 manual\'s chart stops at 1100 lb and the app closes the envelope there.' },
+  { level: 'info', text: 'The TCDS sets no minimum weight. The 1969 manual\'s chart stops at 1100 lb and the app closes the envelope there.' },
 ];
 
 // Baggage for the F150F and F150H: two areas, 120 lb together, no published arm.

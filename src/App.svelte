@@ -313,7 +313,7 @@
     <details class="sub">
       <summary>
         {S.showSources}
-        {#if unverifiedCount}<span class="chip warn">{unverifiedCount} {S.unverified}</span>{/if}
+        {#if unverifiedCount}<span class="chip warn">{S.toCheck(unverifiedCount)}</span>{/if}
       </summary>
       <Flags flags={pickFlags} />
       {#each app.aircraft.notes as n}<p class="small">{n}</p>{/each}
@@ -329,7 +329,7 @@
       {#if rw}
         <h4>{S.runway} {rw.designator}</h4>
         {#if rw.headingNote}<p class="small">{rw.headingNote}</p>{/if}
-        <Sources sources={rw.source} />
+        <Sources sources={rw.source.filter((r) => !app.airfield.source.some((a) => a.text === r.text))} />
       {/if}
     </details>
   </section>

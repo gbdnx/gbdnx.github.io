@@ -61,7 +61,7 @@ export const S = {
   noLandingTable: 'No landing table for this type.',
   stationArmUnknown: (names: string) => `No arm for ${names}. Enter the arms under Aircraft and airfields or leave those loads empty.`,
   armNeeded: 'no arm entered',
-  basicMismatch: 'Basic weight × arm does not match the moment: correct them under Aircraft and airfields.',
+  basicMismatch: 'Basic weight × arm doesn\'t match the moment. Check all three under Aircraft and airfields.',
   badInput: 'Check the wind, heading and weight entries.',
   crosswindNotPublished: 'No demonstrated crosswind published for this type.',
   enterAllowance: 'Enter the taxi, take-off and climb allowance.',
@@ -182,7 +182,7 @@ export const S = {
   tora: 'TORA',
   lda: 'LDA',
   declared: 'Declared distances',
-  ddEnteredByYou: 'entered by you',
+  ddEnteredByYou: 'your entry',
   ddEnter: 'Enter the current TORA and LDA from the airfield.',
   heading: 'Runway heading',
   headwind: 'Headwind',
@@ -216,7 +216,7 @@ export const S = {
     const p = l.params;
     switch (l.id) {
       case 'headwind':
-        if (p.noCredit) return { name: 'Headwind', detail: 'No credit: none in the manual' };
+        if (p.noCredit) return { name: 'Headwind', detail: 'None in the manual.' };
         if (phase === 'takeoff')
           return {
             name: 'Headwind',
@@ -281,8 +281,8 @@ export const S = {
   fuelFlow: 'Fuel flow',
   planningBurn: 'Planning fuel burn',
   planningBurnHint: 'Leave blank to use the POH figures only.',
-  flowFromPlanning: 'Planning burn used. It is higher than the POH figure.',
-  flowFromPoh: 'POH figure used. It is higher than the planning burn.',
+  flowFromPlanning: 'Using your planning burn. It\'s higher than the POH figure.',
+  flowFromPoh: 'Using the POH figure. It\'s higher than your planning burn.',
   cruiseFuel: 'Fuel for cruise',
   toDry: 'Endurance to dry tanks',
   toReserve: 'Endurance to reserve',
@@ -338,6 +338,7 @@ export const S = {
   // sources and flags
   showSources: 'Sources and notes',
   unverified: 'UNVERIFIED',
+  toCheck: (n: number) => `${n} to check`,
   placeholder: 'PLACEHOLDER',
   note: 'Note',
 
@@ -347,7 +348,7 @@ export const S = {
     'Weight and balance: basic weight from the aircraft\'s schedule plus each station at its arm plus usable fuel. The CG must stay inside the envelope from the loaded point down to zero usable fuel.',
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
-    'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. An uncertain runway heading or a varying wind is taken at its worst case.',
+    'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. An uncertain runway heading or a varying wind uses the worst case.',
     'Endurance: usable fuel minus the taxi, take-off and climb allowance, divided by the higher of the POH cruise table\'s fuel flow and the aircraft\'s planning fuel burn.',
     'Data stays in this browser.',
   ],
