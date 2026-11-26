@@ -8,7 +8,7 @@ import type { MetarFetch } from './metar';
 export const S = {
   appTitle: 'G-BDNX weight, balance and performance',
   disclaimer:
-    'This app does not replace the aircraft\'s flight manual or weight schedule. The commander is responsible for the flight.',
+    'This app doesn\'t replace the aircraft\'s flight manual or weight schedule. The commander is responsible for the flight.',
 
   // header and settings
   settings: 'Settings',
@@ -175,7 +175,7 @@ export const S = {
   slope: 'Slope',
   slopeHint: 'positive uphill in the runway direction',
   slopeUnknownNote: 'Not published: using 0%.',
-  slopeDirUnknown: 'Direction unknown: penalty applied both ways.',
+  slopeDirUnknown: 'Direction unknown: using the worse direction.',
   elevation: 'Elevation',
   pressureAlt: 'Pressure altitude',
   densityAlt: 'Density altitude',
@@ -200,7 +200,7 @@ export const S = {
   pohFigure: 'POH figure',
   pohFigureTo: (pa: string, w: string) => `Total to 50 ft at ${pa} pressure altitude, ${w}, standard temperature, calm, dry paved`,
   pohFigureLdg: (pa: string, w: string) => `Total from 50 ft at ${pa} pressure altitude, ${w}, standard temperature, calm, dry paved`,
-  paRaised: 'Pressure altitude below the table: lowest column used.',
+  paRaised: 'Pressure altitude below the table: using the lowest column.',
   tableWeightNote: (w: string) => `The POH tables are for ${w} only. Lighter weights get no credit.`,
   factored: 'Factored distance',
   factorOn: 'Apply',
@@ -259,7 +259,7 @@ export const S = {
         const s = p.slopePct as number;
         const known = p.known as boolean;
         if (!known) return { name: 'Slope', detail: '' };
-        if (!p.signKnown) return { name: 'Slope', detail: `${fmt.pct(Math.abs(s))} up or down: penalty applied` };
+        if (!p.signKnown) return { name: 'Slope', detail: `${fmt.pct(Math.abs(s))} up or down: using the worse direction` };
         const dir = s > 0 ? 'uphill' : s < 0 ? 'downhill' : 'level';
         const hurts = (p.penalisedPct as number) > 0;
         return {
@@ -299,7 +299,6 @@ export const S = {
   manage: 'Aircraft and airfields',
   yourAircraft: 'Aircraft',
   yourAirfields: 'Airfields',
-  preset: 'Preset',
   yours: 'Yours',
   replacesPreset: 'replaces the preset',
   edit: 'Edit',

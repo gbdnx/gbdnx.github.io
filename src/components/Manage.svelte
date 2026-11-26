@@ -104,7 +104,7 @@
             <div>
               <strong>{a.registration}</strong>
               <span class="muted">{typeById(a.typeId)?.name ?? a.typeId}</span>
-              <span class="chip">{mine ? S.yours : S.preset}</span>
+              {#if mine}<span class="chip">{S.yours}</span>{/if}
               {#if mine && a.basedOn}<span class="muted">{S.replacesPreset}</span>{/if}
             </div>
             <div class="actions">
@@ -136,7 +136,7 @@
             <div>
               <strong>{a.name}</strong>
               {#if a.icao}<span class="muted">{a.icao}</span>{/if}
-              <span class="chip">{mine ? S.yours : S.preset}</span>
+              {#if mine}<span class="chip">{S.yours}</span>{/if}
               {#if mine && a.basedOn}<span class="muted">{S.replacesPreset}</span>{/if}
             </div>
             <div class="actions">
