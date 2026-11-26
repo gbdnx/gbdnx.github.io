@@ -18,6 +18,7 @@ import {
   migrateSaved,
   newRunwayDraft,
   setupAfterDelete,
+  wizardSteps,
 } from '../src/lib/setup';
 import { defaultSaved, effectiveList, loadSaved, makeExport, parseImport, parseSaved, save } from '../src/lib/storage';
 import { computeWb, maxFuel } from '../src/lib/wb';
@@ -308,5 +309,39 @@ describe('migration of data saved by earlier versions', () => {
     const m = migrateSaved(parseSaved(raw), PRESET_AIRCRAFT, PRESET_AIRFIELDS);
     expect(m.aircraft).toHaveLength(1);
     expect(m.aircraft[0]).toMatchObject({ id: 'ac-old', planningBurnUsgPerHr: null });
+  });
+});
+
+describe('wizard step list', () => {
+  const on = (s: ReturnType<typeof wizardSteps>) => s.map((x) => `${x.kind}:${x.step}${x.current ? '*' : ''}${x.enabled ? '' : ' off'}`);
+  it('Change: opens on Choose with the confirmed item, so its Check step is open too', () => {
+    expect(on(wizardSteps({ firstRun: false, kind: 'aircraft', step: 'choose', hasItem: true }))).toEqual(['aircraft:choose*', 'aircraft:form']);
+  });
+  it('nothing chosen yet: Check is off', () => {
+    expect(on(wizardSteps({ firstRun: true, kind: 'aircraft', step: 'choose', hasItem: false }))).toEqual([
+      'aircraft:choose*',
+      'aircraft:form off',
+      'airfield:choose off',
+      'airfield:form off',
+    ]);
+  });
+  it('on Check: Choose is done and open', () => {
+    expect(on(wizardSteps({ firstRun: false, kind: 'airfield', step: 'form', hasItem: true }))).toEqual(['airfield:choose', 'airfield:form*']);
+  });
+  it('first run, on the airfield: both aircraft steps are open, the airfield Check only once chosen', () => {
+    expect(on(wizardSteps({ firstRun: true, kind: 'airfield', step: 'choose', hasItem: false }))).toEqual([
+      'aircraft:choose',
+      'aircraft:form',
+      'airfield:choose*',
+      'airfield:form off',
+    ]);
+  });
+  it('first run, back on the aircraft: the airfield steps stay off until the aircraft is confirmed', () => {
+    expect(on(wizardSteps({ firstRun: true, kind: 'aircraft', step: 'form', hasItem: true }))).toEqual([
+      'aircraft:choose',
+      'aircraft:form*',
+      'airfield:choose off',
+      'airfield:form off',
+    ]);
   });
 });

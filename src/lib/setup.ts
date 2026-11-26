@@ -476,3 +476,35 @@ export function setupAfterDelete(setup: Setup, deleted: { id: string; basedOn?: 
   const back = presetIds.find((p) => p === (deleted.basedOn ?? deleted.id)) ?? null;
   return { ...setup, [key]: back };
 }
+
+// ---------------------------------------------------------------- wizard steps
+
+export type SetupKind = 'aircraft' | 'airfield';
+export type SetupStep = 'choose' | 'form';
+
+export interface WizardStep {
+  kind: SetupKind;
+  step: SetupStep;
+  /** The step being shown. */
+  current: boolean;
+  /** The step can be opened from the step list: one already done, the current one, or a Check step once something is chosen. */
+  enabled: boolean;
+}
+
+/**
+ * The step list of the setup wizard. The first run shows all four steps (aircraft, then airfield);
+ * later the wizard for one kind shows its own two. `hasItem`: something is chosen (or confirmed),
+ * so its Check step can open.
+ */
+export function wizardSteps(o: { firstRun: boolean; kind: SetupKind; step: SetupStep; hasItem: boolean }): WizardStep[] {
+  const kinds: SetupKind[] = o.firstRun ? ['aircraft', 'airfield'] : [o.kind];
+  return kinds.flatMap((kind) =>
+    (['choose', 'form'] as const).map((step) => {
+      const current = kind === o.kind && step === o.step;
+      let enabled: boolean;
+      if (kind !== o.kind) enabled = kind === 'aircraft'; // the aircraft is done before the airfield
+      else enabled = step === 'choose' || current || o.hasItem;
+      return { kind, step, current, enabled };
+    }),
+  );
+}

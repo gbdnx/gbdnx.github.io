@@ -1,21 +1,32 @@
 <script lang="ts">
   import { S } from '../lib/strings';
+  import type { WizardStep } from '../lib/setup';
 
   interface Props {
-    labels: string[];
-    /** Index of the current step. */
-    current: number;
+    steps: (WizardStep & { label: string })[];
+    /** Opens a step. Only called for enabled steps. */
+    onselect: (s: WizardStep) => void;
   }
-  let { labels, current }: Props = $props();
+  let { steps, onselect }: Props = $props();
+  const currentIndex = $derived(steps.findIndex((s) => s.current));
 </script>
 
-<!-- Progress is a fill on each step, never a bar along an edge. -->
-<ol class="steps" aria-label={S.setupSteps} style="--n: {labels.length}">
-  {#each labels as label, i (label)}
-    <li class:done={i < current} class:now={i === current} aria-current={i === current ? 'step' : undefined}>
-      <span class="n num" aria-hidden="true">{i + 1}</span>
-      <span class="l">{label}</span>
-      {#if i < current}<span class="visually-hidden">, {S.stepDone}</span>{/if}
+<!-- Progress is a fill on each step, never a bar along an edge. Each step reached so far is a button. -->
+<ol class="steps" aria-label={S.setupSteps} style="--n: {steps.length}">
+  {#each steps as s, i (s.label)}
+    <li>
+      <button
+        type="button"
+        class:done={i < currentIndex}
+        class:now={s.current}
+        aria-current={s.current ? 'step' : undefined}
+        disabled={!s.enabled}
+        onclick={() => onselect(s)}
+      >
+        <span class="n num" aria-hidden="true">{i + 1}</span>
+        <span class="l">{s.label}</span>
+        {#if i < currentIndex}<span class="visually-hidden">, {S.stepDone}</span>{/if}
+      </button>
     </li>
   {/each}
 </ol>
@@ -31,21 +42,39 @@
   }
   li {
     display: flex;
-    align-items: center;
+  }
+  button {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
     gap: 0.35rem;
     padding: 0.35rem 0.45rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
+    background: transparent;
     color: var(--muted);
     font-size: 0.78rem;
     line-height: 1.15;
-    min-height: 2.6rem;
+    min-height: 44px;
+    text-align: left;
   }
-  li.done {
+  button:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+  /* A step ahead that can open (Check, once something is chosen) reads as a button. */
+  button:not(:disabled):not(.now):not(.done) {
+    border-color: var(--control);
+    color: var(--ink);
+  }
+  button:not(:disabled):not(.now):hover {
+    border-color: var(--ink);
+  }
+  button.done {
     background: var(--surface);
     color: var(--ink);
   }
-  li.now {
+  button.now {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-ink);

@@ -7,6 +7,7 @@
   import { TYPES, typeById } from '../data/types';
   import { S } from '../lib/strings';
   import { newId } from '../lib/storage';
+  import { wizardSteps, type WizardStep } from '../lib/setup';
   import Steps from './Steps.svelte';
   import AircraftEditor from './AircraftEditor.svelte';
   import AirfieldEditor from './AirfieldEditor.svelte';
@@ -35,14 +36,13 @@
   // svelte-ignore state_referenced_locally
   const cancellable = request !== null && confirmed !== null;
 
-  const labels = $derived(
-    firstRun
-      ? [S.stepChooseAircraft, S.stepCheckAircraft, S.stepChooseAirfield, S.stepCheckAirfield]
-      : kind === 'aircraft'
-        ? [S.stepChooseAircraft, S.stepCheckAircraft]
-        : [S.stepChooseAirfield, S.stepCheckAirfield],
+  const stepLabel = {
+    aircraft: { choose: S.stepChooseAircraft, form: S.stepCheckAircraft },
+    airfield: { choose: S.stepChooseAirfield, form: S.stepCheckAirfield },
+  } as const;
+  const steps = $derived(
+    wizardSteps({ firstRun, kind, step, hasItem: (item ?? confirmed) !== null }).map((s) => ({ ...s, label: stepLabel[s.kind][s.step] })),
   );
-  const current = $derived((firstRun && kind === 'airfield' ? 2 : 0) + (step === 'form' ? 1 : 0));
   const title = $derived(
     kind === 'aircraft'
       ? step === 'choose' ? S.chooseAircraftTitle : S.checkAircraftTitle
@@ -66,6 +66,21 @@
     custom = false;
     formKey++;
     step = 'form';
+  }
+
+  /** From the step list. The aircraft steps from the airfield wizard reopen the aircraft. */
+  function openStep(s: WizardStep) {
+    if (s.kind !== kind) {
+      app.openSetup({ kind: s.kind, step: s.step });
+      return;
+    }
+    if (s.current) {
+      heading?.focus();
+      return;
+    }
+    if (s.step === 'choose') step = 'choose';
+    else if (item) step = 'form';
+    else if (confirmed) choose(confirmed);
   }
 
   function chooseCustom() {
@@ -119,7 +134,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section class="card setup" aria-labelledby="setup-h" onkeydown={onKey}>
-  <Steps {labels} {current} />
+  <Steps {steps} onselect={openStep} />
   <h2 id="setup-h" tabindex="-1" bind:this={heading}>{title}</h2>
 
   {#if step === 'choose'}

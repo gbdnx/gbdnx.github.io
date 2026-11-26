@@ -393,14 +393,14 @@
           <span class="sumtext">{acSummary}</span>
           {#if app.variant && perf && perf.variants.length > 1}<span class="muted small">{app.variant.label}</span>{/if}
         </div>
-        <button type="button" id="chg-ac" aria-label={S.changeAircraft} onclick={() => app.openSetup({ kind: 'aircraft', step: 'form' })}>{S.change}</button>
+        <button type="button" id="chg-ac" aria-label={S.changeAircraft} onclick={() => app.openSetup({ kind: 'aircraft', step: 'choose' })}>{S.change}</button>
       </div>
       <div class="sumrow">
         <div>
           <span class="sumlabel">{S.airfield}</span>
           <span class="sumtext">{afSummary}</span>
         </div>
-        <button type="button" id="chg-af" aria-label={S.changeAirfield} onclick={() => app.openSetup({ kind: 'airfield', step: 'form' })}>{S.change}</button>
+        <button type="button" id="chg-af" aria-label={S.changeAirfield} onclick={() => app.openSetup({ kind: 'airfield', step: 'choose' })}>{S.change}</button>
       </div>
       <div class="field">
         <label for="sel-rw">{S.runway}</label>
