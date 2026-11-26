@@ -94,7 +94,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     basicMomentLbIn: null,
     preset: true,
     source: [ginfo(956)],
-    flags: [{ level: 'placeholder', text: 'Basic weight comes from the example aircraft in the 1969 Cessna 150 manual (1038 lb empty plus 11 lb oil). We don\'t have the 1965 150E manual. Enter G-ASZU\'s own weight schedule under Change aircraft.' }],
+    flags: [{ level: 'placeholder', text: 'Basic weight comes from the example aircraft in the 1969 Cessna 150 manual (1038 lb empty plus 11 lb oil). Enter G-ASZU\'s own weight schedule under Change aircraft.' }],
     notes: ['Cessna 150E, serial 150-61152, built 1965. G-INFO MTOM 726 kg.'],
   },
   {
