@@ -328,7 +328,6 @@
 
 <header class="top">
   <h1>{S.appTitle}</h1>
-  <p class="disclaimer">{S.disclaimer}</p>
   {#if !app.saveOk}<p class="badge neg block" role="alert">{S.saveFailed}</p>{/if}
 </header>
 
@@ -788,4 +787,5 @@
     <summary><h2>{S.about}</h2></summary>
     {#each S.aboutBody as p}<p>{p}</p>{/each}
   </details>
+  <p class="disclaimer">{S.disclaimer}</p>
 </main>
