@@ -1,0 +1,445 @@
+{
+  "_meta": {
+    "generated_utc": "2026-11-26T17:17Z",
+    "primary_source": "UK CAA G-INFO public API (the back end of the G-INFO search page), GET details/{AircraftID} and POST search",
+    "primary_source_urls": [
+      "https://www.caa.co.uk/aircraft-register/g-info/search-g-info/",
+      "https://ginfoapi.caa.co.uk/api/aircraft/search",
+      "https://ginfoapi.caa.co.uk/api/aircraft/details/<AircraftID>"
+    ],
+    "ginfo_extract_date": "25-Nov-2026 19:45",
+    "empty_weight_cg_statement": "G-INFO publishes NO empty weight, no CG, no weighing date and no W&B data for any of these aircraft (the details response has only Mtow/MaximumTakeOffMass). No other source consulted publishes airframe-specific empty weight or CG either. Obtain these from each aircraft's current weighing schedule / flight manual W&B section.",
+    "headline": "Only G-BDNX is a Grumman. G-ATRM, G-AWUJ, G-ASZU and G-AWCN are Cessna-family aircraft (Reims-built F150F, F150H, FR172E; Cessna 150E)."
+  },
+  "aircraft": [
+    {
+      "registration": "G-ATRM",
+      "ginfo_aircraft_id": 1135,
+      "is_grumman": false,
+      "grumman_aa1_variant": null,
+      "manufacturer": {
+        "value": "REIMS AVIATION SA",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "type_model": {
+        "value": "CESSNA F150F",
+        "popular_name": null,
+        "icao_type_designator": "C150",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "serial_number": {
+        "value": "0053",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "year_of_manufacture": {
+        "value": 1966,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "mtom": {
+        "kg": 726,
+        "lb_derived": 1600.6,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135",
+        "note": "G-INFO 'Mtow'/'MaximumTakeOffMass' (as published on the register; lb is converted by us)."
+      },
+      "engine_and_prop": {
+        "value": "CONTINENTAL MOTORS CORP O-200-A ( MCCAULEY 1A101/DCM6948  )",
+        "number_of_engines": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "easa_category": {
+        "value": "CS-23B : Utility Category Aeroplane",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "max_passengers": {
+        "value": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "registration_status": {
+        "value": "Registered",
+        "current_registration_date": "28-Mar-2024",
+        "deregistration_date": null,
+        "previous_identity": "NEW FRANCE",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "icao24_hex": {
+        "value": "401682",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "owner": {
+        "owner_type": "company",
+        "owner_org_name": "NORTH EAST AVIATION TRAINING LTD",
+        "owner_type_basis": "G-INFO RegisteredOwner is a limited company (Ltd).",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "base": {
+        "base_listed_in_ginfo": false,
+        "base_inferred": "Eshott (Northumberland)",
+        "base_basis": "INFERENCE: G-INFO publishes no base. The owner company's registered business address is 'Office 1, Eshott Airfield, Felton, Morpeth NE65 9QJ' (a business address, not a private one). Eshott Airfield website names North East Aviation Training as the flying school there.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "airworthiness": {
+        "cofa_category": "CAA Certificate of Airworthiness",
+        "arc_expiry_label": "EASA ARC Expiry:",
+        "arc_expiry": "29-May-2027",
+        "arc_reference": "G-ATRM/UK.CAO.1035/30052024",
+        "operating_limitations": null,
+        "maintenance_programme": "None",
+        "total_airframe_hours": "8464 at 27-May-2026",
+        "note": "ARC expiry as shown on G-INFO at extract date. Shown for information only; always check the physical ARC.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135"
+      },
+      "insurance_evidence_verified_date": "28-Mar-2024",
+      "noise_certificate": null,
+      "weight_and_balance": {
+        "empty_weight_published": false,
+        "cg_published": false,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1135",
+        "note": "Not on G-INFO. MTOM is the only mass published."
+      }
+    },
+    {
+      "registration": "G-AWUJ",
+      "ginfo_aircraft_id": 1716,
+      "is_grumman": false,
+      "grumman_aa1_variant": null,
+      "manufacturer": {
+        "value": "REIMS AVIATION SA",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "type_model": {
+        "value": "CESSNA F150H",
+        "popular_name": null,
+        "icao_type_designator": "C150",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "serial_number": {
+        "value": "0332",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "year_of_manufacture": {
+        "value": 1968,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "mtom": {
+        "kg": 726,
+        "lb_derived": 1600.6,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716",
+        "note": "G-INFO 'Mtow'/'MaximumTakeOffMass' (as published on the register; lb is converted by us)."
+      },
+      "engine_and_prop": {
+        "value": "CONTINENTAL MOTORS CORP O-200-A ( MCCAULEY 1A101/DCM6948  )",
+        "number_of_engines": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "easa_category": {
+        "value": "CS-23B : Utility Category Aeroplane",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "max_passengers": {
+        "value": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "registration_status": {
+        "value": "Registered",
+        "current_registration_date": "28-Mar-2024",
+        "deregistration_date": null,
+        "previous_identity": "NEW FRANCE",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "icao24_hex": {
+        "value": "4017D4",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "owner": {
+        "owner_type": "company",
+        "owner_org_name": "NORTH EAST AVIATION TRAINING LTD",
+        "owner_type_basis": "G-INFO RegisteredOwner is a limited company (Ltd).",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "base": {
+        "base_listed_in_ginfo": false,
+        "base_inferred": "Eshott (Northumberland)",
+        "base_basis": "INFERENCE: same owner company and business address as G-ATRM.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "airworthiness": {
+        "cofa_category": "CAA Certificate of Airworthiness",
+        "arc_expiry_label": "EASA ARC Expiry:",
+        "arc_expiry": "20-May-2027",
+        "arc_reference": "G-AWUJ/UK.CAO.1035/21052024",
+        "operating_limitations": null,
+        "maintenance_programme": "None",
+        "total_airframe_hours": "4751 at 22-Apr-2026",
+        "note": "ARC expiry as shown on G-INFO at extract date. Shown for information only; always check the physical ARC.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716"
+      },
+      "insurance_evidence_verified_date": "28-Mar-2024",
+      "noise_certificate": {
+        "NoiseCertificateIssueDate": "03-Oct-2008",
+        "NoiseCertificateNumber": "017281",
+        "NoiseChapter": "06"
+      },
+      "weight_and_balance": {
+        "empty_weight_published": false,
+        "cg_published": false,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1716",
+        "note": "Not on G-INFO. MTOM is the only mass published."
+      }
+    },
+    {
+      "registration": "G-ASZU",
+      "ginfo_aircraft_id": 956,
+      "is_grumman": false,
+      "grumman_aa1_variant": null,
+      "manufacturer": {
+        "value": "CESSNA AIRCRAFT COMPANY",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "type_model": {
+        "value": "CESSNA 150E",
+        "popular_name": null,
+        "icao_type_designator": "C150",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "serial_number": {
+        "value": "150-61152",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "year_of_manufacture": {
+        "value": 1965,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "mtom": {
+        "kg": 726,
+        "lb_derived": 1600.6,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956",
+        "note": "G-INFO 'Mtow'/'MaximumTakeOffMass' (as published on the register; lb is converted by us)."
+      },
+      "engine_and_prop": {
+        "value": "CONTINENTAL MOTORS CORP O-200-A ( MCCAULEY 1A100/MCM6950  )",
+        "number_of_engines": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "easa_category": {
+        "value": "CS-23B : Utility Category Aeroplane",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "max_passengers": {
+        "value": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "registration_status": {
+        "value": "Registered",
+        "current_registration_date": "28-Mar-2024",
+        "deregistration_date": null,
+        "previous_identity": "N3052J",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "icao24_hex": {
+        "value": "401617",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "owner": {
+        "owner_type": "company",
+        "owner_org_name": "NORTH EAST AVIATION TRAINING LTD",
+        "owner_type_basis": "G-INFO RegisteredOwner is a limited company (Ltd).",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "base": {
+        "base_listed_in_ginfo": false,
+        "base_inferred": "Eshott (Northumberland)",
+        "base_basis": "INFERENCE: same owner company and business address as G-ATRM.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "airworthiness": {
+        "cofa_category": "CAA Certificate of Airworthiness",
+        "arc_expiry_label": "EASA ARC Expiry:",
+        "arc_expiry": "01-May-2027",
+        "arc_reference": "G-ASZU/UK.CAO.1035/02052024",
+        "operating_limitations": null,
+        "maintenance_programme": "None",
+        "total_airframe_hours": "6884 at 18-May-2026",
+        "note": "ARC expiry as shown on G-INFO at extract date. Shown for information only; always check the physical ARC.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956"
+      },
+      "insurance_evidence_verified_date": "28-Mar-2024",
+      "noise_certificate": null,
+      "weight_and_balance": {
+        "empty_weight_published": false,
+        "cg_published": false,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/956",
+        "note": "Not on G-INFO. MTOM is the only mass published."
+      }
+    },
+    {
+      "registration": "G-BDNX",
+      "ginfo_aircraft_id": 3734,
+      "is_grumman": true,
+      "grumman_aa1_variant": "AA-1B",
+      "manufacturer": {
+        "value": "GRUMMAN AMERICAN AVIATION CORPORATION",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "type_model": {
+        "value": "GRUMMAN AA-1B",
+        "popular_name": "TRAINER",
+        "icao_type_designator": "AA1",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "serial_number": {
+        "value": "AA1B-0590",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "year_of_manufacture": {
+        "value": 1975,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "mtom": {
+        "kg": 708,
+        "lb_derived": 1560.9,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734",
+        "note": "G-INFO 'Mtow'/'MaximumTakeOffMass' (as published on the register; lb is converted by us)."
+      },
+      "engine_and_prop": {
+        "value": "LYCOMING O-235-L2C ( MCCAULEY 1A105/SCM7154  )",
+        "number_of_engines": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "easa_category": {
+        "value": "CS-23B : Utility Category Aeroplane",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "max_passengers": {
+        "value": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "registration_status": {
+        "value": "Registered",
+        "current_registration_date": "09-Sep-2022",
+        "deregistration_date": null,
+        "previous_identity": "NEW USA",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "icao24_hex": {
+        "value": "401C07",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "owner": {
+        "owner_type": "syndicate/group (one individual registered as trustee)",
+        "owner_org_name": "ESHOTT GRUMMAN GROUP",
+        "owner_type_basis": "G-INFO RegisteredOwner is one natural person with TrusteeOf = 'ESHOTT GRUMMAN GROUP'. Individual's name and address withheld.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "base": {
+        "base_listed_in_ginfo": false,
+        "base_inferred": "Eshott (Northumberland)",
+        "base_basis": "UNVERIFIED currency: G-INFO publishes no base. An AFORS share advert (undated in the retrieved text) says 'G-BDNX, Hangared at Eshott'. Group name 'Eshott Grumman Group' is consistent with that.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "airworthiness": {
+        "cofa_category": "CAA Certificate of Airworthiness",
+        "arc_expiry_label": "EASA ARC Expiry:",
+        "arc_expiry": "11-Nov-2027",
+        "arc_reference": "G-BDNX/UK.CAO.0007/12112026",
+        "operating_limitations": null,
+        "maintenance_programme": "None",
+        "total_airframe_hours": "2949 at 12-Nov-2026",
+        "note": "ARC expiry as shown on G-INFO at extract date. Shown for information only; always check the physical ARC.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734"
+      },
+      "insurance_evidence_verified_date": "09-Jul-2025",
+      "noise_certificate": null,
+      "weight_and_balance": {
+        "empty_weight_published": false,
+        "cg_published": false,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/3734",
+        "note": "Not on G-INFO. MTOM is the only mass published."
+      }
+    },
+    {
+      "registration": "G-AWCN",
+      "ginfo_aircraft_id": 1549,
+      "is_grumman": false,
+      "grumman_aa1_variant": null,
+      "manufacturer": {
+        "value": "REIMS AVIATION SA",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "type_model": {
+        "value": "CESSNA FR172E",
+        "popular_name": "REIMS ROCKET",
+        "icao_type_designator": "C172",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "serial_number": {
+        "value": "0020",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "year_of_manufacture": {
+        "value": 1968,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "mtom": {
+        "kg": 1134,
+        "lb_derived": 2500.0,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549",
+        "note": "G-INFO 'Mtow'/'MaximumTakeOffMass' (as published on the register; lb is converted by us)."
+      },
+      "engine_and_prop": {
+        "value": "CONTINENTAL MOTORS CORP IO-360-D ( MCCAULEY D2A34C67/S76C-0  )",
+        "number_of_engines": 1,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "easa_category": {
+        "value": "CS-23E : Normal and Utility Category Aeroplane",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "max_passengers": {
+        "value": 3,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "registration_status": {
+        "value": "Registered",
+        "current_registration_date": "08-Aug-2023",
+        "deregistration_date": null,
+        "previous_identity": "NEW FRANCE",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "icao24_hex": {
+        "value": "401775",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "owner": {
+        "owner_type": "individual",
+        "owner_org_name": null,
+        "owner_type_basis": "G-INFO RegisteredOwner is a single natural person with no trustee/trading-as entry. Name and address withheld.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "base": {
+        "base_listed_in_ginfo": false,
+        "base_inferred": null,
+        "base_basis": "UNVERIFIED: G-INFO publishes no base and the owner is a private individual (address withheld). No other source consulted names a base.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "airworthiness": {
+        "cofa_category": "CAA Certificate of Airworthiness",
+        "arc_expiry_label": "EASA ARC Expiry:",
+        "arc_expiry": "29-Jan-2027",
+        "arc_reference": "G-AWCN/UK.CAO.1035/30012025",
+        "operating_limitations": null,
+        "maintenance_programme": "MP/03889/P",
+        "total_airframe_hours": "3717 at 10-Feb-2026",
+        "note": "ARC expiry as shown on G-INFO at extract date. Shown for information only; always check the physical ARC.",
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549"
+      },
+      "insurance_evidence_verified_date": "13-Apr-2026",
+      "noise_certificate": null,
+      "weight_and_balance": {
+        "empty_weight_published": false,
+        "cg_published": false,
+        "source": "https://ginfoapi.caa.co.uk/api/aircraft/details/1549",
+        "note": "Not on G-INFO. MTOM is the only mass published."
+      }
+    }
+  ]
+}
