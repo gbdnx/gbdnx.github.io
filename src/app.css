@@ -592,6 +592,16 @@ input[type='checkbox'] {
   gap: 0.5rem;
   align-items: baseline;
 }
+/* Wizard buttons sit at the top and stay in view while the form scrolls. */
+.wizard-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0;
+  background: var(--card);
+}
+
 .items .actions {
   margin: 0;
 }

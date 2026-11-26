@@ -123,6 +123,11 @@
   <h2 id="setup-h" tabindex="-1" bind:this={heading}>{title}</h2>
 
   {#if step === 'choose'}
+    {#if canGoBack}
+      <div class="actions wizard-bar">
+        {#if cancellable}<button type="button" onclick={cancel}>{S.cancel}</button>{:else}<button type="button" onclick={back}>{S.back}</button>{/if}
+      </div>
+    {/if}
     <ul class="choices">
       {#if kind === 'aircraft'}
         {#each app.aircraftList as a (a.id)}
@@ -146,11 +151,6 @@
         <li><button type="button" class="choice" onclick={chooseCustom}><strong>{S.customAirfield}</strong></button></li>
       {/if}
     </ul>
-    {#if canGoBack}
-      <div class="actions">
-        {#if cancellable}<button type="button" onclick={cancel}>{S.cancel}</button>{:else}<button type="button" onclick={back}>{S.back}</button>{/if}
-      </div>
-    {/if}
   {:else if item}
     <p class="small">{kind === 'aircraft' ? S.checkAircraftIntro : S.checkAirfieldIntro}</p>
     {#key formKey}

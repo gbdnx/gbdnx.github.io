@@ -95,6 +95,12 @@
 </script>
 
 <form class="editor" onsubmit={submit} novalidate>
+  <div class="actions wizard-bar">
+    <button type="submit" class="primary">{S.confirmAircraft}</button>
+    <button type="button" onclick={onback}>{S.back}</button>
+    {#if oncancel}<button type="button" onclick={oncancel}>{S.cancel}</button>{/if}
+  </div>
+  {#if tried && bad}<p class="small" role="alert">{S.fixToConfirm}</p>{/if}
   <div class="units">
     <div class="setrow">
       <span class="seglabel" id="ac-u-w">{S.weightUnit}</span>
@@ -258,12 +264,6 @@
     </div>
   {/if}
 
-  {#if tried && bad}<p class="small" role="alert">{S.fixToConfirm}</p>{/if}
-  <div class="actions">
-    <button type="submit" class="primary">{S.confirmAircraft}</button>
-    <button type="button" onclick={onback}>{S.back}</button>
-    {#if oncancel}<button type="button" onclick={oncancel}>{S.cancel}</button>{/if}
-  </div>
 </form>
 
 <style>
