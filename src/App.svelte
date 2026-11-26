@@ -139,7 +139,7 @@
     if (!hasTable) return { key, label, tone: 'none', status: S.notAssessed, detail: S.noLandingTable };
     if (!res) return { key, label, tone: 'none', status: S.notAssessed, detail: !rw ? S.noRunways : S.needWb };
     if (res.status === 'need-input')
-      return { key, label, tone: 'none', status: S.notAssessed, detail: S.enterWeather(res.missing.map((m) => S.missingNames[m]).join(', ')) };
+      return { key, label, tone: 'none', status: S.notAssessed, detail: S.enterWeather(S.list(res.missing.map((m) => S.missingNames[m]))) };
     if (res.status === 'refused')
       return { key, label, tone: 'neg', status: S.noGo, detail: res.reason === 'bad-input' ? S.badInput : S.outsidePoh };
     const j = judge(res.factoredFt, availM, res.allEnabled);
@@ -160,7 +160,7 @@
     if (!wbr) {
       const detail =
         wb?.status === 'incomplete' && wb.reason === 'station-arm-unknown'
-          ? S.stationArmUnknown(wb.stationIds.map((id) => t.stations.find((s) => s.id === id)?.label ?? id).join(', '))
+          ? S.stationArmUnknown(S.list(wb.stationIds.map((id) => t.stations.find((s) => s.id === id)?.label ?? id)))
           : wb?.status === 'incomplete' && wb.reason === 'basic-mismatch'
             ? S.basicMismatch
             : S.basicUnknown;

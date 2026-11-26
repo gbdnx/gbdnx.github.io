@@ -157,7 +157,7 @@ function perf(landing: boolean, climb: ClimbRow[], climbRef: string): TypePerf {
 
 const cruiseFlag: Flag = {
   level: 'unverified',
-  text: 'The 1969 manual\'s cruise table for the McCauley 1A101/DCM6948 propeller. The 1968 manual\'s OCR shows the same values where legible.',
+  text: 'Cruise table: from the 1969 manual. The 1968 manual\'s OCR shows the same values where legible.',
 };
 
 export const C150E: ReadyType = {

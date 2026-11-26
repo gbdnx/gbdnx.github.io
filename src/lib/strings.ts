@@ -63,7 +63,8 @@ export const S = {
   armNeeded: 'no arm entered',
   basicMismatch: 'Basic weight × arm doesn\'t match the moment. Check all three under Aircraft and airfields.',
   badInput: 'Check the wind, heading and weight entries.',
-  crosswindNotPublished: 'No demonstrated crosswind published for this type.',
+  crosswindNotPublished: 'None published.',
+  list: (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`),
   enterAllowance: 'Enter the taxi, take-off and climb allowance.',
   allowanceNoTable: 'No climb table figure for this altitude.',
   varFrom: 'Varying from',
@@ -155,7 +156,7 @@ export const S = {
   metarLoading: 'Fetching weather',
   metarError: (r: Extract<MetarFetch, { ok: false }>['reason']): string =>
     ({
-      'no-relay': 'Enter the weather by hand.',
+      'no-relay': '',
       'bad-station': 'This airfield\'s weather station code isn\'t recognised. Enter the weather by hand.',
       offline: 'Couldn\'t get the weather. Enter it by hand.',
       http: 'Couldn\'t get the weather. Enter it by hand.',
@@ -315,7 +316,7 @@ export const S = {
   basicArm: 'Basic arm',
   basicMoment: 'Basic moment',
   basicMomentHint: 'Leave blank if the schedule gives none.',
-  momentMismatch: 'Weight × arm does not match this moment: check all three against the schedule or clear the moment.',
+  momentMismatch: 'Weight × arm doesn\'t match the moment. Check all three against the schedule or clear the moment.',
   sourceNote: 'Source',
   sourceNoteHint: 'Weight schedule, date weighed',
   name: 'Name',
@@ -333,7 +334,7 @@ export const S = {
   importData: 'Import from file',
   exportHint: 'Share your aircraft, airfields and runway entries with the group.',
   importDone: (n: number, skipped: number) => `Imported ${n}.${skipped ? ` Skipped ${skipped} invalid.` : ''}`,
-  importBad: { 'not-json': 'That file is not an export from this app.', 'wrong-kind': 'That file is not an export from this app.' } as const,
+  importBad: { 'not-json': 'That file didn\'t come from this app.', 'wrong-kind': 'That file didn\'t come from this app.' } as const,
   copyOf: (n: string) => `${n} (copy)`,
 
   // sources and flags
@@ -350,7 +351,7 @@ export const S = {
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
     'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. An uncertain runway heading or a varying wind uses the worst case.',
-    'Endurance: the fuel left after taxi, take-off and climb. The app uses the higher of the POH cruise fuel flow and your planning burn.',
+    'Endurance: how long the fuel lasts after taxi, take-off and climb. The app uses the higher of the POH cruise fuel flow and your planning burn.',
     'Data stays in this browser.',
   ],
   aboutSources: 'Documents',

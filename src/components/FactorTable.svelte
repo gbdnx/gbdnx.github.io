@@ -28,7 +28,7 @@
 <section class="phase" aria-labelledby="ph-{phase}">
   <h3 id="ph-{phase}">{title}</h3>
   {#if result.status === 'need-input'}
-    <p class="muted">{S.enterWeather(result.missing.map((m) => S.missingNames[m]).join(', '))}</p>
+    <p class="muted">{S.enterWeather(S.list(result.missing.map((m) => S.missingNames[m])))}</p>
   {:else if result.status === 'refused'}
     <p class="badge neg block">
       {#if result.reason === 'bad-input'}
