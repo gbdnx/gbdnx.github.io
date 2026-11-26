@@ -134,7 +134,7 @@ export const S = {
   axisWeight: 'Weight, lb',
   legendLoaded: 'Loaded',
   legendZeroFuel: 'Zero usable fuel',
-  basicIncludes: (s: string) => `Basic weight includes ${s}`,
+  basicIncludes: (s: string) => `Basic weight must include ${s}`,
 
   // performance detail
   perfDetail: 'Take-off and landing',
@@ -156,7 +156,7 @@ export const S = {
   metarError: (r: Extract<MetarFetch, { ok: false }>['reason']): string =>
     ({
       'no-relay': 'Enter the weather by hand.',
-      'bad-station': 'No valid weather station for this airfield. Enter the weather by hand.',
+      'bad-station': 'This airfield\'s weather station code isn\'t recognised. Enter the weather by hand.',
       offline: 'Couldn\'t get the weather. Enter it by hand.',
       http: 'Couldn\'t get the weather. Enter it by hand.',
       'no-report': 'No current report for this station. Enter the weather by hand.',
@@ -258,7 +258,7 @@ export const S = {
         const s = p.slopePct as number;
         const known = p.known as boolean;
         if (!known) return { name: 'Slope', detail: '' };
-        if (!p.signKnown) return { name: 'Slope', detail: `${fmt.pct(Math.abs(s))} of unknown direction: penalty applied` };
+        if (!p.signKnown) return { name: 'Slope', detail: `${fmt.pct(Math.abs(s))} up or down: penalty applied` };
         const dir = s > 0 ? 'uphill' : s < 0 ? 'downhill' : 'level';
         const hurts = (p.penalisedPct as number) > 0;
         return {
@@ -350,7 +350,7 @@ export const S = {
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
     'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. An uncertain runway heading or a varying wind uses the worst case.',
-    'Endurance: the fuel left after taxi, take-off and climb. It burns at the higher of the POH cruise fuel flow and the planning fuel burn.',
+    'Endurance: the fuel left after taxi, take-off and climb. The app uses the higher of the POH cruise fuel flow and your planning burn.',
     'Data stays in this browser.',
   ],
   aboutSources: 'Documents',

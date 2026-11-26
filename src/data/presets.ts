@@ -46,7 +46,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
       },
       {
         level: 'info',
-        text: 'Engine: Lycoming O-235-L2C per G-INFO. No flight manual supplement. The app uses the POH tables for the 108 hp O-235-C2C.',
+        text: 'G-INFO lists a Lycoming O-235-L2C engine. No flight manual supplement. The app uses the POH tables for the 108 hp O-235-C2C.',
       },
       { level: 'info', text: 'The weight control sheet has no entries after the 2004 weighing.' },
     ],
@@ -262,7 +262,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     ],
     source: [KIRK_OP, AWC],
     flags: [
-      { level: 'unverified', text: 'No declared distances published. The operator gives an unlicensed 1280 x 46 m asphalt runway.' },
+      { level: 'unverified', text: 'No declared distances published. The operator lists an unlicensed 1280 x 46 m asphalt runway.' },
       { level: 'unverified', text: 'Elevation: the operator gives 38 ft and one database 16 ft.' },
       { level: 'unverified', text: 'The app leaves out a grass 05/23 that only one third party mentions.' },
     ],
@@ -304,7 +304,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         text: '06/24 slope: the operator gives 0.75% but sources disagree on its direction. The app penalises it both ways.',
       },
     ],
-    notes: ['PPR mandatory. Hours 0900 to 1700 local.'],
+    notes: ['PPR. Hours 0900 to 1700 local.'],
   },
   {
     id: 'teesside',

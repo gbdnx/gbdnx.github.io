@@ -157,7 +157,7 @@
 
   <div class="field">
     <label for="af-src">{S.sourceNote}</label>
-    <input id="af-src" type="text" bind:value={note} placeholder={S.sourceNoteHint} />
+    <input id="af-src" type="text" bind:value={note} />
   </div>
   <div class="actions">
     <button type="submit" class="primary" disabled={!valid}>{S.save}</button>
