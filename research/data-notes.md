@@ -1,7 +1,7 @@
 # Data notes: AA-1 W&B and performance app, northern England
 
 Collected 2026-11-26 (UTC). Outputs: `aircraft.json`, `airfields.json` in this folder.
-Scripts that built them: `scripts/` (run with `python3 -I`; PDF text via the scratchpad venv).
+Scripts that built them: `scripts/build_aircraft.py` and `scripts/build_airfields.py` (run with `python3 -I`; PDF text came from a separate venv).
 Raw downloads: `raw/` (G-INFO JSON had individual owners' names and addresses REDACTED in place by `scripts/redact_raw.py`).
 
 Rules used: every value carries a source URL; anything not confirmed from a source is marked UNVERIFIED with the reason; values we computed are marked DERIVED; search-engine summaries were never used as a source, only the pages fetched from them.
