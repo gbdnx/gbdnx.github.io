@@ -62,6 +62,11 @@ describe('G-BDNX weight schedule', () => {
     const r = computeWb(AA1B, { ...BDNX, basicWeightLb: null }, { stations: {}, fuelUsg: 0 });
     expect(r.status).toBe('incomplete');
   });
+  it('a moment that disagrees with weight x arm is refused, not silently preferred', () => {
+    const r = computeWb(AA1B, { ...BDNX, basicWeightLb: 1120 }, { stations: { seat1: 170 }, fuelUsg: 10 });
+    expect(r).toEqual({ status: 'incomplete', reason: 'basic-mismatch' });
+    expect(maxFuel(AA1B, { ...BDNX, basicWeightLb: 1120 }, { seat1: 170 })).toEqual({ ok: false, reason: 'basic-mismatch' });
+  });
   it('without a schedule moment, weight x arm is used', () => {
     const b = basicPoint({ ...BDNX, basicMomentLbIn: null })!;
     expect(b.momentLbIn).toBeCloseTo(1097.8 * 73.54, 9);
@@ -103,7 +108,12 @@ describe('max fuel', () => {
         for (const b of [0, 30, 60, 100]) {
           const st = { seat1: p, seat2: q, baggage: b };
           const m = maxFuel(AA1B, BDNX, st);
-          if (!m.ok) continue;
+          if (!m.ok) {
+            // A refusal must be justified by the zero-fuel point itself.
+            const z = ok(computeWb(AA1B, BDNX, { stations: st, fuelUsg: 0 }));
+            expect(z.allOk, JSON.stringify(st)).toBe(false);
+            continue;
+          }
           const r = ok(computeWb(AA1B, BDNX, { stations: st, fuelUsg: m.usg }));
           expect(r.allOk).toBe(true);
           if (m.limitedBy !== 'capacity') {

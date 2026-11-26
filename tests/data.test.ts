@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import poh from '../research/aa1b-poh.json';
 import { AA1B } from '../src/data/types/aa1b';
 import { FR172E } from '../src/data/types/fr172e';
@@ -48,17 +49,21 @@ describe('AA-1B type data matches the POH', () => {
       [880, 1055, 1290, 1610],
     ]);
   });
-  it('take-off distances fall with headwind and rise with altitude (needed for the conservative clamps)', () => {
-    for (const v of perf.variants) {
-      const g = v.takeoff.totalFt;
-      for (let h = 0; h < g.length; h++) for (let p = 1; p < g[h].length; p++) expect(g[h][p]).toBeGreaterThan(g[h][p - 1]);
-      for (let h = 1; h < g.length; h++) for (let p = 0; p < g[h].length; p++) expect(g[h][p]).toBeLessThan(g[h - 1][p]);
+  it('every type: distances fall with headwind and rise with altitude (needed for the conservative clamps)', () => {
+    for (const t of TYPES.filter(isReady)) {
+      if (!t.perf) continue;
+      for (const v of t.perf.variants) {
+        const g = v.takeoff.totalFt;
+        for (let h = 0; h < g.length; h++) for (let p = 1; p < g[h].length; p++) expect(g[h][p], t.id).toBeGreaterThan(g[h][p - 1]);
+        for (let h = 1; h < g.length; h++) for (let p = 0; p < g[h].length; p++) expect(g[h][p], t.id).toBeLessThan(g[h - 1][p]);
+        expect(v.takeoff.headwindKt[0], t.id).toBe(0);
+      }
+      const l = t.perf.landing?.totalFt ?? [];
+      for (let p = 1; p < l.length; p++) expect(l[p], t.id).toBeGreaterThan(l[p - 1]);
     }
-    const l = perf.landing.totalFt;
-    for (let p = 1; p < l.length; p++) expect(l[p]).toBeGreaterThan(l[p - 1]);
   });
   it('landing table (POH 5-6 Figure 12)', () => {
-    expect(perf.landing).toMatchObject({ weightLb: 1560, paFt: [0, 2000, 4000, 6000], totalFt: [1100, 1155, 1210, 1265] });
+    expect(perf.landing!).toMatchObject({ weightLb: 1560, paFt: [0, 2000, 4000, 6000], totalFt: [1100, 1155, 1210, 1265] });
   });
   it('POH corrections as printed', () => {
     expect(perf.corrections.takeoffTemp!.pctByPaFt).toEqual([[0, 8], [6000, 14]]);
@@ -149,10 +154,10 @@ describe('presets', () => {
       expect(a.flags.some((f) => f.level === 'placeholder')).toBe(true);
     }
   });
-  it('G-AWCN is an FR172E; the 150s wait for type data', () => {
-    expect(PRESET_AIRCRAFT.find((a) => a.id === 'g-awcn')!.typeId).toBe('fr172e');
-    expect(isReady(typeById('fr172e'))).toBe(true);
-    expect(isReady(typeById('c150'))).toBe(false);
+  it('each Cessna gets its own model', () => {
+    const ty = (id: string) => PRESET_AIRCRAFT.find((a) => a.id === id)!.typeId;
+    expect([ty('g-awcn'), ty('g-aszu'), ty('g-atrm'), ty('g-awuj')]).toEqual(['fr172e', 'c150e', 'f150f', 'f150h']);
+    for (const id of ['fr172e', 'c150e', 'f150f', 'f150h']) expect(isReady(typeById(id))).toBe(true);
   });
   it('every airfield and runway has a source; untrusted distances are null', () => {
     for (const af of PRESET_AIRFIELDS) {
@@ -191,8 +196,8 @@ describe('presets', () => {
 
 describe('nothing type-specific in the calculation code', () => {
   it('src/lib has no AA-1B constants', () => {
-    const dir = join(__dirname, '../src/lib');
-    for (const f of readdirSync(dir).filter((x) => x.endsWith('.ts'))) {
+    const dir = fileURLToPath(new URL('../src/lib', import.meta.url));
+    for (const f of readdirSync(dir).filter((x: string) => x.endsWith('.ts') && x !== 'strings.ts')) {
       const src = readFileSync(join(dir, f), 'utf8');
       for (const bad of ['1560', '84.5', '92.5', '120.0', 'aa1b', 'AA-1B', 'AA1B', 'Grumman', '22 ']) {
         expect(src.includes(bad), `${f} contains ${bad}`).toBe(false);

@@ -119,6 +119,7 @@ const perf: TypePerf = {
       text: poh.takeoff.notes_verbatim[1],
     },
     landingTemp: null,
+    grassDry: null,
     landingHeadwind: {
       pct: 10,
       perKt: 5,

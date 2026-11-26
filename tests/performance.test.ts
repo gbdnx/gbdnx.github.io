@@ -194,10 +194,14 @@ describe('landing', () => {
     expect(LD({ elevationFt: 3000, oatC: isaTempC(3000) }).baseFt).toBeCloseTo(1182.5, 6);
     expect(landingDistance(AA1B.perf!, base({ elevationFt: 6500, oatC: 0 })).status).toBe('refused');
   });
-  it('POH headwind: 10% per 5 kt, capped at 20 kt', () => {
+  it('POH headwind: 10% per whole 5 kt step, capped at 20 kt', () => {
     expect(f(LD({ wind: { dirDeg: 240, speedKt: 10 } }), 'headwind')).toBeCloseTo(0.8, 10);
-    expect(f(LD({ wind: { dirDeg: 240, speedKt: 7.5 } }), 'headwind')).toBeCloseTo(0.85, 10);
+    expect(f(LD({ wind: { dirDeg: 240, speedKt: 7.5 } }), 'headwind')).toBeCloseTo(0.9, 10);
+    expect(f(LD({ wind: { dirDeg: 240, speedKt: 4.9 } }), 'headwind')).toBe(1);
     expect(f(LD({ wind: { dirDeg: 240, speedKt: 35 } }), 'headwind')).toBeCloseTo(0.6, 10);
+  });
+  it('landing headwind credit ignores the gust', () => {
+    expect(f(LD({ wind: { dirDeg: 240, speedKt: 5, gustKt: 25 } }), 'headwind')).toBeCloseTo(0.9, 10);
   });
   it('CAA temperature 1.05 per 10 C above standard (POH has none)', () => {
     const r = LD({ oatC: 35 });
@@ -223,11 +227,47 @@ describe('landing', () => {
     const pa = pressureAltitudeFt(197, 1000);
     const baseExp = 1100 + (55 * pa) / 2000;
     expect(r.baseFt).toBeCloseTo(baseExp, 6);
-    expect(r.factoredFt).toBeCloseTo(baseExp * (1 - 0.1 * 8 / 5) * 1.35 * 1.43, 6);
+    expect(r.factoredFt).toBeCloseTo(baseExp * 0.9 * 1.35 * 1.43, 6);
+  });
+});
+
+describe('bad input is refused, never credited', () => {
+  it('non-number direction, gust, heading, band or weight', () => {
+    const bad = [
+      base({ wind: { dirDeg: NaN, speedKt: 10 } }),
+      base({ wind: { dirDeg: 240, speedKt: 10, gustKt: NaN } }),
+      base({ runway: rw({ headingDeg: NaN }) }),
+      base({ runway: rw({ headingUncertaintyDeg: NaN }) }),
+      base({ weightLb: NaN }),
+      base({ wind: { dirDeg: 240, speedKt: -5 } }),
+    ];
+    for (const b of bad) {
+      expect(takeoffDistance(AA1B.perf!, climb, b)).toMatchObject({ status: 'refused', reason: 'bad-input' });
+      expect(landingDistance(AA1B.perf!, b)).toMatchObject({ status: 'refused', reason: 'bad-input' });
+    }
+  });
+});
+
+describe('wind sector and heading band in the distance', () => {
+  it('a METAR variation sector that swings behind the runway costs a tailwind penalty', () => {
+    // Eshott 25 (250 +/-6), wind 170/06 varying 120V220: worst direction is 120, 130 deg off the runway
+    const r = TO({ runway: rw({ headingDeg: 250, headingUncertaintyDeg: 6 }), wind: { dirDeg: 170, speedKt: 6, varying: { from: 120, to: 220 } } });
+    expect(r.wind.tailwindKt).toBeCloseTo(6 * -Math.cos(((130 + 6) * Math.PI) / 180), 6);
+    expect(f(r, 'tailwind')).toBeGreaterThan(1);
+    expect(f(r, 'headwind')).toBe(1);
+  });
+  it('the heading band removes some headwind credit', () => {
+    const r = TO({ runway: rw({ headingDeg: 250, headingUncertaintyDeg: 6 }), wind: { dirDeg: 250, speedKt: 10 } });
+    expect(r.wind.headwindKt).toBeCloseTo(10 * Math.cos((6 * Math.PI) / 180), 6);
   });
 });
 
 describe('judge', () => {
+  it('no GO with any factor switched off, but a NO-GO stays a NO-GO', () => {
+    expect(judge(1000, 400, false)).toMatchObject({ verdict: 'unknown', factorsOff: true });
+    expect(judge(1000, 300, false)).toMatchObject({ verdict: 'nogo', factorsOff: true });
+    expect(judge(NaN, 400).verdict).toBe('unknown');
+  });
   it('go when required fits, no-go when it does not, unknown without a distance', () => {
     expect(judge(1000, 400).verdict).toBe('go');
     expect(judge(1000, ftToM(1000)).verdict).toBe('go');

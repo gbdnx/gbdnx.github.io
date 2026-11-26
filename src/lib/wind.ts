@@ -10,6 +10,8 @@ export interface WindInput {
   dirDeg: number | null;
   speedKt: number;
   gustKt?: number | null;
+  /** METAR "dddVddd": the direction varies clockwise from `from` to `to`. Components use the worst direction in the sector. */
+  varying?: { from: number; to: number } | null;
 }
 
 export interface WindComponents {
@@ -36,7 +38,7 @@ export function normAngle(d: number): number {
 
 /** Minimum of cos and maximum of |sin| over the closed interval [lo, hi] degrees. */
 export function cosSinExtremes(lo: number, hi: number): { minCos: number; maxAbsSin: number } {
-  if (hi - lo >= 360) return { minCos: -1, maxAbsSin: 1 };
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi - lo >= 360) return { minCos: -1, maxAbsSin: 1 };
   const candidates = [lo, hi];
   // Multiples of 90 inside the interval are where cos and sin reach their extremes.
   for (let k = Math.ceil(lo / 90); k * 90 <= hi; k++) candidates.push(k * 90);
@@ -70,6 +72,24 @@ export function windComponents(w: WindInput, runwayHeadingDeg: number | null, he
     const u = Math.max(0, headingUncertaintyDeg);
     lo = d - u;
     hi = d + u;
+    if (w.varying && Number.isFinite(w.varying.from) && Number.isFinite(w.varying.to)) {
+      const from = normAngle(w.varying.from - runwayHeadingDeg);
+      const width = (((w.varying.to - w.varying.from) % 360) + 360) % 360;
+      // The sector from..to (clockwise), widened by the heading band, and always covering the mean direction.
+      let sLo = from - u;
+      let sHi = from + width + u;
+      // Shift the sector next to d so the union is one interval.
+      while (sHi < d - 180) {
+        sLo += 360;
+        sHi += 360;
+      }
+      while (sLo > d + 180) {
+        sLo -= 360;
+        sHi -= 360;
+      }
+      lo = Math.min(lo, sLo);
+      hi = Math.max(hi, sHi);
+    }
     const head = v * Math.cos(rad(d));
     const cross = v * Math.sin(rad(d));
     nominal = {

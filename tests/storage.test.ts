@@ -16,7 +16,6 @@ describe('saved state', () => {
     s.theme = 'dark';
     s.last.loads = { seat1: 180 };
     s.last.fuelUsg = 15;
-    s.last.disabledTo = ['safety'];
     s.aircraft = [{ ...PRESET_AIRCRAFT[0], id: 'mine', preset: undefined, basedOn: 'g-bdnx' }];
     expect(save(s, st)).toBe(true);
     expect(mem.has(STORAGE_KEY)).toBe(true);
@@ -24,7 +23,8 @@ describe('saved state', () => {
     expect(back.units.weight).toBe('lb');
     expect(back.theme).toBe('dark');
     expect(back.last.loads).toEqual({ seat1: 180 });
-    expect(back.last.disabledTo).toEqual(['safety']);
+    // Switched-off factors are never saved: a new session always starts with every factor on.
+    expect('disabledTo' in back.last).toBe(false);
     expect(back.aircraft[0].basedOn).toBe('g-bdnx');
     expect(back.aircraft[0].basicMomentLbIn).toBe(80730);
   });
@@ -40,6 +40,10 @@ describe('validation', () => {
     expect(validateAircraft({})).toBeNull();
     expect(validateAircraft({ id: 'a', registration: 'G-X', typeId: 'aa1b', basicWeightLb: -1 })).toBeNull();
     expect(validateAircraft({ id: 'a', registration: 'G-X', typeId: 'aa1b', basicWeightLb: 'heavy' })!.basicWeightLb).toBeNull();
+  });
+  it('keeps numeric station arms only', () => {
+    const a = validateAircraft({ id: 'a', registration: 'G-X', typeId: 'f150h', stationArms: { bag1: 64, bag2: 'x' } });
+    expect(a!.stationArms).toEqual({ bag1: 64 });
   });
   it('strips non-http links from sources', () => {
     const a = validateAircraft({ id: 'a', registration: 'G-X', typeId: 'aa1b', source: [{ text: 'x', url: 'javascript:alert(1)' }, { text: 'y', url: 'https://ok' }] });

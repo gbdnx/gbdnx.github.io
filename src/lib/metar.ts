@@ -15,6 +15,8 @@ export interface Metar {
   windDirDeg: number | null;
   windKt: number | null;
   gustKt: number | null;
+  /** "dddVddd" group: direction varies clockwise between these. */
+  varying: { from: number; to: number } | null;
 }
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -37,15 +39,19 @@ export function parseMetarRecord(r: unknown): Metar | null {
   let windDirDeg: number | null = null;
   if (typeof wdir === 'number' && Number.isFinite(wdir)) windDirDeg = wdir;
   // A calm wind (0 kt) has direction 0 and no components; VRB stays null (worst case direction).
+  const raw = typeof o.rawOb === 'string' ? o.rawOb : '';
+  const v = /\s(\d{3})V(\d{3})(?=\s)/.exec(` ${raw} `);
+  const varying = v ? { from: Number(v[1]), to: Number(v[2]) } : null;
   return {
     station,
-    raw: typeof o.rawOb === 'string' ? o.rawOb : '',
+    raw,
     observedMs,
     tempC: num(o.temp),
     qnhHpa: num(o.altim),
     windDirDeg,
     windKt,
     gustKt: num(o.wgst),
+    varying,
   };
 }
 

@@ -58,6 +58,9 @@ describe('unit conversions', () => {
     expect(parseNumber('abc')).toBeNull();
     expect(parseNumber('1e5')).toBeNull();
     expect(parseNumber('12abc')).toBeNull();
+    expect(parseNumber('1,200')).toBeNull(); // thousands or decimal? refuse
+    expect(parseNumber('1,25')).toBe(1.25);
+    expect(parseNumber('1200')).toBe(1200);
     expect(parseNumber(null)).toBeNull();
     expect(parseNumber(NaN)).toBeNull();
     expect(parseNumber(3)).toBe(3);

@@ -1,7 +1,7 @@
 // Weight and balance. All arithmetic in lb, inches, lb.in and US gallons.
 
 import { pointInPolygon } from './geometry';
-import type { Aircraft, ReadyType } from './model';
+import type { Aircraft, ReadyType, Station } from './model';
 
 export interface WbLine {
   id: string;
@@ -50,12 +50,33 @@ export interface WbResult {
   allOk: boolean;
 }
 
-export type WbOutcome = WbResult | { status: 'incomplete'; reason: 'basic-weight-unknown' };
+export type WbOutcome =
+  | WbResult
+  | { status: 'incomplete'; reason: 'basic-weight-unknown' | 'basic-mismatch' }
+  | { status: 'incomplete'; reason: 'station-arm-unknown'; stationIds: string[] };
+
+/** The arm for a station on this aircraft: the type's, else the aircraft's own. Null if neither. */
+export function stationArm(s: Station, ac: Aircraft): number | null {
+  if (s.armIn !== null) return s.armIn;
+  const a = ac.stationArms?.[s.id];
+  return typeof a === 'number' && Number.isFinite(a) ? a : null;
+}
+
+/** Weight x arm and a stated moment may differ by rounding only (G-BDNX: 0.003%). */
+export const MOMENT_TOLERANCE = 0.002;
+
+/** True when the schedule states weight, arm and moment and they do not agree. */
+export function basicMismatch(ac: Aircraft): boolean {
+  const { basicWeightLb: w, basicArmIn: a, basicMomentLbIn: m } = ac;
+  if (w === null || a === null || m === null || m === 0) return false;
+  return Math.abs(w * a - m) / Math.abs(m) > MOMENT_TOLERANCE;
+}
 
 /** Basic weight point of an airframe. Uses the schedule's moment when it gives one. */
 export function basicPoint(ac: Aircraft): WbPoint | null {
   const w = ac.basicWeightLb;
-  if (w === null || !(w > 0)) return null;
+  if (w === null || !Number.isFinite(w) || !(w > 0)) return null;
+  if (basicMismatch(ac)) return null;
   let m: number | null = null;
   if (ac.basicMomentLbIn !== null && Number.isFinite(ac.basicMomentLbIn)) m = ac.basicMomentLbIn;
   else if (ac.basicArmIn !== null && Number.isFinite(ac.basicArmIn)) m = w * ac.basicArmIn;
@@ -99,6 +120,7 @@ function burnPathOk(t: ReadyType, zf: WbPoint, fuelUsg: number, steps = 200): bo
 }
 
 export function computeWb(t: ReadyType, ac: Aircraft, load: LoadInput): WbOutcome {
+  if (basicMismatch(ac)) return { status: 'incomplete', reason: 'basic-mismatch' };
   const basic = basicPoint(ac);
   if (!basic) return { status: 'incomplete', reason: 'basic-weight-unknown' };
 
@@ -107,11 +129,21 @@ export function computeWb(t: ReadyType, ac: Aircraft, load: LoadInput): WbOutcom
   ];
   const stationLimits: StationCheck[] = [];
   let negativeInput = false;
+  const missingArms: string[] = [];
   for (const s of t.stations) {
-    const w = load.stations[s.id] ?? 0;
-    if (w < 0) negativeInput = true;
-    lines.push({ id: s.id, label: s.label, weightLb: w, armIn: s.armIn, momentLbIn: w * s.armIn });
+    const raw = load.stations[s.id];
+    const w = raw === null || raw === undefined ? 0 : raw;
+    if (!Number.isFinite(w) || w < 0) negativeInput = true;
+    const armIn = stationArm(s, ac);
+    // An unknown arm matters only when something is loaded there.
+    if (armIn === null && w !== 0) missingArms.push(s.id);
+    lines.push({ id: s.id, label: s.label, weightLb: w, armIn: armIn ?? 0, momentLbIn: w * (armIn ?? 0) });
     if (s.maxLb !== undefined) stationLimits.push({ id: s.id, label: s.label, weightLb: w, maxLb: s.maxLb, ok: w <= s.maxLb });
+  }
+  if (missingArms.length) return { status: 'incomplete', reason: 'station-arm-unknown', stationIds: missingArms };
+  for (const c of t.combinedLimits ?? []) {
+    const w = c.stationIds.reduce((a, id) => a + (lines.find((l) => l.id === id)?.weightLb ?? 0), 0);
+    stationLimits.push({ id: c.id, label: c.label, weightLb: w, maxLb: c.maxLb, ok: w <= c.maxLb });
   }
 
   const zfW = lines.reduce((a, l) => a + l.weightLb, 0);
@@ -119,7 +151,7 @@ export function computeWb(t: ReadyType, ac: Aircraft, load: LoadInput): WbOutcom
   const zeroFuel = pointOf(zfW, zfM);
 
   const fuelUsg = load.fuelUsg ?? 0;
-  if (fuelUsg < 0) negativeInput = true;
+  if (!Number.isFinite(fuelUsg) || fuelUsg < 0) negativeInput = true;
   const fuelLb = fuelUsg * t.fuel.lbPerUsg;
   lines.push({ id: 'fuel', label: 'fuel', weightLb: fuelLb, armIn: t.fuel.armIn, momentLbIn: fuelLb * t.fuel.armIn });
 
@@ -148,7 +180,7 @@ export type MaxFuelLimit = 'capacity' | 'mgw' | 'cg';
 
 export type MaxFuel =
   | { ok: true; usg: number; limitedBy: MaxFuelLimit }
-  | { ok: false; reason: 'basic-weight-unknown' | 'zero-fuel-out-of-limits' | 'zero-fuel-below-chart' | 'station-limit' | 'negative-input' };
+  | { ok: false; reason: 'basic-weight-unknown' | 'basic-mismatch' | 'station-arm-unknown' | 'zero-fuel-out-of-limits' | 'zero-fuel-below-chart' | 'station-limit' | 'negative-input' };
 
 /**
  * The most usable fuel for the given occupants and baggage that keeps weight at or below MGW and
@@ -157,7 +189,7 @@ export type MaxFuel =
  */
 export function maxFuel(t: ReadyType, ac: Aircraft, stations: LoadInput['stations']): MaxFuel {
   const zero = computeWb(t, ac, { stations, fuelUsg: 0 });
-  if (zero.status !== 'ok') return { ok: false, reason: 'basic-weight-unknown' };
+  if (zero.status !== 'ok') return { ok: false, reason: zero.reason };
   if (zero.negativeInput) return { ok: false, reason: 'negative-input' };
   if (!zero.stationLimits.every((s) => s.ok)) return { ok: false, reason: 'station-limit' };
   if (zero.belowChart) return { ok: false, reason: 'zero-fuel-below-chart' };

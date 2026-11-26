@@ -36,14 +36,22 @@ export function endurance(inp: EnduranceInput): EnduranceResult {
   };
 }
 
-/** Distinct cruise altitudes in a variant's table, ascending. */
+/** Distinct cruise altitudes with at least one usable row, ascending. */
 export function cruiseAltitudes(v: PerfVariant): number[] {
-  return [...new Set(v.cruise.map((r) => r.altitudeFt))].sort((a, b) => a - b);
+  return [...new Set(v.cruise.filter((r) => r.percentPower <= MAX_LEANED_PCT).map((r) => r.altitudeFt))].sort((a, b) => a - b);
 }
 
-/** Rows at one altitude, highest RPM first. */
+/**
+ * Highest power for which the table's leaned fuel flow applies. Above it the manuals call for full
+ * rich, so the table under-states fuel burn; those rows are not offered.
+ */
+export const MAX_LEANED_PCT = 75;
+
+/** Rows at one altitude that can be used for endurance, highest RPM first. */
 export function cruiseRowsAt(v: PerfVariant, altitudeFt: number): CruiseRow[] {
-  return v.cruise.filter((r) => r.altitudeFt === altitudeFt).sort((a, b) => b.rpm - a.rpm);
+  return v.cruise
+    .filter((r) => r.altitudeFt === altitudeFt && r.percentPower <= MAX_LEANED_PCT)
+    .sort((a, b) => b.rpm - a.rpm);
 }
 
 /**

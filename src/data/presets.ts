@@ -14,6 +14,10 @@ const CESSNA_PLACEHOLDER: Flag = {
   level: 'placeholder',
   text: 'Placeholder: enter your weighing figures. G-INFO publishes no empty weight or CG for this aircraft.',
 };
+const PROP_DCM: Flag = {
+  level: 'unverified',
+  text: 'Propeller McCauley 1A101/DCM6948 per G-INFO; the cruise table for that propeller is used. Check which table the aircraft\'s own manual carries.',
+};
 
 export const PRESET_AIRCRAFT: Aircraft[] = [
   {
@@ -49,31 +53,33 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
   {
     id: 'g-atrm',
     registration: 'G-ATRM',
-    typeId: 'c150',
+    typeId: 'f150f',
+    variantId: 'dcm6948',
     basicWeightLb: null,
     basicArmIn: null,
     basicMomentLbIn: null,
     preset: true,
     source: [ginfo(1135)],
-    flags: [CESSNA_PLACEHOLDER],
+    flags: [CESSNA_PLACEHOLDER, PROP_DCM],
     notes: ['Reims Cessna F150F, serial 0053, built 1966. G-INFO MTOM 726 kg.'],
   },
   {
     id: 'g-awuj',
     registration: 'G-AWUJ',
-    typeId: 'c150',
+    typeId: 'f150h',
+    variantId: 'dcm6948',
     basicWeightLb: null,
     basicArmIn: null,
     basicMomentLbIn: null,
     preset: true,
     source: [ginfo(1716)],
-    flags: [CESSNA_PLACEHOLDER],
+    flags: [CESSNA_PLACEHOLDER, PROP_DCM],
     notes: ['Reims Cessna F150H, serial 0332, built 1968. G-INFO MTOM 726 kg.'],
   },
   {
     id: 'g-aszu',
     registration: 'G-ASZU',
-    typeId: 'c150',
+    typeId: 'c150e',
     basicWeightLb: null,
     basicArmIn: null,
     basicMomentLbIn: null,
@@ -192,7 +198,7 @@ const SHERBURN_0624: Flag = {
 
 const SHERBURN_0119: Flag = {
   level: 'unverified',
-  text: 'The AIP gives a 28 m displaced threshold at each end of 01/19, but the 01 LDA equals its TORA. Published figures are used as issued.',
+  text: 'The AIP gives a 28 m displaced threshold at each end of 01/19, but publishes LDA 553 m for 01 (equal to its TORA) and 525 m for 19. The lower 525 m is used for both until the club confirms.',
 };
 
 export const PRESET_AIRFIELDS: Airfield[] = [
@@ -230,12 +236,12 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     metar: { icao: 'EGNM', name: 'Leeds Bradford', onSite: false, distanceNm: 17 },
     preset: true,
     runways: [
-      aipRunway('06', 54.67, 'paved', 1799, 1711, [EGCM_AIP], {
+      aipRunway('06', 54.67, 'paved', 1799, 1692, [EGCM_AIP], {
         slopePct: -0.01,
         flags: [
           {
             level: 'unverified',
-            text: 'The AIP says the 06 threshold is displaced 134 m, which does not match the published LDA of 1711 m. Confirm the 06 landing distance with the operator.',
+            text: 'The AIP publishes LDA 1711 m for 06 but also says its threshold is displaced 134 m, which gives 1826 - 134 = 1692 m. The lower 1692 m is used until the operator confirms.',
           },
         ],
       }),
@@ -330,7 +336,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     metar: { icao: 'EGNM', name: 'Leeds Bradford', onSite: false, distanceNm: 17 },
     preset: true,
     runways: [
-      aipRunway('01', 8.06, 'grass', 553, 553, [EGCJ_AIP], { flags: [SHERBURN_0119, SLOPE_UNKNOWN] }),
+      aipRunway('01', 8.06, 'grass', 553, 525, [EGCJ_AIP], { flags: [SHERBURN_0119, SLOPE_UNKNOWN] }),
       aipRunway('19', 188.06, 'grass', 553, 525, [EGCJ_AIP], { flags: [SHERBURN_0119, SLOPE_UNKNOWN] }),
       aipRunway('06', 58.46, 'grass', 696, 676, [EGCJ_AIP], { flags: [SHERBURN_0624, SLOPE_UNKNOWN] }),
       aipRunway('24', 238.46, 'grass', 696, 676, [EGCJ_AIP], { flags: [SHERBURN_0624, SLOPE_UNKNOWN] }),

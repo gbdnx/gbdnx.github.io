@@ -2,7 +2,6 @@
 // exports a file.
 
 import type { Aircraft, Airfield, Flag, Runway, SourceNote } from './model';
-import type { FactorId } from './performance';
 import { DEFAULT_UNITS, type Units } from './units';
 
 export const STORAGE_KEY = 'gbdnx.v1';
@@ -25,8 +24,6 @@ export interface LastInputs {
   reserveMin: number;
   /** Null = use the climb table's figure. */
   allowanceUsg: number | null;
-  disabledTo: FactorId[];
-  disabledLdg: FactorId[];
 }
 
 export interface Saved {
@@ -55,8 +52,6 @@ export const DEFAULT_LAST: LastInputs = {
   cruiseRpm: null,
   reserveMin: 45,
   allowanceUsg: null,
-  disabledTo: [],
-  disabledLdg: [],
 };
 
 export function defaultSaved(): Saved {
@@ -98,6 +93,13 @@ function flags(x: unknown): Flag[] {
 
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string').map((s) => s.slice(0, 2000)) : []);
 
+function stationArms(x: unknown): Record<string, number> | undefined {
+  if (!isObj(x)) return undefined;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(x)) if (k.length <= 50 && typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function validateAircraft(x: unknown): Aircraft | null {
   if (!isObj(x)) return null;
   const id = str(x.id, 100);
@@ -113,6 +115,7 @@ export function validateAircraft(x: unknown): Aircraft | null {
     basicWeightLb,
     basicArmIn: numOrNull(x.basicArmIn),
     basicMomentLbIn: numOrNull(x.basicMomentLbIn),
+    stationArms: stationArms(x.stationArms),
     variantId: str(x.variantId, 50) ?? undefined,
     source: sources(x.source),
     flags: flags(x.flags),
@@ -208,8 +211,6 @@ export function parseSaved(raw: string | null): Saved {
     const l = x.last;
     const loads: Record<string, number | null> = {};
     if (isObj(l.loads)) for (const [k, v] of Object.entries(l.loads)) loads[k] = numOrNull(v);
-    const factorIds = ['headwind', 'tailwind', 'temperature', 'surface', 'soft', 'slope', 'safety'];
-    const fl = (a: unknown): FactorId[] => (Array.isArray(a) ? (a.filter((f) => factorIds.includes(f as string)) as FactorId[]) : []);
     d.last = {
       aircraftId: str(l.aircraftId, 100),
       airfieldId: str(l.airfieldId, 100),
@@ -223,8 +224,6 @@ export function parseSaved(raw: string | null): Saved {
       cruiseRpm: numOrNull(l.cruiseRpm),
       reserveMin: numOrNull(l.reserveMin) ?? 45,
       allowanceUsg: numOrNull(l.allowanceUsg),
-      disabledTo: fl(l.disabledTo),
-      disabledLdg: fl(l.disabledLdg),
     };
   }
   return d;

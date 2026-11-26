@@ -26,10 +26,14 @@ describe('METAR parsing', () => {
       windDirDeg: 170,
       windKt: 6,
       gustKt: null,
+      varying: { from: 120, to: 220 },
     });
   });
   it('variable wind has no direction', () => {
     expect(parseMetarRecord({ ...rec, wdir: 'VRB', wspd: 3 })!.windDirDeg).toBeNull();
+  });
+  it('no variation group, no sector', () => {
+    expect(parseMetarRecord({ ...rec, rawOb: 'METAR EGNT 261650Z 17006KT 9999 FEW025 03/M01 Q1017' })!.varying).toBeNull();
   });
   it('gusts', () => {
     expect(parseMetarRecord({ ...rec, wgst: 22 })!.gustKt).toBe(22);

@@ -1,21 +1,12 @@
-// Registry of aircraft types. A type with status 'pending' has no manual data in the app yet:
-// weight and balance and performance are switched off for every aircraft of that type.
+// Registry of aircraft types. A type with status 'pending' has no manual data in the app: weight and
+// balance and performance are switched off for every aircraft of that type. A ready type with
+// perf === null has weight and balance only.
 
-import type { AircraftType, PendingType } from '../../lib/model';
+import type { AircraftType } from '../../lib/model';
 import { AA1B } from './aa1b';
+import { C150E, F150F, F150H } from './c150';
 import { FR172E } from './fr172e';
 
-const GINFO = 'https://www.caa.co.uk/aircraft-register/g-info/search-g-info/';
-
-const C150: PendingType = {
-  status: 'pending',
-  id: 'c150',
-  name: 'Cessna 150 / Reims F150 (E, F, H)',
-  pendingNote: 'Flight manual data for this type is not in the app yet. Weight and balance and performance are off.',
-  sources: [{ text: 'Type from the UK CAA register (G-INFO)', url: GINFO }],
-  flags: [{ level: 'placeholder', text: 'Type data pending.' }],
-};
-
-export const TYPES: AircraftType[] = [AA1B, C150, FR172E];
+export const TYPES: AircraftType[] = [AA1B, C150E, F150F, F150H, FR172E];
 
 export const typeById = (id: string): AircraftType | undefined => TYPES.find((t) => t.id === id);

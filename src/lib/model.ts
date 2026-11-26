@@ -21,9 +21,18 @@ export interface Station {
   id: string;
   label: string;
   kind: StationKind;
-  armIn: number;
+  /** Null when no source publishes the arm: each aircraft must supply it (Aircraft.stationArms). */
+  armIn: number | null;
   maxLb?: number;
   source: SourceNote[];
+}
+
+/** A limit on the sum of several stations (for example two baggage areas, 120 lb together). */
+export interface CombinedLimit {
+  id: string;
+  label: string;
+  stationIds: string[];
+  maxLb: number;
 }
 
 export interface Envelope {
@@ -87,8 +96,8 @@ export interface PerfVariant {
   notes: string[];
 }
 
-/** Take-off temperature correction from the manual: percent per stepF above standard, by pressure altitude. */
-export interface TakeoffTempCorrection {
+/** Temperature correction from the manual: percent per `perDegF` above standard, by pressure altitude. */
+export interface TempCorrection {
   /** [pressure altitude ft, percent] points, ascending. Linear between, clamped at the ends. */
   pctByPaFt: [number, number][];
   perDegF: number;
@@ -106,17 +115,28 @@ export interface LandingHeadwindCorrection {
   text: string;
 }
 
+/** Dry-grass factors from the manual (applied to the total distance). */
+export interface GrassCorrection {
+  takeoff: number | null;
+  landing: number | null;
+  ref: string;
+  text: string;
+}
+
 export interface PohCorrections {
-  takeoffTemp: TakeoffTempCorrection | null;
-  landingTemp: null; // no type in the app has one yet; the CAA factor is used instead
+  takeoffTemp: TempCorrection | null;
+  landingTemp: TempCorrection | null;
   landingHeadwind: LandingHeadwindCorrection | null;
+  /** Dry grass only. Wet grass has no manual figure in any type here, so the CAA factor applies. */
+  grassDry: GrassCorrection | null;
 }
 
 /** Everything performance-related. Null on a type whose manual has not been transcribed. */
 export interface TypePerf {
   variants: PerfVariant[];
   defaultVariantId: string;
-  landing: LandingTable;
+  /** Null when the manual's landing table is not available for this type. */
+  landing: LandingTable | null;
   corrections: PohCorrections;
   /** Speed used to scale the CAA tailwind factor ("tailwind of 10% of lift-off speed"). */
   tailwindRefSpeed: { kt: number; text: string; flag?: Flag };
@@ -132,6 +152,7 @@ export interface ReadyType {
   mgwSource: SourceNote[];
   basicWeightIncludes: string;
   stations: Station[];
+  combinedLimits?: CombinedLimit[];
   fuel: FuelSystem;
   envelope: Envelope;
   perf: TypePerf | null;
@@ -159,6 +180,8 @@ export interface Aircraft {
   basicArmIn: number | null;
   /** If the schedule states a moment, it is used for totals in preference to weight x arm. */
   basicMomentLbIn: number | null;
+  /** Arms for stations whose type gives none (from this aircraft's weight schedule), inches. */
+  stationArms?: Record<string, number>;
   /** Default performance variant (for example propeller) for this airframe. */
   variantId?: string;
   source: SourceNote[];

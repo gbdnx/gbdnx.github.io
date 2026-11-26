@@ -51,7 +51,10 @@ export const speedToKt = (v: number, u: SpeedUnit): number => (u === 'kt' ? v : 
 export function parseNumber(raw: string | number | null | undefined): number | null {
   if (raw === null || raw === undefined) return null;
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
-  const s = raw.trim().replace(/\s+/g, '').replace(',', '.');
+  const t = raw.trim().replace(/\s+/g, '');
+  // "1,200" is ambiguous (thousands or decimal): refuse rather than read it as 1.2.
+  if (/^[-+]?\d{1,3},\d{3}$/.test(t)) return null;
+  const s = t.replace(',', '.');
   if (s === '' || s === '-' || s === '.') return null;
   if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
   const n = Number(s);

@@ -23,7 +23,9 @@ describe('endurance', () => {
   it('lists table rows only', () => {
     expect(cruiseAltitudes(climb)).toEqual([2500, 4500, 6500, 8500, 10500]);
     expect(cruiseRowsAt(climb, 8500).map((r) => r.rpm)).toEqual([2600, 2500, 2400, 2300]);
-    expect(cruiseRowsAt(cruise, 2500)[0]).toMatchObject({ rpm: 2600, fuelFlowUsgPerHr: 7.4 });
+    // rows above 75% power are not offered: the table's leaned fuel flow does not apply there
+    expect(cruiseRowsAt(cruise, 2500).map((r) => r.rpm)).toEqual([2400, 2300, 2200, 2100]);
+    expect(cruiseRowsAt(climb, 2500).map((r) => r.rpm)).toEqual([2500, 2400, 2300, 2200, 2100]);
   });
   it('climb allowance from the climb table, no extrapolation', () => {
     expect(climbAllowanceUsg(climb.climb, 2500)).toBe(1.6);
