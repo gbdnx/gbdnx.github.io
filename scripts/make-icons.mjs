@@ -1,10 +1,11 @@
 // Writes the app icons (PNG and SVG) into public/. No dependencies: PNGs are encoded with zlib.
-// Design: amber square, dark balance beam on a triangular fulcrum (weight and balance).
+// Design: a square in G-BDNX's fin blue with a white balance beam on a triangular fulcrum (weight and
+// balance), like the white registration on the aircraft's blue band.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const AMBER = [0xff, 0xa7, 0x00];
-const INK = [0x1a, 0x13, 0x00];
+const FIN = [0x4a, 0x84, 0xa8];
+const INK = [0xff, 0xff, 0xff];
 
 // Shapes in a 0..1 unit square.
 function inside(x, y) {
@@ -55,7 +56,7 @@ function png(size) {
         for (let sx = 0; sx < ss; sx++) if (inside((x + (sx + 0.5) / ss) / size, (y + (sy + 0.5) / ss) / size)) hits++;
       const a = hits / (ss * ss);
       const o = y * (size * 3 + 1) + 1 + x * 3;
-      for (let c = 0; c < 3; c++) raw[o + c] = Math.round(AMBER[c] * (1 - a) + INK[c] * a);
+      for (let c = 0; c < 3; c++) raw[o + c] = Math.round(FIN[c] * (1 - a) + INK[c] * a);
     }
   }
   const ihdr = Buffer.alloc(13);
@@ -72,8 +73,8 @@ function png(size) {
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<rect width="100" height="100" rx="3" fill="#FFA700"/>
-<g fill="#1A1300">
+<rect width="100" height="100" rx="3" fill="#4A84A8"/>
+<g fill="#FFFFFF">
 <rect x="18" y="36" width="64" height="6"/>
 <rect x="20" y="27" width="10" height="9"/><rect x="70" y="27" width="10" height="9"/>
 <polygon points="50,42 66,76 34,76"/>

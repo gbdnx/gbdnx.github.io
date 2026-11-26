@@ -7,6 +7,7 @@ import type { MetarFetch } from './metar';
 
 export const S = {
   appTitle: 'G-BDNX weight, balance and performance',
+  photoAlt: 'G-BDNX in flight',
   disclaimer:
     'This app doesn\'t replace the aircraft\'s flight manual or weight schedule. The commander is responsible for the flight.',
 
@@ -371,6 +372,11 @@ export const S = {
     { text: 'SkyDemon (Eshott runways, Nov 2026)', url: 'https://www.skydemon.aero/' },
     { text: 'Weather: METARs from metar.vatsim.net', url: 'https://metar.vatsim.net/' },
   ],
+  photo: 'Photo',
+  photoCredit: {
+    text: 'G-BDNX at Kemble in July 2005 by Adrian Pingstone (public domain, Wikimedia Commons)',
+    url: 'https://commons.wikimedia.org/wiki/File:Grumman.aa-1b.trainer.g-bdnx.arp.jpg',
+  },
 
   saveFailed: 'Couldn\'t save. Changes will be lost when you close this page.',
 } as const;

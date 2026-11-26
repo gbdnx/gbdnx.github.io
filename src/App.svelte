@@ -255,6 +255,12 @@
     const th = app.saved.theme;
     if (th === 'system') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', th);
+    // The browser bar follows the chosen theme: each theme-color tag keeps its media query but takes the
+    // forced theme's page colour while a theme is forced.
+    for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      const own = m.media.includes('light') ? 'light' : 'dark';
+      m.content = (th === 'system' ? own : th) === 'light' ? '#E8ECF1' : '#0A0F1F';
+    }
   });
 
   // ---------------------------------------------------------------- tabs
@@ -327,7 +333,10 @@
 {/snippet}
 
 <header class="top">
-  <h1>{S.appTitle}</h1>
+  <div class="title">
+    <h1>{S.appTitle}</h1>
+    <img src="/g-bdnx.jpg" width="360" height="128" alt={S.photoAlt} />
+  </div>
   {#if !app.saveOk}<p class="badge neg block" role="alert">{S.saveFailed}</p>{/if}
 </header>
 
@@ -781,6 +790,8 @@
     {/if}
     <h3>{S.aboutSources}</h3>
     <Sources sources={[...S.aboutSourceList]} />
+    <h3>{S.photo}</h3>
+    <Sources sources={[S.photoCredit]} />
   </details>
 
   <details class="card foot">
