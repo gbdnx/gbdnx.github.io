@@ -146,6 +146,21 @@ export interface TypePerf {
   cruiseSpeedUnit: 'mph' | 'kt';
 }
 
+/**
+ * Utility category and spins. Absent on a type: the app says nothing about spins.
+ * `envelope` null: the type's own envelope is the utility envelope (a utility-only type).
+ * `maxWeightLb` null: the type's maximum weight is the utility maximum.
+ */
+export interface Utility {
+  envelope: Envelope | null;
+  maxWeightLb: number | null;
+  /** Stations that must carry nothing in the utility category. */
+  emptyStationIds: string[];
+  spins:
+    | { status: 'approved'; /** The placard prohibits spins with flaps extended. */ flapsUp: boolean; source: SourceNote[] }
+    | { status: 'prohibited'; ref: string; source: SourceNote[] };
+}
+
 export interface ReadyType {
   status: 'ready';
   id: string;
@@ -160,6 +175,7 @@ export interface ReadyType {
   fuel: FuelSystem;
   envelope: Envelope;
   perf: TypePerf | null;
+  utility?: Utility;
   sources: SourceNote[];
   flags: Flag[];
 }

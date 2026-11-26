@@ -97,10 +97,15 @@ export function minChartedWeightLb(t: ReadyType): number {
 
 export type CgState = 'in' | 'out' | 'below-chart';
 
-export function cgState(t: ReadyType, p: WbPoint): CgState {
-  if (p.weightLb < minChartedWeightLb(t) - 1e-9) return 'below-chart';
+/** Where a point sits against an envelope given as [weight, arm] vertices. */
+export function cgStateIn(vertices: [number, number][], p: WbPoint): CgState {
+  if (p.weightLb < Math.min(...vertices.map((v) => v[0])) - 1e-9) return 'below-chart';
   // Envelope vertices are [weight, arm]; test in the same order.
-  return pointInPolygon([p.weightLb, p.armIn], t.envelope.vertices) ? 'in' : 'out';
+  return pointInPolygon([p.weightLb, p.armIn], vertices) ? 'in' : 'out';
+}
+
+export function cgState(t: ReadyType, p: WbPoint): CgState {
+  return cgStateIn(t.envelope.vertices, p);
 }
 
 /** True when the point is inside (or on) the envelope polygon. */
@@ -109,12 +114,13 @@ export function inEnvelope(t: ReadyType, p: WbPoint): boolean {
 }
 
 /** Points along the fuel burn from `fuelUsg` down to zero (inclusive). */
-function burnPathOk(t: ReadyType, zf: WbPoint, fuelUsg: number, steps = 200): boolean {
-  if (fuelUsg <= 0) return inEnvelope(t, zf);
+function burnPathOk(t: ReadyType, zf: WbPoint, fuelUsg: number, vertices = t.envelope.vertices, steps = 200): boolean {
+  const inside = (p: WbPoint) => cgStateIn(vertices, p) === 'in';
+  if (fuelUsg <= 0) return inside(zf);
   for (let i = 0; i <= steps; i++) {
     const f = (fuelUsg * i) / steps;
     const w = f * t.fuel.lbPerUsg;
-    if (!inEnvelope(t, pointOf(zf.weightLb + w, zf.momentLbIn + w * t.fuel.armIn))) return false;
+    if (!inside(pointOf(zf.weightLb + w, zf.momentLbIn + w * t.fuel.armIn))) return false;
   }
   return true;
 }
@@ -217,4 +223,48 @@ export function maxFuel(t: ReadyType, ac: Aircraft, stations: LoadInput['station
   // Round down to 0.1 USG so the figure shown is never above the true limit.
   const usg = Math.min(t.fuel.usableUsg, Math.floor(best * 10 + 1e-6) / 10);
   return { ok: true, usg, limitedBy };
+}
+
+export type SpinCheck =
+  | { status: 'prohibited'; ref: string }
+  | { status: 'ok'; flapsUp: boolean }
+  /** The utility envelope is not charted this low: neither pass nor fail. */
+  | { status: 'below-chart' }
+  | {
+      status: 'fail';
+      /** Stations that must be empty in the utility category but carry a load. */
+      occupied: string[];
+      /** The utility maximum weight when the loaded weight is above it, else null. */
+      overLb: number | null;
+      /** CG outside the utility envelope at the loaded point, at zero usable fuel, or between them. */
+      cgOut: boolean;
+      /** A normal weight and balance limit fails (weight, CG, fuel, a station limit, an entry). */
+      otherLimits: boolean;
+    };
+
+/**
+ * Whether this loading allows spins. Null when the type has no utility data. Spins need the utility
+ * category: its weight limit, its envelope from the loaded point down to zero usable fuel, its empty
+ * stations, and every normal weight and balance limit.
+ */
+export function spinCheck(t: ReadyType, r: WbResult): SpinCheck | null {
+  const u = t.utility;
+  if (!u) return null;
+  if (u.spins.status === 'prohibited') return { status: 'prohibited', ref: u.spins.ref };
+  const vertices = u.envelope?.vertices ?? t.envelope.vertices;
+  const maxLb = u.maxWeightLb ?? t.mgwLb;
+  const occupied = u.emptyStationIds.filter((id) => (r.lines.find((l) => l.id === id)?.weightLb ?? 0) !== 0);
+  const over = r.loaded.weightLb > maxLb + 1e-9;
+  const ls = cgStateIn(vertices, r.loaded);
+  const zs = cgStateIn(vertices, r.zeroFuel);
+  const belowChart = ls === 'below-chart' || zs === 'below-chart';
+  // Above the utility weight the envelope has no top to test against: the weight fails, not the CG.
+  const cgOut =
+    (zs === 'out' && r.zeroFuel.weightLb <= maxLb + 1e-9) ||
+    (!over && (ls === 'out' || (ls === 'in' && zs === 'in' && !burnPathOk(t, r.zeroFuel, Math.max(0, r.fuel.usg), vertices))));
+  const normalCgOut = !r.belowChart && !(r.cgLoaded && r.cgZeroFuel && r.cgBurn);
+  const otherLimits = r.negativeInput || !r.fuel.ok || !r.mgw.ok || !r.stationLimits.every((s) => s.ok) || normalCgOut;
+  if (occupied.length || over || cgOut || otherLimits) return { status: 'fail', occupied, overLb: over ? maxLb : null, cgOut, otherLimits };
+  if (belowChart) return { status: 'below-chart' };
+  return { status: 'ok', flapsUp: u.spins.flapsUp };
 }

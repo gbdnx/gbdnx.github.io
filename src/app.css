@@ -804,6 +804,11 @@ tr.off .num {
   stroke: var(--accent);
   stroke-width: 1.5;
 }
+.chart .util {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
 .chart .burn {
   stroke: var(--muted);
   stroke-width: 1.5;
@@ -829,7 +834,8 @@ tr.off .num {
 }
 .legend {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
   font-size: 0.82rem;
   color: var(--muted);
 }

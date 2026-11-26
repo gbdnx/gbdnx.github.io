@@ -4,7 +4,7 @@
 // carries a note saying so.
 
 import data from '../../../research/c150-poh.json';
-import type { ClimbRow, CruiseRow, Flag, PerfVariant, ReadyType, SourceNote, Station, TakeoffTable, TypePerf } from '../../lib/model';
+import type { ClimbRow, CruiseRow, Flag, PerfVariant, ReadyType, SourceNote, Station, TakeoffTable, TypePerf, Utility } from '../../lib/model';
 import { mphToKt } from '../../lib/units';
 
 const T3A19: SourceNote = { text: 'FAA TCDS 3A19, Revision 50 (2017), Cessna 150 series', url: data.sources['TCDS-3A19-R50'].url };
@@ -41,6 +41,21 @@ const envelope = {
   source: [T3A19, TA13EU],
   notes: wb.cg_envelope.notes,
 };
+
+// Utility category only: the envelope above is the utility envelope and 1600 lb the utility maximum.
+// Placard (approved_manoeuvres): spins with a slow deceleration entry, none with flaps extended.
+const utility = (source: SourceNote): Utility => ({
+  envelope: null,
+  maxWeightLb: null,
+  emptyStationIds: [],
+  spins: { status: 'approved', flapsUp: true, source: [source] },
+});
+const spinFlag = (ref: string): Flag => ({
+  level: 'info',
+  text: `Spins are approved with a slow deceleration entry. Intentional spins with flaps extended are prohibited (placard, ${ref}).`,
+});
+// approved_manoeuvres.note: the AD was seen only as an index line, so the app names it and nothing more.
+const adFlag: Flag = { level: 'unverified', text: 'Check the aircraft\'s AD status for spins (AD 2009-10-09).' };
 
 const basicIncludes =
   'unusable fuel (21 lb at +40) and full oil (6 qt, 11 lb at -13.5).';
@@ -183,8 +198,14 @@ export const C150E: ReadyType = {
   fuel,
   envelope,
   perf: null,
+  utility: utility(T3A19),
   sources: [T3A19],
-  flags: [{ level: 'placeholder', text: 'No performance data: we don\'t have the 1965 Cessna 150E owner\'s manual.' }, ...commonFlags],
+  flags: [
+    { level: 'placeholder', text: 'No performance data: we don\'t have the 1965 Cessna 150E owner\'s manual.' },
+    spinFlag('TCDS 3A19 Note 2(3)'),
+    adFlag,
+    ...commonFlags,
+  ],
 };
 
 export const F150F: ReadyType = {
@@ -200,6 +221,8 @@ export const F150F: ReadyType = {
   fuel,
   envelope,
   perf: perf(false, climbOf(data.rate_of_climb['150F'].rows), 'Owner\'s manual Figure 5-3, climb (1966 OCR, partial)'),
+  // TCDS A13EU's placard covers the F150G to F150K only. The US 150F placard (TCDS 3A19) is the same airframe's.
+  utility: utility(T3A19),
   sources: [TA13EU, OCR1966, NTSB_150H, OM1969],
   flags: [
     baggageFlag,
@@ -210,6 +233,11 @@ export const F150F: ReadyType = {
     { level: 'placeholder', text: 'No landing table found for the F150F.' },
     { level: 'unverified', text: 'Climb table (1966 OCR) gives fuel used at 5000 ft only. Enter the climb allowance for other altitudes.' },
     cruiseFlag,
+    {
+      level: 'unverified',
+      text: 'Spins are approved with a slow deceleration entry. Intentional spins with flaps extended are prohibited (US 150F placard, TCDS 3A19 Note 2(3)). TCDS A13EU gives no placard for the F150F.',
+    },
+    adFlag,
     ...commonFlags,
   ],
 };
@@ -227,6 +255,7 @@ export const F150H: ReadyType = {
   fuel,
   envelope,
   perf: perf(true, climbOf(data.rate_of_climb['150H'].rows), 'Owner\'s manual Figure 5-3, climb'),
+  utility: utility(TA13EU),
   sources: [TA13EU, NTSB_150H, OM1969],
-  flags: [baggageFlag, cruiseFlag, ...commonFlags],
+  flags: [baggageFlag, cruiseFlag, spinFlag('TCDS A13EU Note 2(2)'), adFlag, ...commonFlags],
 };

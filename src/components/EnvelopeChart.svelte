@@ -10,8 +10,12 @@
     loadedOk: boolean;
     zeroFuelOk: boolean;
     description: string;
+    /** Legend name for `vertices` (for example Utility). Empty: no legend entry. */
+    envelopeLabel?: string;
+    /** A second envelope drawn as an outline inside the first (the utility envelope). */
+    utility?: [number, number][] | null;
   }
-  let { vertices, loaded, zeroFuel, loadedOk, zeroFuelOk, description }: Props = $props();
+  let { vertices, loaded, zeroFuel, loadedOk, zeroFuelOk, description, envelopeLabel = '', utility = null }: Props = $props();
 
   const W = 360;
   const H = 280;
@@ -60,7 +64,9 @@
     return out;
   });
 
-  const poly = $derived(vertices.map((v) => `${x(v[1])},${y(v[0])}`).join(' '));
+  const pts = (vs: [number, number][]) => vs.map((v) => `${x(v[1])},${y(v[0])}`).join(' ');
+  const poly = $derived(pts(vertices));
+  const utilPoly = $derived(utility ? pts(utility) : '');
 </script>
 
 <figure class="chart">
@@ -78,6 +84,7 @@
     <text class="axis" x={(pad.l + W - pad.r) / 2} y={H - 6} text-anchor="middle">{S.axisArm}</text>
     <text class="axis" transform="translate(12 {(pad.t + H - pad.b) / 2}) rotate(-90)" text-anchor="middle">{S.axisWeight}</text>
     <polygon class="env" points={poly} />
+    {#if utilPoly}<polygon class="util" points={utilPoly} />{/if}
     {#if zeroFuel.weightLb > 0 && loaded.weightLb > 0}
       <line class="burn" x1={x(zeroFuel.armIn)} y1={y(zeroFuel.weightLb)} x2={x(loaded.armIn)} y2={y(loaded.weightLb)} />
       <rect
@@ -92,6 +99,12 @@
     {/if}
   </svg>
   <figcaption class="legend">
+    {#if envelopeLabel}
+      <span><svg width="14" height="14" aria-hidden="true"><rect class="env" x="1" y="1" width="12" height="12" /></svg>{envelopeLabel}</span>
+    {/if}
+    {#if utilPoly}
+      <span><svg width="14" height="14" aria-hidden="true"><rect class="util" x="1.5" y="1.5" width="11" height="11" /></svg>{S.legendUtility}</span>
+    {/if}
     <span><svg width="14" height="14" aria-hidden="true"><circle class="pt ld" class:bad={!loadedOk} cx="7" cy="7" r="6" /></svg>{S.legendLoaded}</span>
     <span><svg width="14" height="14" aria-hidden="true"><rect class="pt zf" class:bad={!zeroFuelOk} x="1" y="1" width="12" height="12" /></svg>{S.legendZeroFuel}</span>
   </figcaption>

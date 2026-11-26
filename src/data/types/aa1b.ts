@@ -176,6 +176,13 @@ export const AA1B: ReadyType = {
     notes: env.notes,
   },
   perf,
+  // Utility category only (POH 4-1). Intentional spins are prohibited (POH 4-1 and iv).
+  utility: {
+    envelope: null,
+    maxWeightLb: null,
+    emptyStationIds: [],
+    spins: { status: 'prohibited', ref: 'POH 4-1', source: [{ text: 'POH 4-1 and iv: intentional spins prohibited', url: POH.url }] },
+  },
   sources: [POH, TCDS],
   flags,
 };

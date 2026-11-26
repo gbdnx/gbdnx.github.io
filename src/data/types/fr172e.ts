@@ -3,7 +3,7 @@
 // and endurance are off for this type. No other type's tables are used in their place.
 
 import data from '../../../research/fr172e-poh.json';
-import type { Flag, ReadyType, SourceNote } from '../../lib/model';
+import type { Flag, ReadyType, SourceNote, Utility } from '../../lib/model';
 
 const TCDS: SourceNote = {
   text: 'FAA Type Certificate Data Sheet A18EU, Revision 10 (Jan 2025), FR172E section',
@@ -24,6 +24,19 @@ const front = st('Front seats');
 const rear = st('Rear seats');
 const baggage = st('Baggage');
 
+// Utility category (TCDS A18EU p2 and Note 2(2)): 2200 lb, rear seat and baggage compartment empty,
+// its own envelope. Its placard lists spins (slow deceleration entry) as an approved manoeuvre.
+const utility: Utility = {
+  envelope: {
+    vertices: wb.cg_envelope_utility.vertices_weight_lb_arm_in.map((v) => [v[0], v[1]] as [number, number]),
+    source: [TCDS],
+    notes: [wb.cg_envelope_utility.source_definition],
+  },
+  maxWeightLb: data.limitations.max_weight_lb.utility_lb,
+  emptyStationIds: ['rear', 'baggage'],
+  spins: { status: 'approved', flapsUp: false, source: [TCDS] },
+};
+
 const flags: Flag[] = [
   { level: 'placeholder', text: 'No performance data: we don\'t have the FR172E owner\'s manual.' },
   {
@@ -38,7 +51,11 @@ const flags: Flag[] = [
     level: 'info',
     text: 'The TCDS envelope stops at 1950 lb. Lighter loadings are not assessed.',
   },
-  { level: 'info', text: 'Normal category envelope only.' },
+  {
+    level: 'info',
+    text: 'Utility category: up to 2200 lb with the rear seat and baggage compartment empty. CG 35.0 to 40.5 in at 1950 lb and 37.5 to 40.5 in at 2200 lb (TCDS A18EU p2).',
+  },
+  { level: 'info', text: 'Spins are approved in the utility category with a slow deceleration entry (placard, TCDS A18EU Note 2(2)).' },
 ];
 
 export const FR172E: ReadyType = {
@@ -76,6 +93,7 @@ export const FR172E: ReadyType = {
     notes: wb.cg_envelope.notes,
   },
   perf: null,
+  utility,
   sources: [TCDS, TCDS_3A17],
   flags,
 };
