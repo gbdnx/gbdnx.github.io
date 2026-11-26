@@ -158,9 +158,14 @@ describe('presets', () => {
     const b = PRESET_AIRCRAFT.find((a) => a.id === 'g-bdnx')!;
     expect([b.basicWeightLb, b.basicArmIn, b.basicMomentLbIn]).toEqual([1097.8, 73.54, 80730]);
     for (const a of PRESET_AIRCRAFT.filter((x) => x.id !== 'g-bdnx')) {
-      expect(a.basicWeightLb).toBeNull();
       expect(a.flags.some((f) => f.level === 'placeholder')).toBe(true);
     }
+    // The C150s start from their manual's example aircraft (1038 lb + 11 lb oil); the FR172E has none.
+    const basic = (id: string) => PRESET_AIRCRAFT.find((a) => a.id === id)!;
+    expect([basic('g-atrm').basicWeightLb, basic('g-atrm').basicArmIn]).toEqual([1049, 32.46]);
+    expect([basic('g-awuj').basicWeightLb, basic('g-awuj').basicArmIn]).toEqual([1049, 32.37]);
+    expect([basic('g-aszu').basicWeightLb, basic('g-aszu').basicArmIn]).toEqual([1049, 32.46]);
+    expect(basic('g-awcn').basicWeightLb).toBeNull();
   });
   it('each Cessna gets its own model', () => {
     const ty = (id: string) => PRESET_AIRCRAFT.find((a) => a.id === id)!.typeId;
