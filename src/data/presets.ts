@@ -46,7 +46,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
       },
       {
         level: 'info',
-        text: 'Engine: Lycoming O-235-L2C (115 hp) per G-INFO. No flight manual supplement. The POH tables are for the 108 hp O-235-C2C. Take-off and landing use the POH tables. Endurance uses the planning fuel burn where it is higher.',
+        text: 'Engine: Lycoming O-235-L2C per G-INFO. No flight manual supplement. The POH tables are for the 108 hp O-235-C2C. Take-off and landing use the POH tables. Endurance uses the planning fuel burn where it is higher.',
       },
       { level: 'info', text: 'The weight control sheet has no entries after the 2004 weighing.' },
     ],
@@ -263,7 +263,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     source: [KIRK_OP, AWC],
     flags: [
       { level: 'unverified', text: 'No declared distances published. The operator gives an unlicensed 1280 x 46 m asphalt runway.' },
-      { level: 'unverified', text: 'Elevation: 38 ft per the operator; one database gives 16 ft.' },
+      { level: 'unverified', text: 'Elevation: the operator gives 38 ft and one database 16 ft.' },
       { level: 'unverified', text: 'The app leaves out a grass 05/23 that only one third party mentions.' },
     ],
     notes: ['Treat as PPR.'],
@@ -280,21 +280,21 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         slopePct: 0.75,
         slopeSignKnown: false,
         flags: [
-          { level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 1690 m, LDA 1490 m.' },
+          { level: 'unverified', text: 'The only distances are from the superseded 2023 AIP: TORA 1690 m, LDA 1490 m.' },
         ],
       }),
       aipRunway('24', 239.77, 'paved', null, null, [EGNC_OP, EGNC_AIP_2023], {
         slopePct: 0.75,
         slopeSignKnown: false,
         flags: [
-          { level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 1690 m, LDA 1446 m.' },
+          { level: 'unverified', text: 'The only distances are from the superseded 2023 AIP: TORA 1690 m, LDA 1446 m.' },
         ],
       }),
       aipRunway('01', 1.23, 'paved', null, null, [EGNC_OP, EGNC_AIP_2023], {
-        flags: [{ level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 761 m, LDA 761 m.' }],
+        flags: [{ level: 'unverified', text: 'The only distances are from the superseded 2023 AIP: TORA 761 m, LDA 761 m.' }],
       }),
       aipRunway('19', 181.23, 'paved', null, null, [EGNC_OP, EGNC_AIP_2023], {
-        flags: [{ level: 'unverified', text: 'Only superseded 2023 AIP distances exist: TORA 883 m, LDA 762 m.' }],
+        flags: [{ level: 'unverified', text: 'The only distances are from the superseded 2023 AIP: TORA 883 m, LDA 762 m.' }],
       }),
     ],
     source: [EGNC_OP, EGNC_AIP_2023, AWC],

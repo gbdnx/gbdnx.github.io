@@ -28,7 +28,7 @@ const flags: Flag[] = [
   { level: 'placeholder', text: 'No performance data: we don\'t have the FR172E owner\'s manual.' },
   {
     level: 'unverified',
-    text: 'Baggage limit: the TCDS limitation says 120 lb but the placard it requires says 200 lb (as on the US R172E). 120 lb is used until the placard is checked.',
+    text: 'Baggage limit: the TCDS limitation says 120 lb but the placard it requires says 200 lb (as on the US R172E). The app uses 120 lb until someone checks the placard.',
   },
   {
     level: 'unverified',
