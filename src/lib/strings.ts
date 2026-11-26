@@ -346,7 +346,7 @@ export const S = {
   // about
   about: 'How it works and sources',
   aboutBody: [
-    'Weight and balance: basic weight from the aircraft\'s schedule plus each station at its arm plus usable fuel. The CG must stay inside the envelope from the loaded point down to zero usable fuel.',
+    'Weight and balance: the schedule\'s basic weight, each load at its arm and the usable fuel. The CG must stay inside the envelope from the loaded point down to zero usable fuel.',
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
     'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. If the runway heading is uncertain or the wind varies, the app takes the worst case.',

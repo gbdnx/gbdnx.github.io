@@ -12,8 +12,10 @@
     availableNote: string;
     units: Units;
     onToggle: (id: FactorId, on: boolean) => void;
+    /** Hide the need-input line when the panel above already shows the same one. */
+    quietNeedInput?: boolean;
   }
-  let { phase, result, availableM, availableNote, units, onToggle }: Props = $props();
+  let { phase, result, availableM, availableNote, units, onToggle, quietNeedInput = false }: Props = $props();
 
   const title = $derived(phase === 'takeoff' ? S.takeoff : S.landing);
   const availLabel = $derived(phase === 'takeoff' ? S.tora : S.lda);
@@ -28,7 +30,7 @@
 <section class="phase" aria-labelledby="ph-{phase}">
   <h3 id="ph-{phase}">{title}</h3>
   {#if result.status === 'need-input'}
-    <p class="muted">{S.enterWeather(S.list(result.missing.map((m) => S.missingNames[m])))}</p>
+    {#if !quietNeedInput}<p class="muted">{S.enterWeather(S.list(result.missing.map((m) => S.missingNames[m])))}</p>{/if}
   {:else if result.status === 'refused'}
     <p class="badge neg block">
       {#if result.reason === 'bad-input'}

@@ -548,7 +548,7 @@
             <FactorTable phase="takeoff" result={toRes} availableM={toraM} availableNote={ddNote} units={u} onToggle={(id, on) => toggle('disabledTo', id, on)} />
           {/if}
           {#if ldRes}
-            <FactorTable phase="landing" result={ldRes} availableM={ldaM} availableNote={ddNote} units={u} onToggle={(id, on) => toggle('disabledLdg', id, on)} />
+            <FactorTable phase="landing" result={ldRes} availableM={ldaM} availableNote={ddNote} units={u} onToggle={(id, on) => toggle('disabledLdg', id, on)} quietNeedInput={toRes?.status === 'need-input' && ldRes.status === 'need-input' && toRes.missing.join() === ldRes.missing.join()} />
           {:else if !perf.landing}
             <h3>{S.landing}</h3>
             <p class="badge warnfill block">{S.noLandingTable}</p>
