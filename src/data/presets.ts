@@ -46,7 +46,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
       },
       {
         level: 'info',
-        text: 'G-INFO lists a Lycoming O-235-L2C engine. No flight manual supplement. The app uses the POH tables for the 108 hp O-235-C2C.',
+        text: 'G-INFO lists a Lycoming O-235-L2C engine. There\'s no flight manual supplement for it. The app uses the POH tables for the 108 hp O-235-C2C.',
       },
       { level: 'info', text: 'The weight control sheet has no entries after the 2004 weighing.' },
     ],

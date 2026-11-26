@@ -89,7 +89,7 @@ const crosswind = poh.airspeeds.demonstrated_crosswind;
 
 const CROSSWIND_FLAG: Flag = {
   level: 'unverified',
-  text: 'Demonstrated crosswind: the TCDS gives 18 mph for the AA-1B but the POH gives none and mentions 13 mph elsewhere (the AA-1A figure). Check the placard.',
+  text: 'Demonstrated crosswind: the TCDS gives 18 mph for the AA-1B but the POH gives none. The 13 mph it mentions is the AA-1A figure. Check the placard.',
 };
 
 const flags: Flag[] = [

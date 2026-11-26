@@ -63,7 +63,7 @@ export const S = {
   armNeeded: 'no arm entered',
   basicMismatch: 'Basic weight × arm doesn\'t match the moment. Check all three under Aircraft and airfields.',
   badInput: 'Check the wind, heading and weight entries.',
-  crosswindNotPublished: 'None published.',
+  crosswindNotPublished: 'No demonstrated figure published.',
   list: (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`),
   enterAllowance: 'Enter the taxi, take-off and climb allowance.',
   allowanceNoTable: 'No climb table figure for this altitude.',
@@ -174,7 +174,7 @@ export const S = {
   grassLong: 'Grass longer than 20 cm',
   slope: 'Slope',
   slopeHint: 'positive uphill in the runway direction',
-  slopeUnknownNote: 'Not published: 0% used.',
+  slopeUnknownNote: 'Not published: using 0%.',
   slopeDirUnknown: 'Direction unknown: penalty applied both ways.',
   elevation: 'Elevation',
   pressureAlt: 'Pressure altitude',
@@ -191,7 +191,7 @@ export const S = {
   crosswind: 'Crosswind',
   fromLeft: 'from the left',
   fromRight: 'from the right',
-  windWorstCase: 'Worst case for the heading band and wind.',
+  windWorstCase: 'Worst case for the heading range and wind.',
   demonstrated: (kt: string, src: string) => `demonstrated ${kt} (${src})`,
   crosswindAboveLower: (kt: string, src: string) => `above ${kt} (${src})`,
 
@@ -254,7 +254,7 @@ export const S = {
         return { name: 'Surface', detail: p.surface === 'grass' ? `${s} up to 20 cm` : p.wet ? s : '' };
       }
       case 'soft':
-        return { name: 'Soft ground or snow', detail: p.soft ? '25% or more: add more if the ground is very soft' : '' };
+        return { name: 'Soft ground or snow', detail: p.soft ? '+25%. Add more if the ground is very soft.' : '' };
       case 'slope': {
         const s = p.slopePct as number;
         const known = p.known as boolean;
@@ -350,7 +350,7 @@ export const S = {
     'Weight and balance: basic weight from the aircraft\'s schedule plus each station at its arm plus usable fuel. The CG must stay inside the envelope from the loaded point down to zero usable fuel.',
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
-    'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. An uncertain runway heading or a varying wind uses the worst case.',
+    'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. If the runway heading is uncertain or the wind varies, the app takes the worst case.',
     'Endurance: how long the fuel lasts after taxi, take-off and climb. The app uses the higher of the POH cruise fuel flow and your planning burn.',
     'Data stays in this browser.',
   ],
