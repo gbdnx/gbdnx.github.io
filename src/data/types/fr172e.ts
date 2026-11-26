@@ -45,6 +45,7 @@ export const FR172E: ReadyType = {
   status: 'ready',
   id: 'fr172e',
   name: 'Reims FR172E Rocket',
+  shortName: 'FR172E',
   mgwLb: data.limitations.max_weight_lb.value,
   mgwSource: [TCDS, TCDS_3A17],
   basicWeightIncludes:
@@ -65,6 +66,7 @@ export const FR172E: ReadyType = {
   fuel: {
     armIn: data.fuel.arm_in.value,
     usableUsg: data.fuel.capacity_total_usg.usable,
+    totalUsg: data.fuel.capacity_total_usg.total,
     lbPerUsg: data.fuel.fuel_weight_lb_per_usg.value,
     source: [{ text: 'TCDS A18EU p2: 52 US gal total, 46 usable, +48 in. 6 lb/US gal from TCDS Note 1 (36 lb for 6 gal).' }],
   },

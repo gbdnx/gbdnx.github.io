@@ -94,7 +94,7 @@ describe('export and import', () => {
   });
   it('older files with runway entries still import', () => {
     const r = parseImport(JSON.stringify({ kind: 'gbdnx-user-data', v: 1, aircraft: [], airfields: [], runwayEntries: { 'kirkbride/10': { toraM: 1200 } } }));
-    expect(r).toEqual({ ok: true, aircraft: [], airfields: [], skipped: 0 });
+    expect(r).toEqual({ ok: true, aircraft: [], airfields: [], setup: null, skipped: 0 });
   });
   it('rejects other files', () => {
     expect(parseImport('not json')).toEqual({ ok: false, reason: 'not-json' });

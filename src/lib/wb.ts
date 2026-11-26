@@ -55,11 +55,11 @@ export type WbOutcome =
   | { status: 'incomplete'; reason: 'basic-weight-unknown' | 'basic-mismatch' }
   | { status: 'incomplete'; reason: 'station-arm-unknown'; stationIds: string[] };
 
-/** The arm for a station on this aircraft: the type's, else the aircraft's own. Null if neither. */
+/** The arm for a station on this aircraft: the aircraft's own (weight schedule), else the type's. Null if neither. */
 export function stationArm(s: Station, ac: Aircraft): number | null {
-  if (s.armIn !== null) return s.armIn;
   const a = ac.stationArms?.[s.id];
-  return typeof a === 'number' && Number.isFinite(a) ? a : null;
+  if (typeof a === 'number' && Number.isFinite(a)) return a;
+  return s.armIn;
 }
 
 /** Weight x arm and a stated moment may differ by rounding only (G-BDNX: 0.003%). */

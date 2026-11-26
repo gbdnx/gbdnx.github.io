@@ -51,6 +51,11 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
       { level: 'info', text: 'The weight control sheet has no entries after the 2004 weighing.' },
     ],
     notes: ['Grumman AA-1B, serial AA1B-0590, built 1975. G-INFO MTOM 708 kg.'],
+    fieldSources: {
+      basic: 'Weight and CG schedule PWL 8490, reissued 27 Oct 2009: 1097.8 lb at 73.54 in, moment 80,730 lb.in.',
+      variant: 'G-INFO gives a McCauley 1A105/SCM7154 propeller (71/54). The POH has tables for the 71/53 climb and 71/57 cruise propellers.',
+      planningBurn: 'Planning figure for the O-235-L2C engine. The POH fuel flows are for the 108 hp O-235-C2C.',
+    },
   },
   {
     id: 'g-atrm',
@@ -64,6 +69,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     source: [ginfo(1135)],
     flags: [CESSNA_PLACEHOLDER, PROP_DCM],
     notes: ['Reims Cessna F150F, serial 0053, built 1966. G-INFO MTOM 726 kg.'],
+    fieldSources: { variant: PROP_DCM.text },
   },
   {
     id: 'g-awuj',
@@ -77,6 +83,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
     source: [ginfo(1716)],
     flags: [CESSNA_PLACEHOLDER, PROP_DCM],
     notes: ['Reims Cessna F150H, serial 0332, built 1968. G-INFO MTOM 726 kg.'],
+    fieldSources: { variant: PROP_DCM.text },
   },
   {
     id: 'g-aszu',

@@ -12,7 +12,14 @@ export type Theme = 'system' | 'dark' | 'light';
 export const TABS = ['wb', 'perf', 'fuel', 'manage'] as const;
 export type TabId = (typeof TABS)[number];
 
+/** The aircraft and airfield the user has confirmed in the setup. Null: not confirmed yet. */
+export interface Setup {
+  aircraftId: string | null;
+  airfieldId: string | null;
+}
+
 export interface LastInputs {
+  /** Kept equal to setup.aircraftId and setup.airfieldId so an older cached version still finds them. */
   aircraftId: string | null;
   airfieldId: string | null;
   runwayId: string | null;
@@ -28,8 +35,8 @@ export interface LastInputs {
   /** Null = use the climb table's figure. */
   allowanceUsg: number | null;
   /**
-   * Planning fuel burn entered on the fuel card, US gal/h, by aircraft id. A key with null means
-   * the user cleared it (table only); no key means the aircraft's own figure.
+   * Legacy: planning fuel burn entered on the fuel card, US gal/h, by aircraft id. Read only to
+   * migrate it into the aircraft (src/lib/setup.ts); always empty after loading.
    */
   planningBurnUsgPerHr: Record<string, number | null>;
 }
@@ -40,9 +47,11 @@ export interface Saved {
   theme: Theme;
   /** The tab last shown. */
   tab: TabId;
+  /** The user's own aircraft and airfields: confirmed changes to presets, copies and custom ones. */
   aircraft: Aircraft[];
   airfields: Airfield[];
-  /** Performance variant (propeller) per aircraft id. */
+  setup: Setup;
+  /** Legacy: performance variant per aircraft id. Migrated into the aircraft; always empty after loading. */
   variants: Record<string, string>;
   last: LastInputs;
 }
@@ -71,6 +80,7 @@ export function defaultSaved(): Saved {
     tab: 'wb',
     aircraft: [],
     airfields: [],
+    setup: { aircraftId: null, airfieldId: null },
     variants: {},
     last: { ...DEFAULT_LAST, loads: {}, planningBurnUsgPerHr: {} },
   };
@@ -86,6 +96,7 @@ const positiveOrNull = (x: unknown): number | null => {
   const n = numOrNull(x);
   return n !== null && n > 0 ? n : null;
 };
+const positiveOrUndef = (x: unknown): number | undefined => positiveOrNull(x) ?? undefined;
 
 function sources(x: unknown): SourceNote[] {
   if (!Array.isArray(x)) return [];
@@ -131,6 +142,10 @@ export function validateAircraft(x: unknown): Aircraft | null {
     stationArms: stationArms(x.stationArms),
     variantId: str(x.variantId, 50) ?? undefined,
     planningBurnUsgPerHr: positiveOrNull(x.planningBurnUsgPerHr),
+    mgwLb: positiveOrUndef(x.mgwLb),
+    fuelArmIn: numOrNull(x.fuelArmIn) ?? undefined,
+    fuelUsableUsg: positiveOrUndef(x.fuelUsableUsg),
+    fuelTotalUsg: positiveOrUndef(x.fuelTotalUsg),
     source: sources(x.source),
     flags: flags(x.flags),
     notes: strings(x.notes),
@@ -217,6 +232,7 @@ export function parseSaved(raw: string | null): Saved {
   d.aircraft = Array.isArray(x.aircraft) ? x.aircraft.map(validateAircraft).filter((a): a is Aircraft => !!a) : [];
   d.airfields = Array.isArray(x.airfields) ? x.airfields.map(validateAirfield).filter((a): a is Airfield => !!a) : [];
   if (isObj(x.variants)) for (const [k, v] of Object.entries(x.variants)) if (typeof v === 'string') d.variants[k] = v;
+  if (isObj(x.setup)) d.setup = parseSetup(x.setup);
   if (isObj(x.last)) {
     const l = x.last;
     const loads: Record<string, number | null> = {};
@@ -244,8 +260,14 @@ export function parseSaved(raw: string | null): Saved {
       allowanceUsg: numOrNull(l.allowanceUsg),
       planningBurnUsgPerHr: burns,
     };
+    // Saved before the setup existed: what was selected then counts as confirmed.
+    if (!isObj(x.setup)) d.setup = { aircraftId: d.last.aircraftId, airfieldId: d.last.airfieldId };
   }
   return d;
+}
+
+function parseSetup(x: Record<string, unknown>): Setup {
+  return { aircraftId: str(x.aircraftId, 100), airfieldId: str(x.airfieldId, 100) };
 }
 
 export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): Saved {
@@ -273,6 +295,8 @@ export interface ExportFile {
   exportedAt: string;
   aircraft: Aircraft[];
   airfields: Airfield[];
+  /** Absent in files from before the setup existed. */
+  setup?: Setup;
 }
 
 export function makeExport(s: Saved, now = new Date()): ExportFile {
@@ -282,11 +306,12 @@ export function makeExport(s: Saved, now = new Date()): ExportFile {
     exportedAt: now.toISOString(),
     aircraft: s.aircraft,
     airfields: s.airfields,
+    setup: { ...s.setup },
   };
 }
 
 export type ImportResult =
-  | { ok: true; aircraft: Aircraft[]; airfields: Airfield[]; skipped: number }
+  | { ok: true; aircraft: Aircraft[]; airfields: Airfield[]; setup: Setup | null; skipped: number }
   | { ok: false; reason: 'not-json' | 'wrong-kind' };
 
 export function parseImport(text: string): ImportResult {
@@ -302,7 +327,8 @@ export function parseImport(text: string): ImportResult {
   const aircraft = rawA.map(validateAircraft).filter((a): a is Aircraft => !!a);
   const airfields = rawF.map(validateAirfield).filter((a): a is Airfield => !!a);
   // Files from earlier versions may carry runway entries: they are ignored.
-  return { ok: true, aircraft, airfields, skipped: rawA.length + rawF.length - aircraft.length - airfields.length };
+  const setup = isObj(x.setup) ? parseSetup(x.setup) : null;
+  return { ok: true, aircraft, airfields, setup, skipped: rawA.length + rawF.length - aircraft.length - airfields.length };
 }
 
 /** Items in `incoming` replace items with the same id; the rest are appended. */
