@@ -1,0 +1,122 @@
+// Application state (Svelte 5 runes). Persisted settings and inputs live in `saved`; weather lives
+// only for the session so stale weather is never silently reused on a later day.
+
+import { PRESET_AIRCRAFT, PRESET_AIRFIELDS } from '../data/presets';
+import { typeById } from '../data/types';
+import { fetchMetar, type Metar, type MetarFetch } from './metar';
+import { isReady, type Aircraft, type Airfield, type ReadyType, type Runway } from './model';
+import { effectiveList, loadSaved, save, type Saved } from './storage';
+
+import type { FactorId } from './performance';
+
+export interface Weather {
+  qnh: number | null;
+  oat: number | null;
+  windDir: number | null;
+  windVrb: boolean;
+  windKt: number | null;
+  gustKt: number | null;
+  /** METAR "dddVddd" sector. */
+  varFrom: number | null;
+  varTo: number | null;
+}
+
+export type MetarState =
+  | { status: 'idle' }
+  | { status: 'loading'; station: string }
+  | { status: 'ok'; station: string; metar: Metar }
+  | { status: 'error'; station: string | null; reason: Extract<MetarFetch, { ok: false }>['reason'] | 'no-station' };
+
+class AppState {
+  saved = $state<Saved>(loadSaved());
+  saveOk = $state(true);
+  weather = $state<Weather>({ qnh: null, oat: null, windDir: null, windVrb: false, windKt: null, gustKt: null, varFrom: null, varTo: null });
+  /** Factors switched off. Session only: every new session starts with all factors on. */
+  disabledTo = $state<FactorId[]>([]);
+  disabledLdg = $state<FactorId[]>([]);
+  /** Weather fields the user has typed into this session: a METAR never overwrites them. */
+  typed = $state<Record<string, boolean>>({});
+  metar = $state<MetarState>({ status: 'idle' });
+  now = $state(Date.now());
+  private metarSeq = 0;
+
+  aircraftList = $derived(effectiveList(PRESET_AIRCRAFT, this.saved.aircraft));
+  airfieldList = $derived(effectiveList(PRESET_AIRFIELDS, this.saved.airfields));
+
+  aircraft = $derived<Aircraft>(this.aircraftList.find((a) => a.id === this.saved.last.aircraftId) ?? this.aircraftList[0]);
+  type = $derived(typeById(this.aircraft.typeId));
+  readyType = $derived<ReadyType | null>(isReady(this.type) ? this.type : null);
+
+  airfield = $derived<Airfield>(this.airfieldList.find((a) => a.id === this.saved.last.airfieldId) ?? this.airfieldList[0]);
+  runway = $derived<Runway | null>(
+    this.airfield.runways.find((r) => r.id === this.saved.last.runwayId) ?? this.airfield.runways[0] ?? null,
+  );
+
+  variant = $derived.by(() => {
+    const perf = this.readyType?.perf;
+    if (!perf) return null;
+    const id = this.saved.variants[this.aircraft.id] ?? this.aircraft.variantId ?? perf.defaultVariantId;
+    return perf.variants.find((v) => v.id === id) ?? perf.variants.find((v) => v.id === perf.defaultVariantId)!;
+  });
+
+  runwayKey = $derived(this.runway ? `${this.airfield.id}/${this.runway.id}` : '');
+  runwayEntry = $derived(this.saved.runwayEntries[this.runwayKey] ?? { toraM: null, ldaM: null, slopePct: null });
+
+  persist() {
+    this.saveOk = save($state.snapshot(this.saved) as Saved);
+  }
+
+  selectAircraft(id: string) {
+    this.saved.last.aircraftId = id;
+  }
+
+  selectAirfield(id: string) {
+    this.saved.last.airfieldId = id;
+    const af = this.airfieldList.find((a) => a.id === id);
+    this.saved.last.runwayId = af?.runways[0]?.id ?? null;
+    void this.refreshMetar();
+  }
+
+  setWeather<K extends keyof Weather>(field: K, value: Weather[K]) {
+    this.weather[field] = value;
+    this.typed[field] = true;
+  }
+
+  async refreshMetar() {
+    const station = this.airfield.metar?.icao ?? null;
+    const seq = ++this.metarSeq;
+    if (!station) {
+      this.metar = { status: 'error', station: null, reason: 'no-station' };
+      return;
+    }
+    this.metar = { status: 'loading', station };
+    const r = await fetchMetar(station);
+    if (seq !== this.metarSeq) return; // a newer request (airfield changed) wins
+    if (!r.ok) {
+      this.metar = { status: 'error', station, reason: r.reason };
+      return;
+    }
+    this.metar = { status: 'ok', station, metar: r.metar };
+    const m = r.metar;
+    const fill = <K extends keyof Weather>(k: K, v: Weather[K]) => {
+      if (!this.typed[k]) this.weather[k] = v;
+    };
+    if (m.qnhHpa !== null) fill('qnh', m.qnhHpa);
+    if (m.tempC !== null) fill('oat', m.tempC);
+    if (m.windKt !== null) {
+      // Wind is one observation: fill all of it or none of it.
+      const windTyped =
+        this.typed.windDir || this.typed.windKt || this.typed.gustKt || this.typed.windVrb || this.typed.varFrom || this.typed.varTo;
+      if (!windTyped) {
+        this.weather.windKt = m.windKt;
+        this.weather.windVrb = m.windDirDeg === null && m.windKt > 0;
+        this.weather.windDir = m.windDirDeg;
+        this.weather.gustKt = m.gustKt;
+        this.weather.varFrom = m.varying?.from ?? null;
+        this.weather.varTo = m.varying?.to ?? null;
+      }
+    }
+  }
+}
+
+export const app = new AppState();
