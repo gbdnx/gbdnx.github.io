@@ -202,7 +202,7 @@ export const F150F: ReadyType = {
     baggageFlag,
     {
       level: 'unverified',
-      text: 'Take-off table: every cell in the 1966 manual\'s OCR text matches the 1968 table. The app uses it for both. Nobody has checked it against a 1966 page image.',
+      text: 'Take-off table: every cell in the 1966 manual\'s OCR text matches the 1968 table. The app uses the 1968 table. Nobody has checked it against a 1966 page image.',
     },
     { level: 'placeholder', text: 'No landing table found for the F150F.' },
     { level: 'unverified', text: 'Climb table (1966 OCR) gives fuel used at 5000 ft only. Enter the climb allowance for other altitudes.' },

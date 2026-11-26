@@ -59,7 +59,10 @@ export const S = {
   basicUnknown: 'Enter the basic weight and arm under Aircraft and airfields.',
   noPerfForType: 'No performance data for this type yet.',
   noLandingTable: 'No landing table for this type.',
-  stationArmUnknown: (names: string) => `No arm for ${names}. Enter the arms under Aircraft and airfields or leave those loads empty.`,
+  stationArmUnknown: (names: string[]) =>
+    names.length === 1
+      ? `No arm for ${names[0]}. Enter the arm under Aircraft and airfields or leave that load empty.`
+      : `No arm for ${S.list(names)}. Enter the arms under Aircraft and airfields or leave those loads empty.`,
   armNeeded: 'no arm entered',
   basicMismatch: 'Basic weight × arm doesn\'t match the moment. Check all three under Aircraft and airfields.',
   badInput: 'Check the wind, heading and weight entries.',
@@ -222,11 +225,11 @@ export const S = {
         if (phase === 'takeoff')
           return {
             name: 'Headwind',
-            detail: `${fmt.kt(p.kt as number)} mean wind${p.capped ? `, credit capped at ${fmt.kt(p.maxKt as number)}` : ''}`,
+            detail: `${fmt.kt(p.kt as number)} mean wind${p.capped ? ` · credit capped at ${fmt.kt(p.maxKt as number)}` : ''}`,
           };
         return {
           name: 'Headwind',
-          detail: `${fmt.kt(p.kt as number)} mean wind: less ${p.pct}% per whole ${p.perKt} kt${p.capped ? `, credit capped at ${fmt.kt(p.maxKt as number)}` : ''}`,
+          detail: `${fmt.kt(p.kt as number)} mean wind: less ${p.pct}% per whole ${p.perKt} kt${p.capped ? ` · credit capped at ${fmt.kt(p.maxKt as number)}` : ''}`,
         };
       case 'tailwind':
         return {

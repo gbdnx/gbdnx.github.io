@@ -160,7 +160,7 @@
     if (!wbr) {
       const detail =
         wb?.status === 'incomplete' && wb.reason === 'station-arm-unknown'
-          ? S.stationArmUnknown(S.list(wb.stationIds.map((id) => t.stations.find((s) => s.id === id)?.label ?? id)))
+          ? S.stationArmUnknown(wb.stationIds.map((id) => t.stations.find((s) => s.id === id)?.label ?? id))
           : wb?.status === 'incomplete' && wb.reason === 'basic-mismatch'
             ? S.basicMismatch
             : S.basicUnknown;
