@@ -73,7 +73,7 @@ Pushing to `main` runs `.github/workflows/deploy.yml`: tests, build, then GitHub
 
 ## METAR relay (Cloudflare Worker)
 
-aviationweather.gov sends no CORS header, so the browser cannot read it directly. `worker/` holds a small
+aviationweather.gov sends no CORS header and the browser cannot read it directly. `worker/` holds a small
 Cloudflare Worker that relays `GET /metar?ids=XXXX` (one 4-letter ICAO id) to
 `https://aviationweather.gov/api/data/metar?ids=XXXX&format=json`, adds `Access-Control-Allow-Origin` for
 `https://gbdnx.github.io` and `http://localhost:*`, and caches for about 5 minutes.

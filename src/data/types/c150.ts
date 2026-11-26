@@ -42,12 +42,12 @@ const envelope = {
 };
 
 const basicIncludes =
-  'unusable fuel (21 lb at +40). No oil is added, so it must also include full oil (6 qt, 11 lb at -13.5).';
+  'unusable fuel (21 lb at +40) and full oil (6 qt, 11 lb at -13.5).';
 
 const commonFlags: Flag[] = [
   { level: 'unverified', text: 'Demonstrated crosswind: none in the TCDS or the manuals seen.' },
-  { level: 'info', text: 'Standard tanks only (22.5 US gal usable): long-range tanks are not in the app.' },
-  { level: 'info', text: 'The TCDS gives no limit below 1280 lb, so the envelope is closed at 1100 lb, the bottom of the 1969 manual\'s chart.' },
+  { level: 'info', text: 'Standard tanks only (22.5 US gal usable).' },
+  { level: 'info', text: 'The TCDS gives no limit below 1280 lb. The 1969 manual\'s chart stops at 1100 lb and the app closes the envelope there.' },
 ];
 
 // Baggage for the F150F and F150H: two areas, 120 lb together, no published arm.
@@ -148,7 +148,7 @@ function perf(landing: boolean, climb: ClimbRow[], climbRef: string): TypePerf {
     tailwindRefSpeed: {
       kt: mphToKt(50),
       text: 'The check list lifts the nose wheel at 50 MPH and gives no lift-off speed. 50 MPH, the lowest figure, is used: it gives the largest tailwind factor.',
-      flag: { level: 'unverified', text: 'The manual gives no lift-off speed, so the tailwind factor assumes 50 mph.' },
+      flag: { level: 'unverified', text: 'The manual gives no lift-off speed. The tailwind factor assumes 50 mph.' },
     },
     demonstratedCrosswind: null,
     cruiseSpeedUnit: 'mph',
@@ -202,7 +202,7 @@ export const F150F: ReadyType = {
     baggageFlag,
     {
       level: 'unverified',
-      text: 'Take-off table: every cell in the 1966 manual\'s OCR text matches the 1968 table, which is used for both. No 1966 page image was read.',
+      text: 'Take-off table: every cell in the 1966 manual\'s OCR text matches the 1968 table. The app uses it for both. No 1966 page image was read.',
     },
     { level: 'placeholder', text: 'No landing table found for the F150F.' },
     { level: 'unverified', text: 'Climb table (1966 OCR) gives fuel used at 5000 ft only. Enter the climb allowance for other altitudes.' },

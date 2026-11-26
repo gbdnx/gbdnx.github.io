@@ -16,7 +16,7 @@ const CESSNA_PLACEHOLDER: Flag = {
 };
 const PROP_DCM: Flag = {
   level: 'unverified',
-  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller, so the cruise table for that propeller is used. Check which table the aircraft\'s own manual carries.',
+  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app uses its cruise table. Check which table the aircraft\'s own manual carries.',
 };
 
 export const PRESET_AIRCRAFT: Aircraft[] = [
@@ -159,7 +159,7 @@ function aipRunway(
 }
 
 const ESHOTT_OWNER: SourceNote = {
-  text: 'Syndicate member, Nov 2026: full length used as TORA and LDA both ways, as no declared distances are published.',
+  text: 'Syndicate member, Nov 2026. No declared distances are published. Full length is used as TORA and LDA both ways.',
 };
 const ESHOTT_OP: SourceNote = { text: 'Eshott Airfield pilot information (elevation, circuit, boundary fence)', url: 'https://eshottairfield.com/pilot-info' };
 const ESHOTT_ORDERS: SourceNote = {
@@ -214,7 +214,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       {
         level: 'unverified',
-        text: 'Published sources differ on runway names and lengths (operator site: 07/25 asphalt 500 m, 01/19 asphalt 610 m and grass 550 m; older orders: 08/26), so a syndicate member\'s figures are used.',
+        text: 'Published sources differ on runway names and lengths (operator site: 07/25 asphalt 500 m, 01/19 asphalt 610 m and grass 550 m; older orders: 08/26). A syndicate member\'s figures are used.',
       },
     ],
     notes: [
@@ -236,7 +236,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         flags: [
           {
             level: 'unverified',
-            text: 'The AIP gives LDA 1711 m for 06 but also a 134 m displaced threshold, which gives 1692 m (1826 m less 134 m). The lower 1692 m is used until the operator confirms.',
+            text: 'The AIP gives LDA 1711 m for 06 but also a 134 m displaced threshold. That gives 1692 m (1826 m less 134 m). The lower 1692 m is used until the operator confirms.',
           },
         ],
       }),
@@ -298,7 +298,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       {
         level: 'unverified',
-        text: '06/24 slope: the operator gives 0.75% but sources disagree on its direction, so it is applied as a penalty for take-off and landing.',
+        text: '06/24 slope: the operator gives 0.75% but sources disagree on its direction. It is applied as a penalty both ways.',
       },
     ],
     notes: ['PPR mandatory. Hours 0900 to 1700 local.'],
@@ -318,7 +318,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       {
         level: 'unverified',
-        text: 'Slope: the AIP entry ("1: 7516") cannot be read as a gradient and threshold elevations suggest about 0.02%.',
+        text: 'Slope: the AIP entry ("1: 7516") looks like a data-entry error (7516 ft is the runway length). Threshold elevations suggest about 0.02%.',
       },
     ],
     notes: ['PPR and handling for all visiting aircraft. Class D.'],

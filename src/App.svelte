@@ -209,7 +209,7 @@
         key: 'end',
         label: S.vEndurance,
         tone: end.toReserveMin < 0 ? 'neg' : 'pos',
-        status: end.toReserveMin < 0 ? S.belowReserveShort : F.hmm(end.toReserveMin),
+        status: end.toReserveMin < 0 ? S.belowReserveShort : S.ok,
         detail: S.enduranceTo(F.hmm(end.toReserveMin), F.hmm(end.toDryMin)),
       });
     }

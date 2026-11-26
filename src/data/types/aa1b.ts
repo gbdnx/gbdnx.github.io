@@ -51,6 +51,10 @@ function climbRows(rows: number[][]): ClimbRow[] {
 
 const climbNote = poh.rate_of_climb.notes_verbatim[1];
 
+// Cruise note 1 says the POH's range and endurance figures include take-off and climb. The app does not
+// use those figures (it subtracts its own allowance), so the note is not shown.
+const cruiseNotes = (notes: string[]) => notes.filter((n) => !n.startsWith('1. Range and endurance data include'));
+
 const variants: PerfVariant[] = [
   {
     id: 'climb',
@@ -61,7 +65,7 @@ const variants: PerfVariant[] = [
     climb: climbRows(poh.rate_of_climb.Trainer_climb_prop_std),
     climbRef: 'POH 5-3 Figure 9 (Trainer)',
     climbNote,
-    notes: poh.cruise.Trainer_climb_prop_std.notes_verbatim,
+    notes: cruiseNotes(poh.cruise.Trainer_climb_prop_std.notes_verbatim),
   },
   {
     id: 'cruise',
@@ -72,7 +76,7 @@ const variants: PerfVariant[] = [
     climb: climbRows(poh.rate_of_climb.TR2_cruise_prop_std),
     climbRef: 'POH 5-3 Figure 9 (TR-2)',
     climbNote,
-    notes: poh.cruise.TR2_cruise_prop_std.notes_verbatim,
+    notes: cruiseNotes(poh.cruise.TR2_cruise_prop_std.notes_verbatim),
   },
 ];
 
@@ -92,11 +96,7 @@ const flags: Flag[] = [
   CROSSWIND_FLAG,
   {
     level: 'info',
-    text: 'The take-off and landing tables are for 1560 lb and standard temperature only.',
-  },
-  {
-    level: 'info',
-    text: 'No source bounds the CG envelope below 1300 lb, so it is closed at 1100 lb (forward 75.0 in, aft 80.0 in), the lowest weight on the POH chart.',
+    text: 'No source gives the envelope below 1300 lb. The POH chart stops at 1100 lb (forward 75.0 in, aft 80.0 in) and the app closes it there.',
   },
 ];
 
@@ -133,7 +133,7 @@ const perf: TypePerf = {
   tailwindRefSpeed: {
     kt: mphToKt(60),
     text: 'POH 2-4 and 3-3 give rotation at 60 to 65 MPH and no lift-off speed. 60 MPH, the lowest figure, is used: it gives the largest tailwind factor.',
-    flag: { level: 'unverified', text: 'The POH gives no lift-off speed, so the tailwind factor assumes 60 mph.' },
+    flag: { level: 'unverified', text: 'The POH gives no lift-off speed. The tailwind factor assumes 60 mph.' },
   },
   demonstratedCrosswind: {
     kt: mphToKt(crosswind.value_mph),
@@ -151,7 +151,7 @@ export const AA1B: ReadyType = {
   name: 'Grumman AA-1B Trainer / TR-2',
   mgwLb: poh.limitations.max_weight_lb.value,
   mgwSource: [POH, TCDS],
-  basicWeightIncludes: 'unusable fuel (2 US gal). No oil is added, so it must also include full oil.',
+  basicWeightIncludes: 'unusable fuel (2 US gal) and full oil.',
   stations: [
     { id: 'seat1', label: 'pilot', kind: 'seat', armIn: seatArm, source: [{ text: 'POH 4-5; TCDS p5: both seats at 92.5 in' }] },
     { id: 'seat2', label: 'passenger', kind: 'seat', armIn: seatArm, source: [{ text: 'POH 4-5; TCDS p5: both seats at 92.5 in' }] },
