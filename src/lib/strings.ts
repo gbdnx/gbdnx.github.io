@@ -338,7 +338,7 @@ export const S = {
   removeRunway: 'Remove runway',
   exportData: 'Export to file',
   importData: 'Import from file',
-  exportHint: 'Send the file to another pilot to import.',
+  exportHint: 'Another pilot can import this file.',
   importDone: (n: number, skipped: number) => `Imported ${n}.${skipped ? ` Skipped ${skipped} invalid.` : ''}`,
   importBad: { 'not-json': 'That file didn\'t come from this app.', 'wrong-kind': 'That file didn\'t come from this app.' } as const,
   copyOf: (n: string) => `${n} (copy)`,

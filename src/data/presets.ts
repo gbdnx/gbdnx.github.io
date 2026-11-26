@@ -17,7 +17,7 @@ const CESSNA_PLACEHOLDER: Flag = {
 };
 const PROP_DCM: Flag = {
   level: 'unverified',
-  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app defaults to the cruise table for that propeller. Check which table the aircraft\'s own manual carries.',
+  text: 'G-INFO gives a McCauley 1A101/DCM6948 propeller. The app defaults to the cruise table for that propeller. Check which table its own manual has.',
 };
 
 export const PRESET_AIRCRAFT: Aircraft[] = [
@@ -162,7 +162,7 @@ function aipRunway(
 }
 
 const ESHOTT_SKYDEMON: SourceNote = { text: 'SkyDemon, Nov 2026.' };
-const ESHOTT_DD: SourceNote = { text: 'Unlicensed: no declared distances published. Full length used for TORA and LDA.' };
+const ESHOTT_DD: SourceNote = { text: 'Unlicensed: no declared distances published. The app uses the full length for TORA and LDA.' };
 const ESHOTT_OP: SourceNote = { text: 'Eshott Airfield pilot information (elevation, circuit, boundary fence)', url: 'https://eshottairfield.com/pilot-info' };
 const ESHOTT_ORDERS: SourceNote = {
   text: 'Older flying order book, undated, mentions 2018 (obstacles)',

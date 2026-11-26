@@ -132,7 +132,7 @@ const perf: TypePerf = {
   },
   tailwindRefSpeed: {
     kt: mphToKt(60),
-    text: 'POH 2-4 and 3-3 give rotation at 60 to 65 MPH and no lift-off speed. 60 MPH is used because it gives the largest tailwind factor.',
+    text: 'POH 2-4 and 3-3 give rotation at 60 to 65 mph and no lift-off speed. The app uses 60 mph, the worst case for tailwind.',
     flag: { level: 'info', text: 'The POH gives rotation at 60 to 65 mph and no lift-off speed. The tailwind factor uses 60 mph.' },
   },
   demonstratedCrosswind: {
