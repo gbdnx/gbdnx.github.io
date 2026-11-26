@@ -154,7 +154,7 @@
   const verdict = $derived.by<VItem[]>(() => {
     const items: VItem[] = [];
     if (!t) {
-      return [{ key: 'type', label: S.verdict, tone: 'none', status: S.notAssessed, detail: S.typePending(app.type?.name ?? app.aircraft.typeId) }];
+      return [{ key: 'type', label: '', tone: 'none', status: S.notAssessed, detail: S.typePending(app.type?.name ?? app.aircraft.typeId) }];
     }
     if (!wbr) {
       const detail =
@@ -167,7 +167,7 @@
     }
     // Nothing entered yet: no verdict rather than a misleading pass on an empty aircraft.
     const anyLoad = t.stations.some((s) => (last.loads[s.id] ?? null) !== null) || last.fuelUsg !== null;
-    if (!anyLoad) return [{ key: 'empty', label: S.verdict, tone: 'none', status: S.notAssessed, detail: S.enterLoad }];
+    if (!anyLoad) return [{ key: 'empty', label: '', tone: 'none', status: S.notAssessed, detail: S.enterLoad }];
     const over = !wbr.mgw.ok;
     items.push({
       key: 'w',
@@ -380,7 +380,7 @@
     <ul class="vlist">
       {#each verdict as v (v.key)}
         <li class="v {v.tone}">
-          <span class="vlabel">{v.label}</span>
+          {#if v.label}<span class="vlabel">{v.label}</span>{/if}
           <span class="vstatus num">{v.status}</span>
           <span class="vdetail">{v.detail}</span>
         </li>

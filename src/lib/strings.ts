@@ -91,7 +91,7 @@ export const S = {
   requiredOf: (req: string, avail: string, label: string) => `${req} needed · ${label} ${avail}`,
   margin: (m: string) => `margin ${m}`,
   shortBy: (m: string) => `short by ${m}`,
-  factorsOff: 'Some factors are not applied.',
+  factorsOff: 'Some factors are unticked.',
   ddUnknown: 'Enter the declared distances.',
   enterWeather: (missing: string) => `Enter ${missing}.`,
   outsidePoh: 'Outside the published data',
@@ -209,7 +209,7 @@ export const S = {
     'pa-above-table': (pa: string, lim: string) => `Pressure altitude ${pa} is above the table's ${lim}.`,
     'weight-above-table': (lim: string) => `Weight is above the table's ${lim}.`,
     'long-grass': 'The CAA gives no factor for grass longer than 20 cm.',
-    'bad-table': 'The table could not be read.',
+    'bad-table': 'Couldn\'t read the table.',
   },
 
   factorLabel(l: FactorLine, phase: 'takeoff' | 'landing', fmt: { kt: (n: number) => string; pct: (n: number) => string; c: (n: number) => string; f: (n: number) => string }): { name: string; detail: string } {

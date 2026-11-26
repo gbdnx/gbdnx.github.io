@@ -25,7 +25,7 @@ const rear = st('Rear seats');
 const baggage = st('Baggage');
 
 const flags: Flag[] = [
-  { level: 'placeholder', text: 'No performance data: the FR172E owner\'s manual has not been obtained.' },
+  { level: 'placeholder', text: 'No performance data: we don\'t have the FR172E owner\'s manual.' },
   {
     level: 'unverified',
     text: 'Baggage limit: the TCDS limitation says 120 lb but the placard it requires says 200 lb (as on the US R172E). 120 lb is used until the placard is checked.',

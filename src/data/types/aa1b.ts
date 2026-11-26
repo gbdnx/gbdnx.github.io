@@ -96,7 +96,7 @@ const flags: Flag[] = [
   CROSSWIND_FLAG,
   {
     level: 'info',
-    text: 'No source gives the envelope below 1300 lb. The POH chart stops at 1100 lb (forward 75.0 in, aft 80.0 in) and the app closes it there.',
+    text: 'The TCDS sets no minimum weight. The POH chart stops at 1100 lb (forward 75.0 in, aft 80.0 in) and the app closes it there.',
   },
 ];
 

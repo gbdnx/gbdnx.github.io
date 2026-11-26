@@ -239,7 +239,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         flags: [
           {
             level: 'unverified',
-            text: 'The AIP gives LDA 1711 m for 06 but also a 134 m displaced threshold. That gives 1692 m (1826 m less 134 m). The lower 1692 m is used until the operator confirms.',
+            text: 'The AIP gives LDA 1711 m for 06 but also a 134 m displaced threshold. That gives 1692 m (the 1826 m runway less 134 m). The lower 1692 m is used until the operator confirms.',
           },
         ],
       }),
@@ -264,7 +264,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       { level: 'unverified', text: 'No declared distances published. The operator gives an unlicensed 1280 x 46 m asphalt runway.' },
       { level: 'unverified', text: 'Elevation: 38 ft per the operator; one database gives 16 ft.' },
-      { level: 'unverified', text: 'A grass 05/23 mentioned by one third party is not on the operator\'s page and is left out.' },
+      { level: 'unverified', text: 'One third party mentions a grass 05/23. The operator\'s page doesn\'t, and the app leaves it out.' },
     ],
     notes: ['Treat as PPR.'],
   },

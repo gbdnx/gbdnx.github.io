@@ -45,7 +45,7 @@ const basicIncludes =
   'unusable fuel (21 lb at +40) and full oil (6 qt, 11 lb at -13.5).';
 
 const commonFlags: Flag[] = [
-  { level: 'unverified', text: 'Demonstrated crosswind: none in the TCDS or the manuals seen.' },
+  { level: 'unverified', text: 'Demonstrated crosswind: none in the TCDS or the manuals we have.' },
   { level: 'info', text: 'Standard tanks only (22.5 US gal usable).' },
   { level: 'info', text: 'The TCDS gives no limit below 1280 lb. The 1969 manual\'s chart stops at 1100 lb and the app closes the envelope there.' },
 ];
@@ -182,7 +182,7 @@ export const C150E: ReadyType = {
   envelope,
   perf: null,
   sources: [T3A19],
-  flags: [{ level: 'placeholder', text: 'No performance data: the 1965 Cessna 150E owner\'s manual has not been obtained.' }, ...commonFlags],
+  flags: [{ level: 'placeholder', text: 'No performance data: we don\'t have the 1965 Cessna 150E owner\'s manual.' }, ...commonFlags],
 };
 
 export const F150F: ReadyType = {
@@ -202,7 +202,7 @@ export const F150F: ReadyType = {
     baggageFlag,
     {
       level: 'unverified',
-      text: 'Take-off table: every cell in the 1966 manual\'s OCR text matches the 1968 table. The app uses it for both. No 1966 page image was read.',
+      text: 'Take-off table: every cell in the 1966 manual\'s OCR text matches the 1968 table. The app uses it for both. Nobody has checked it against a 1966 page image.',
     },
     { level: 'placeholder', text: 'No landing table found for the F150F.' },
     { level: 'unverified', text: 'Climb table (1966 OCR) gives fuel used at 5000 ft only. Enter the climb allowance for other altitudes.' },
