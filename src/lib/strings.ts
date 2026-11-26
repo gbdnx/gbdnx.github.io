@@ -56,7 +56,7 @@ export const S = {
 
   // pending / incomplete
   typePending: (name: string) => `No flight manual data for the ${name} yet.`,
-  basicUnknown: 'Enter the basic weight and arm from the weight schedule under Aircraft and airfields.',
+  basicUnknown: 'Under Aircraft and airfields, enter the basic weight and arm from the weight schedule.',
   noPerfForType: 'No performance data for this type yet.',
   noLandingTable: 'No landing table for this type.',
   stationArmUnknown: (names: string) => `No arm for ${names}. Enter the arms under Aircraft and airfields or leave those loads empty.`,
@@ -199,7 +199,7 @@ export const S = {
   pohFigure: 'POH figure',
   pohFigureTo: (pa: string, w: string) => `Total to 50 ft at ${pa} pressure altitude, ${w}, standard temperature, calm, dry paved`,
   pohFigureLdg: (pa: string, w: string) => `Total from 50 ft at ${pa} pressure altitude, ${w}, standard temperature, calm, dry paved`,
-  paRaised: 'Below the table: lowest column used.',
+  paRaised: 'Pressure altitude below the table: lowest column used.',
   tableWeightNote: (w: string) => `The POH tables are for ${w} only. Lighter weights get no credit.`,
   factored: 'Factored distance',
   factorOn: 'Apply',
@@ -348,7 +348,7 @@ export const S = {
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated beyond the tables.',
     'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. An uncertain runway heading or a varying wind is taken at its worst case.',
-    'Endurance: usable fuel less the taxi, take-off and climb allowance, divided by the higher of the POH cruise table\'s fuel flow and the aircraft\'s planning fuel burn.',
+    'Endurance: usable fuel minus the taxi, take-off and climb allowance, divided by the higher of the POH cruise table\'s fuel flow and the aircraft\'s planning fuel burn.',
     'Data stays in this browser.',
   ],
   aboutSources: 'Documents',

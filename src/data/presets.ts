@@ -46,7 +46,7 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
       },
       {
         level: 'info',
-        text: 'Engine: Lycoming O-235-L2C (115 hp) per G-INFO, with no flight manual supplement. The POH tables are for the 108 hp O-235-C2C. Take-off and landing use the POH tables. Endurance uses the planning fuel burn where it is higher.',
+        text: 'Engine: Lycoming O-235-L2C (115 hp) per G-INFO. No flight manual supplement. The POH tables are for the 108 hp O-235-C2C. Take-off and landing use the POH tables. Endurance uses the planning fuel burn where it is higher.',
       },
       { level: 'info', text: 'The weight control sheet has no entries after the 2004 weighing.' },
     ],
@@ -239,7 +239,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         flags: [
           {
             level: 'unverified',
-            text: 'The AIP gives LDA 1711 m for 06 but also a 134 m displaced threshold. That gives 1692 m (the 1826 m runway less 134 m). The lower 1692 m is used until the operator confirms.',
+            text: 'The AIP gives LDA 1711 m for 06 but also a 134 m displaced threshold. The app uses 1692 m (the 1826 m runway minus 134 m) until the operator confirms.',
           },
         ],
       }),
@@ -264,7 +264,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     flags: [
       { level: 'unverified', text: 'No declared distances published. The operator gives an unlicensed 1280 x 46 m asphalt runway.' },
       { level: 'unverified', text: 'Elevation: 38 ft per the operator; one database gives 16 ft.' },
-      { level: 'unverified', text: 'One third party mentions a grass 05/23. The operator\'s page doesn\'t, and the app leaves it out.' },
+      { level: 'unverified', text: 'One third party mentions a grass 05/23. The operator\'s page doesn\'t. The app leaves it out.' },
     ],
     notes: ['Treat as PPR.'],
   },
@@ -345,6 +345,6 @@ export const PRESET_AIRFIELDS: Airfield[] = [
     ],
     source: [EGCJ_AIP, AWC],
     flags: [],
-    notes: ['PPR. Power lines and pylons 258 m south of the 01 threshold and a mast 830 m from the 28 threshold.'],
+    notes: ['Power lines and pylons 258 m south of the 01 threshold and a mast 830 m from the 28 threshold.'],
   },
 ];
