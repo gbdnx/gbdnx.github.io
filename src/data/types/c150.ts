@@ -152,7 +152,8 @@ function perf(landing: boolean, climb: ClimbRow[], climbRef: string, climbRate: 
           weightLb: data.landing.conditions.weight_lb,
           paFt: ldgTbl.rows.map((r) => r.pressure_altitude_ft),
           totalFt: ldgTbl.rows.map((r) => r.total_to_clear_50ft_ft),
-          ref: 'Owner\'s manual Figure 5-3, landing distance',
+          groundRunFt: ldgTbl.rows.map((r) => r.ground_roll_ft),
+          ref: 'Owner\'s manual Figure 5-3',
         }
       : null,
     corrections: {

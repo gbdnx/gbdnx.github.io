@@ -334,16 +334,19 @@ export const S = {
   obsClearanceLabel: 'Clearance',
   obsMethodClimb: (byDensity: boolean, ref: string) =>
     `The aircraft reaches 50 ft at the factored take-off distance. It then climbs at the rate in ${ref} for the ${byDensity ? 'density altitude' : 'pressure altitude and temperature'} and gets no headwind credit. Clearance under 50 ft is a caution.`,
-  obsSlope: 'Approach slope at the obstacle',
-  obsAboveSlope: 'Above the slope',
-  obsBelowSlope: 'Below the slope',
-  obsMoves: '50 ft point moves',
+  obsNoGroundRun: 'No ground-run figure for this type.',
+  obsPath: 'Approach path',
+  obsPathValue: (air: string, gradient: string) => `50 ft over ${air} (${gradient})`,
+  obsPathAt: 'Path height at the obstacle',
+  obsAbovePath: 'Above the path',
+  obsBelowPath: 'Below the path',
+  obsMoves: '50 ft point',
   obsMovesValue: (d: string) => `${d} down the runway`,
   effectiveLda: 'Effective LDA',
-  obsSummaryBelow: (m: string) => `${m} below the approach slope`,
-  obsSummaryAbove: (a: string, eff: string) => `${a} above the approach slope · effective LDA ${eff}`,
-  obsMethodApproach:
-    'The approach slope crosses the threshold at 50 ft at the CAA CAP 168 gradient of 1 in 20. An obstacle above that slope moves the 50 ft point down the runway until the slope clears the obstacle. The LDA shrinks by the same distance.',
+  obsSummaryBelow: (m: string) => `${m} below the approach path`,
+  obsSummaryAbove: (a: string, eff: string) => `${a} above the approach path · effective LDA ${eff}`,
+  obsMethodApproach: (ref: string) =>
+    `The path crosses the threshold at 50 ft. From there to touchdown is the unfactored landing distance less the ground run (${ref}). An obstacle above the path moves the 50 ft point down the runway and shortens the LDA.`,
 
   // fuel
   fuelDetail: 'Fuel and endurance',
@@ -463,7 +466,7 @@ export const S = {
     'Wind: headwind credit uses the mean wind from the least favourable direction in a varying sector. By default crosswind and tailwind use whichever is worse: your chosen speed from the mean direction or the mean wind from anywhere in the sector. The app treats a VRB wind as straight across and straight behind. It also checks every heading in the runway\'s ± band.',
     'Setup: choose an aircraft and an airfield, check the figures and confirm. The app keeps them until you change them.',
     'Runway: when the wind is known the app starts on the runway with the most headwind.',
-    'Obstacles: enter them in the airfield figures. After take-off the aircraft climbs from 50 ft at the POH rate with no headwind credit. Clearance under 50 ft at the obstacle is a caution. On approach the slope is 1 in 20 and crosses the threshold at 50 ft. An obstacle above it moves the 50 ft point down the runway and shortens the LDA.',
+    'Obstacles: enter them in the airfield figures. After take-off the aircraft climbs from 50 ft at the POH rate with no headwind credit. Clearance under 50 ft at the obstacle is a caution. The approach path crosses the threshold at 50 ft. From there to touchdown is the POH landing distance less the ground run. An obstacle above the path moves the 50 ft point down the runway and shortens the LDA.',
     'Endurance: how long the fuel lasts after taxi, take-off and climb. The app uses the higher of the POH cruise fuel flow and your planning burn.',
     'Utility category: whether the loading stays within the utility limits all the way down to zero usable fuel. Shown only for aircraft with separate utility limits.',
     'Data stays in this browser.',

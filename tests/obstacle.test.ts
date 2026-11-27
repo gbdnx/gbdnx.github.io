@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { AA1B } from '../src/data/types/aa1b';
-import { F150F, F150H } from '../src/data/types/c150';
+import { C150E, F150F, F150H } from '../src/data/types/c150';
 import { FR172E } from '../src/data/types/fr172e';
 import { PRESET_AIRFIELDS } from '../src/data/presets';
 import { takeoffDistance, landingDistance, type PerfInput, type PerfResult } from '../src/lib/performance';
-import { approachCheck, climbOutCheck, APPROACH_SLOPE, type ApproachCheck, type ClimbOutCheck } from '../src/lib/obstacle';
+import { approachCheck, climbOutCheck, type ApproachCheck, type ClimbOutCheck } from '../src/lib/obstacle';
 import { densityRatio } from '../src/lib/atmosphere';
-import type { ClimbRateTable, Obstacle } from '../src/lib/model';
+import type { ClimbRateTable, LandingTable, Obstacle } from '../src/lib/model';
 import { ftToM, mToFt, mphToKt } from '../src/lib/units';
 import poh from '../research/aa1b-poh.json';
+import c150 from '../research/c150-poh.json';
 
 const climbVariant = AA1B.perf!.variants.find((v) => v.id === 'climb')!;
 const table = climbVariant.climbRate!;
@@ -203,52 +204,129 @@ describe('climb-out obstacle', () => {
   });
 });
 
+// The book's approach: 50 ft of descent over the landing table's total distance less its ground run.
+// POH 5-6 Figure 12 at sea level: 1100 - 410 = 690 ft, so 50 / 690 = 7.25%, about 1 in 14.
+const LANDING = AA1B.perf!.landing!;
+const SL_AIR = 1100 - 410;
+const SL_G = 50 / SL_AIR;
+
+describe('landing ground-run data', () => {
+  it('AA-1B: the ground run from POH 5-6 Figure 12, row for row with the total', () => {
+    expect(LANDING.paFt).toEqual(poh.landing.rows.map((r) => r.pressure_altitude_ft));
+    expect(LANDING.groundRunFt).toEqual([410, 430, 460, 490]);
+    expect(LANDING.totalFt).toEqual([1100, 1155, 1210, 1265]);
+  });
+
+  it('F150H: the ground roll from Figure 5-3; F150F has no landing table, C150E and FR172E no performance data', () => {
+    const t = F150H.perf!.landing!;
+    expect(t.paFt).toEqual([0, 2500, 5000, 7500]);
+    expect(t.groundRunFt).toEqual(c150.landing.tables[0].rows.map((r) => r.ground_roll_ft));
+    expect(t.groundRunFt).toEqual([445, 470, 495, 520]);
+    expect(C150E.perf).toBeNull();
+    expect(F150F.perf!.landing).toBeNull();
+    expect(FR172E.perf).toBeNull();
+  });
+});
+
 describe('approach obstacle', () => {
-  it('below the 1 in 20 slope: the full LDA and the margin to the slope', () => {
+  it('below the book\'s path at sea level: the full LDA and the margin under the path', () => {
     const ld = LD();
-    const c = appOk(approachCheck(ld, 610, obs(35, 90)));
-    expect(APPROACH_SLOPE).toBe(0.05);
-    expect(c.planeFt).toBeCloseTo(50 + 0.05 * 90 * 3.28084, 3);
-    expect(c.aboveFt).toBeCloseTo(35 - c.planeFt, 9);
+    const c = appOk(approachCheck(LANDING, ld, 610, obs(35, 90)));
+    expect(c.totalFt).toBe(1100);
+    expect(c.groundRunFt).toBe(410);
+    expect(c.airFt).toBe(690);
+    expect(c.gradient).toBeCloseTo(SL_G, 12);
+    const path = 50 + ((90 / 0.3048) * 50) / 690;
+    expect(c.pathFt).toBeCloseTo(path, 9);
+    expect(c.pathFt).toBeCloseTo(71.4, 1);
+    expect(c.aboveFt).toBeCloseTo(35 - path, 9);
     expect(c.displacementM).toBe(0);
     expect(c.effectiveLdaM).toBe(610);
     expect(c.verdict).toBe('go');
-    expect(c.marginM).toBeCloseTo(610 - ftToM(factored(ld)), 9);
+    expect(c.marginM).toBeCloseTo(610 - (1100 * 1.43 * 0.3048), 6);
+    expect(c.tableRef).toBe('POH 5-6 Figure 12');
   });
 
-  it('above the slope: the 50 ft point moves down the runway and the LDA shrinks by as much', () => {
-    const ld = LD();
-    const c = appOk(approachCheck(ld, 610, obs(80, 100)));
-    const plane = 50 + 0.05 * mToFt(100);
-    expect(c.aboveFt).toBeCloseTo(80 - plane, 9);
-    expect(c.displacementM).toBeCloseTo((80 - plane) / (0.05 * 3.28084), 3);
-    expect(c.effectiveLdaM).toBeCloseTo(610 - c.displacementM, 9);
-    // After moving, the slope passes exactly over the obstacle.
-    expect(50 + 0.05 * mToFt(100 + c.displacementM)).toBeCloseTo(80, 9);
+  it('an obstacle exactly on the path leaves the LDA alone', () => {
+    const h = 50 + ((100 / 0.3048) * 50) / 690;
+    const c = appOk(approachCheck(LANDING, LD(), 610, obs(h, 100)));
+    expect(c.displacementM).toBe(0);
+    expect(c.effectiveLdaM).toBe(610);
+  });
+
+  it('above the path: the 50 ft point moves (h - 50) / g - d down the runway and the LDA shrinks by as much', () => {
+    const c = appOk(approachCheck(LANDING, LD(), 610, obs(80, 100)));
+    const dFt = 100 / 0.3048;
+    const moveFt = ((80 - 50) * 690) / 50 - dFt; // 414 ft - 328.08 ft
+    expect(c.aboveFt).toBeCloseTo(80 - (50 + (dFt * 50) / 690), 9);
+    expect(c.displacementM).toBeCloseTo(moveFt * 0.3048, 9);
+    expect(c.displacementM).toBeCloseTo(26.19, 2);
+    expect(c.effectiveLdaM).toBeCloseTo(610 - moveFt * 0.3048, 9);
+    // After moving, the path passes exactly over the obstacle.
+    expect(50 + (((100 + c.displacementM) / 0.3048) * 50) / 690).toBeCloseTo(80, 9);
+  });
+
+  it('the gradient is read where the landing figure is read, between rows, before any factor', () => {
+    // 3000 ft pressure altitude, halfway between the 2000 and 4000 ft rows.
+    const ld = LD({ elevationFt: 3000, oatC: 15 - 0.0019812 * 3000, wind: { dirDeg: 190, speedKt: 10 }, runway: { headingDeg: 190, headingUncertaintyDeg: 0, surface: 'grass', slopePct: 0, slopeSignKnown: true } });
+    if (ld.status !== 'ok') throw new Error('landing not ok');
+    expect(ld.paUsedFt).toBeCloseTo(3000, 6);
+    const c = appOk(approachCheck(LANDING, ld, 610, obs(0, 100)));
+    const total = (1155 + 1210) / 2;
+    const ground = (430 + 460) / 2;
+    expect(c.airFt).toBeCloseTo(total - ground, 9);
+    expect(c.gradient).toBeCloseTo(50 / (total - ground), 12);
+    // The headwind and grass change the landing distance, not the path.
+    expect(ld.factoredFt).not.toBeCloseTo(total * 1.43, 0);
+  });
+
+  it('below the lowest row: the lowest row, as the landing figure uses', () => {
+    const c = appOk(approachCheck(LANDING, LD({ qnhHpa: 1030, oatC: 0 }), 610, obs(0, 100)));
+    expect(c.airFt).toBe(SL_AIR);
   });
 
   it('NO-GO when the factored landing distance no longer fits, including an obstacle that takes the whole runway', () => {
     const ld = LD();
-    const need = ftToM(factored(ld));
+    const need = 1100 * 1.43 * 0.3048;
     // Obstacle sized so the effective LDA is 10 m short.
     const disp = 610 - need + 10;
-    const h = 50 + 0.05 * mToFt(50 + disp);
-    const c = appOk(approachCheck(ld, 610, obs(h, 50)));
+    const h = 50 + (((50 + disp) / 0.3048) * 50) / 690;
+    const c = appOk(approachCheck(LANDING, ld, 610, obs(h, 50)));
     expect(c.verdict).toBe('nogo');
     expect(c.marginM).toBeCloseTo(-10, 6);
-    const huge = appOk(approachCheck(ld, 610, obs(500, 10)));
+    const huge = appOk(approachCheck(LANDING, ld, 610, obs(500, 10)));
     expect(huge.effectiveLdaM!).toBeLessThan(0);
     expect(huge.verdict).toBe('nogo');
   });
 
-  it('unknown LDA or no landing figure: not judged', () => {
-    expect(appOk(approachCheck(LD(), null, obs(35, 90))).verdict).toBe('unknown');
-    expect(approachCheck(LD({ oatC: null }), 610, obs(35, 90))).toEqual({ status: 'not-assessed', reason: 'landing' });
-    expect(approachCheck(null, 610, obs(35, 90))).toEqual({ status: 'not-assessed', reason: 'landing' });
+  it('no ground run in the manual: no check and no fallback slope', () => {
+    const noRun: LandingTable = { ...LANDING, groundRunFt: null };
+    expect(approachCheck(noRun, LD(), 610, obs(35, 90))).toEqual({ status: 'no-ground-run' });
+    expect(approachCheck(noRun, null, 610, obs(35, 90))).toEqual({ status: 'no-ground-run' });
+  });
+
+  it('a ground run as long as the total: refused rather than a vertical path', () => {
+    const bad: LandingTable = { ...LANDING, groundRunFt: LANDING.totalFt };
+    expect(approachCheck(bad, LD(), 610, obs(35, 90))).toEqual({ status: 'outside', reason: 'bad-table' });
+  });
+
+  it('unknown LDA, no landing figure or no landing table: not judged', () => {
+    expect(appOk(approachCheck(LANDING, LD(), null, obs(35, 90))).verdict).toBe('unknown');
+    expect(approachCheck(LANDING, LD({ oatC: null }), 610, obs(35, 90))).toEqual({ status: 'not-assessed', reason: 'landing' });
+    expect(approachCheck(LANDING, null, 610, obs(35, 90))).toEqual({ status: 'not-assessed', reason: 'landing' });
+    expect(approachCheck(null, null, 610, obs(35, 90))).toEqual({ status: 'not-assessed', reason: 'landing' });
+  });
+
+  it('F150H: its own path from Figure 5-3, 1075 - 445 = 630 ft at sea level', () => {
+    const ld = landingDistance(F150H.perf!, base({ weightLb: 1600 }));
+    const c = appOk(approachCheck(F150H.perf!.landing, ld, 610, obs(35, 90)));
+    expect(c.airFt).toBe(630);
+    expect(c.pathFt).toBeCloseTo(50 + ((90 / 0.3048) * 50) / 630, 9);
+    expect(c.tableRef).toMatch(/Figure 5-3/);
   });
 });
 
-describe('worked example: G-BDNX, Eshott 19, 15 °C, QNH 1013, calm, 1560 lb', () => {
+describe('worked example: G-BDNX at Eshott, 15 °C, QNH 1013, calm, 1560 lb', () => {
   const af = PRESET_AIRFIELDS.find((a) => a.id === 'eshott')!;
   const r = af.runways.find((x) => x.id === '19')!;
   const inp = base({ elevationFt: af.elevationFt, qnhHpa: 1013, runway: { headingDeg: r.headingDeg, headingUncertaintyDeg: r.headingUncertaintyDeg, surface: r.surface, slopePct: r.slopePct, slopeSignKnown: r.slopeSignKnown } });
@@ -286,7 +364,7 @@ describe('worked example: G-BDNX, Eshott 19, 15 °C, QNH 1013, calm, 1560 lb', (
     expect(c.clearanceFt!).toBeCloseTo(32.0, 0);
     expect(c.verdict).toBe('caution');
     const ld = landingDistance(AA1B.perf!, inp);
-    expect(appOk(approachCheck(ld, r.ldaM, r.approachObstacle!)).verdict).toBe('go');
+    expect(appOk(approachCheck(LANDING, ld, r.ldaM, r.approachObstacle!)).verdict).toBe('go');
   });
 
   it('a 40 ft tree 100 m past the end: about 69 ft there, 29 ft clearance, caution', () => {
@@ -298,12 +376,40 @@ describe('worked example: G-BDNX, Eshott 19, 15 °C, QNH 1013, calm, 1560 lb', (
     expect(c.verdict).toBe('caution');
   });
 
-  it('a 35 ft tree 90 m before the threshold: under the slope by about 29 ft, LDA unchanged, GO', () => {
-    const ld = landingDistance(AA1B.perf!, inp);
-    const c = appOk(approachCheck(ld, r.ldaM, { heightFt: 35, distanceM: 90, note: 'trees' }));
-    expect(c.planeFt).toBeCloseTo(64.76, 1);
-    expect(-c.aboveFt).toBeCloseTo(29.76, 1);
+  // The approach figures at Eshott, worked from the book: PA = 197 ft + (1013.25 - 1013) hPa x ~27.3 ft = 203.8 ft.
+  // Total 1100 + 55 x 203.8 / 2000 = 1105.6 ft, ground run 410 + 20 x 203.8 / 2000 = 412.0 ft: 50 ft over 693.6 ft.
+  const ldAt = (id: string) => {
+    const x = af.runways.find((y) => y.id === id)!;
+    return { x, ld: landingDistance(AA1B.perf!, base({ elevationFt: af.elevationFt, qnhHpa: 1013, runway: { headingDeg: x.headingDeg, headingUncertaintyDeg: x.headingUncertaintyDeg, surface: x.surface, slopePct: x.slopePct, slopeSignKnown: x.slopeSignKnown } })) };
+  };
+  const bookAir = (pa: number) => 1100 + (55 * pa) / 2000 - (410 + (20 * pa) / 2000);
+
+  it('defaults at Eshott 01: the 35 ft trees 89.8 m before the threshold are under the path by about 36 ft, GO', () => {
+    const { x, ld } = ldAt('01');
+    if (ld.status !== 'ok') throw new Error('landing not ok');
+    expect(ld.paFt).toBeCloseTo(203.8, 1);
+    const c = appOk(approachCheck(LANDING, ld, x.ldaM, x.approachObstacle!));
+    const air = bookAir(ld.paFt);
+    expect(c.airFt).toBeCloseTo(air, 9);
+    expect(air).toBeCloseTo(693.6, 1);
+    const path = 50 + ((89.8 / 0.3048) * 50) / air;
+    expect(c.pathFt).toBeCloseTo(path, 9);
+    expect(c.pathFt).toBeCloseTo(71.2, 1);
+    expect(-c.aboveFt).toBeCloseTo(36.2, 1);
     expect(c.effectiveLdaM).toBe(610);
     expect(c.verdict).toBe('go');
+  });
+
+  it('defaults at Eshott 07: the 25 ft trees 55 m before the threshold are under the path by about 38 ft, GO', () => {
+    const { x, ld } = ldAt('07');
+    if (ld.status !== 'ok') throw new Error('landing not ok');
+    const c = appOk(approachCheck(LANDING, ld, x.ldaM, x.approachObstacle!));
+    const path = 50 + ((55 / 0.3048) * 50) / bookAir(ld.paFt);
+    expect(c.pathFt).toBeCloseTo(path, 9);
+    expect(c.pathFt).toBeCloseTo(63.0, 1);
+    expect(-c.aboveFt).toBeCloseTo(38.0, 1);
+    expect(c.effectiveLdaM).toBe(500);
+    expect(c.verdict).toBe('go');
+    expect(c.marginM).toBeCloseTo(500 - ftToM(ld.factoredFt), 9);
   });
 });

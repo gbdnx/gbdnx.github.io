@@ -12,14 +12,17 @@
 // - Height at the obstacle = 50 + gradient x (TORA + d - D). If the aircraft is not at 50 ft by the
 //   obstacle the check fails.
 //
-// Approach (an obstacle h ft high, d m before the threshold): a 5% (1 in 20) approach plane through
-// 50 ft over the threshold, the slope of the CAA CAP 168 code 1 approach surface. If the obstacle is above the
-// plane, the 50 ft point moves down the runway until the plane clears it, and the LDA shrinks by the
-// same distance.
+// Approach (an obstacle h ft high, d m before the threshold): the manual's own approach path. Its landing
+// table gives the total distance from 50 ft and the ground run, so the aircraft descends 50 ft over the air
+// distance A = total - ground run. Both are read at the pressure altitude the landing figure uses, from the
+// unfactored table: no safety factor, wind or surface correction changes the gradient g = 50 / A. The path
+// crosses the threshold at 50 ft and is 50 + g x d (in ft) high at the obstacle. If the obstacle is above the
+// path, the 50 ft point moves down the runway until the path clears it, by (h - 50) / g - d, and the LDA
+// shrinks by the same distance. A manual with no ground run gives no path, and there is no fallback slope.
 
 import { densityAltitudeFt, densityRatio, isaTempC } from './atmosphere';
 import { interp1 } from './interp';
-import type { ClimbRateTable, Obstacle } from './model';
+import type { ClimbRateTable, LandingTable, Obstacle } from './model';
 import { judge, type PerfResult } from './performance';
 import { M_PER_FT, M_PER_NM, deltaCToDeltaF, ftToM, mToFt } from './units';
 
@@ -27,8 +30,6 @@ import { M_PER_FT, M_PER_NM, deltaCToDeltaF, ftToM, mToFt } from './units';
 export const SCREEN_FT = 50;
 /** Clearance below this is a caution, ft. */
 export const CAUTION_CLEARANCE_FT = 50;
-/** Slope of the CAA CAP 168 approach surface for a code 1 runway. */
-export const APPROACH_SLOPE = 0.05;
 
 /** Feet per minute of climb that one knot of ground speed covers at a 100% gradient. */
 const FPM_PER_KT = M_PER_NM / M_PER_FT / 60;
@@ -141,36 +142,70 @@ export function climbOutCheck(
 
 export type ApproachCheck =
   | { status: 'not-assessed'; reason: 'landing' }
+  | { status: 'no-ground-run' }
+  | { status: 'outside'; reason: 'bad-table' }
   | {
       status: 'ok';
       verdict: Exclude<ObstacleVerdict, 'caution'>;
       factorsOff: boolean;
       obstacle: Obstacle;
-      /** Height of the approach plane at the obstacle, ft. */
-      planeFt: number;
-      /** Obstacle height above the plane, ft. Negative: below it by that much. */
+      /** The manual's total landing distance from 50 ft and ground run at the pressure altitude used, ft. */
+      totalFt: number;
+      groundRunFt: number;
+      /** Ground covered from 50 ft to touchdown in the manual (total less ground run), ft. */
+      airFt: number;
+      /** Approach gradient, 50 / airFt, as a fraction (0.072 = 7.2%). */
+      gradient: number;
+      /** Height of the approach path at the obstacle, above the threshold, ft. */
+      pathFt: number;
+      /** Obstacle height above the path, ft. Negative: below it by that much. */
       aboveFt: number;
-      /** How far the 50 ft point moves down the runway, m (0 when the obstacle is below the plane). */
+      /** How far the 50 ft point moves down the runway, m (0 when the obstacle is at or below the path). */
       displacementM: number;
       ldaM: number | null;
       /** LDA less the displacement, m. Null when the LDA is unknown. */
       effectiveLdaM: number | null;
       requiredM: number;
       marginM: number | null;
+      tableRef: string;
     };
 
-export function approachCheck(ld: PerfResult | null, ldaM: number | null, obstacle: Obstacle): ApproachCheck {
+export function approachCheck(table: LandingTable | null, ld: PerfResult | null, ldaM: number | null, obstacle: Obstacle): ApproachCheck {
+  if (!table) return { status: 'not-assessed', reason: 'landing' };
+  if (!table.groundRunFt) return { status: 'no-ground-run' };
   if (!ld || ld.status !== 'ok') return { status: 'not-assessed', reason: 'landing' };
-  const planeFt = SCREEN_FT + APPROACH_SLOPE * mToFt(obstacle.distanceM);
-  const aboveFt = obstacle.heightFt - planeFt;
-  const displacementM = aboveFt > 0 ? ftToM(aboveFt / APPROACH_SLOPE) : 0;
+  // Read where the landing figure was read: the pressure altitude, raised to the lowest row if below it.
+  const total = interp1(table.paFt, table.totalFt, ld.paUsedFt);
+  const ground = interp1(table.paFt, table.groundRunFt, ld.paUsedFt);
+  if (!total.ok || !ground.ok) return { status: 'outside', reason: 'bad-table' };
+  const airFt = total.value - ground.value;
+  if (!(airFt > 0)) return { status: 'outside', reason: 'bad-table' };
+  const gradient = SCREEN_FT / airFt;
+  const distFt = mToFt(obstacle.distanceM);
+  const pathFt = SCREEN_FT + gradient * distFt;
+  const aboveFt = obstacle.heightFt - pathFt;
+  const displacementM = aboveFt > 0 ? ftToM((obstacle.heightFt - SCREEN_FT) / gradient - distFt) : 0;
   const lda = ldaM !== null && Number.isFinite(ldaM) && ldaM > 0 ? ldaM : null;
   const effectiveLdaM = lda === null ? null : lda - displacementM;
   const factorsOff = !ld.allEnabled;
   const j = judge(ld.factoredFt, effectiveLdaM, ld.allEnabled);
+  const common = {
+    status: 'ok' as const,
+    factorsOff,
+    obstacle,
+    totalFt: total.value,
+    groundRunFt: ground.value,
+    airFt,
+    gradient,
+    pathFt,
+    aboveFt,
+    displacementM,
+    ldaM: lda,
+    effectiveLdaM,
+    requiredM: j.requiredM,
+    tableRef: table.ref,
+  };
   // judge() treats nothing available as unknown; an obstacle that uses up the whole runway is a NO-GO.
-  if (effectiveLdaM !== null && effectiveLdaM <= 0) {
-    return { status: 'ok', verdict: 'nogo', factorsOff, obstacle, planeFt, aboveFt, displacementM, ldaM: lda, effectiveLdaM, requiredM: j.requiredM, marginM: effectiveLdaM - j.requiredM };
-  }
-  return { status: 'ok', verdict: j.verdict, factorsOff, obstacle, planeFt, aboveFt, displacementM, ldaM: lda, effectiveLdaM, requiredM: j.requiredM, marginM: j.marginM };
+  if (effectiveLdaM !== null && effectiveLdaM <= 0) return { ...common, verdict: 'nogo', marginM: effectiveLdaM - j.requiredM };
+  return { ...common, verdict: j.verdict, marginM: j.marginM };
 }

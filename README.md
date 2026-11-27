@@ -33,9 +33,12 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
   headwind credit. The climb table is for one weight and is read at pressure
   altitude with the manual's hot-day correction where it has one and at density altitude where it doesn't.
   Ground speed is the climb speed as TAS plus any tailwind. Clearance under 50 ft is a caution and under 0 a
-  NO-GO. Approach: an obstacle above a 1 in 20 (5%) slope crossing the threshold at 50 ft moves the 50 ft point
-  down the runway, and the factored landing distance is checked against the LDA that is left. The 5% is the
-  gradient of the CAA CAP 168 code 1 approach surface. The rule is in `src/lib/obstacle.ts`.
+  NO-GO. Approach: the path is the manual's own. Its landing table gives the total distance from 50 ft and the
+  ground run, so the aircraft descends 50 ft over the difference, read at the same pressure altitude as the
+  landing figure and before any factor (AA-1B at sea level: 1100 ft less 410 ft, 50 ft over 690 ft, 7.2%). The
+  path crosses the threshold at 50 ft. An obstacle above it moves the 50 ft point down the runway, and the
+  factored landing distance is checked against the LDA that is left. A type whose manual gives no ground run gets
+  no approach check. The rule is in `src/lib/obstacle.ts`.
 - **Wind**: head, tail and crosswind for the runway. The wind direction is Steady, Varying (a METAR
   "dddVddd" sector) or No steady direction (VRB). Headwind credit uses the mean wind from the direction that
   gives the least headwind, across the runway heading's ± band and any sector. Two settings, saved in the

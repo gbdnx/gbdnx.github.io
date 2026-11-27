@@ -69,6 +69,11 @@ export interface LandingTable {
   paFt: number[];
   /** Total distance from 50 ft, per pressure altitude. */
   totalFt: number[];
+  /**
+   * Ground run (or ground roll) per pressure altitude, the same rows as totalFt. Null when the manual gives
+   * none: the approach obstacle check then can't be done.
+   */
+  groundRunFt: number[] | null;
   ref: string;
 }
 

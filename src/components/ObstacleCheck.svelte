@@ -52,17 +52,19 @@
       {/if}
     {:else if props.kind === 'approach' && props.check.status === 'ok'}
       {@const c = props.check}
-      <dt>{S.obsSlope}</dt>
-      <dd class="num">{ftDown(c.planeFt)}</dd>
+      <dt>{S.obsPath}</dt>
+      <dd class="num">{S.obsPathValue(fm.d(ftToM(c.airFt)), `${F.num(c.gradient * 100, 1)}${S.unit.pct}`)}</dd>
+      <dt>{S.obsPathAt}</dt>
+      <dd class="num">{ftDown(c.pathFt)}</dd>
       {#if c.aboveFt > 0}
-        <dt>{S.obsAboveSlope}</dt>
+        <dt>{S.obsAbovePath}</dt>
         <dd class="num">{ftUp(c.aboveFt)}</dd>
         <dt>{S.obsMoves}</dt>
         <dd class="num">{S.obsMovesValue(fm.d(c.displacementM, 'up'))}</dd>
         <dt>{S.effectiveLda}</dt>
         <dd class="num">{c.effectiveLdaM !== null ? fm.d(c.effectiveLdaM, 'down') : ''}</dd>
       {:else}
-        <dt>{S.obsBelowSlope}</dt>
+        <dt>{S.obsBelowPath}</dt>
         <dd class="num">{ftDown(-c.aboveFt)}</dd>
       {/if}
       {#if c.aboveFt > 0 && c.marginM !== null && c.marginM >= 0}
@@ -99,7 +101,11 @@
     {/if}
   {:else}
     {@const c = props.check}
-    {#if c.status === 'ok'}
+    {#if c.status === 'no-ground-run'}
+      <p class="badge block">{S.obsNoGroundRun}</p>
+    {:else if c.status === 'outside'}
+      <p class="badge neg block"><strong>{S.outsidePoh}.</strong> {S.refused['bad-table']}</p>
+    {:else if c.status === 'ok'}
       {#if c.verdict === 'go'}
         <p class="badge pos block"><strong>{S.go}</strong></p>
       {:else if c.verdict === 'nogo'}
@@ -109,7 +115,7 @@
       {:else}
         <p class="badge block"><strong>{S.notAssessed}.</strong> {S.ddUnknown}</p>
       {/if}
-      <p class="small muted">{S.obsMethodApproach}</p>
+      <p class="small muted">{S.obsMethodApproach(c.tableRef)}</p>
     {/if}
   {/if}
 </section>

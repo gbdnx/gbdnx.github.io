@@ -129,6 +129,7 @@ const perf: TypePerf = {
     weightLb: poh.landing.conditions.weight_lb,
     paFt: poh.landing.rows.map((r) => r.pressure_altitude_ft),
     totalFt: poh.landing.rows.map((r) => r.total_distance_ft),
+    groundRunFt: poh.landing.rows.map((r) => r.ground_run_ft),
     ref: 'POH 5-6 Figure 12',
   },
   corrections: {

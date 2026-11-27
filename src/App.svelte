@@ -87,7 +87,7 @@
   const climbOut = $derived<ClimbOutCheck | null>(
     depObs && wbr ? climbOutCheck(app.variant?.climbRate ?? null, toRes, toraM, depObs, wbr.loaded.weightLb) : null,
   );
-  const approach = $derived<ApproachCheck | null>(appObs ? approachCheck(ldRes, ldaM, appObs) : null);
+  const approach = $derived<ApproachCheck | null>(appObs ? approachCheck(perf?.landing ?? null, ldRes, ldaM, appObs) : null);
 
   function toggle(list: 'disabledTo' | 'disabledLdg', id: FactorId, on: boolean) {
     const cur = new Set(app[list]);
@@ -195,9 +195,11 @@
   function approachItem(c: ApproachCheck): VItem {
     const base = { key: 'obs-ld', label: S.vApproach, tab: 'perf' as TabId };
     if (c.status === 'not-assessed') return { ...base, tone: 'none', status: S.notAssessed, detail: '' };
+    if (c.status === 'no-ground-run') return { ...base, tone: 'none', status: S.notAssessed, detail: S.obsNoGroundRun };
+    if (c.status === 'outside') return { ...base, tone: 'neg', status: S.noGo, detail: S.outsidePoh };
     const where = c.aboveFt > 0 ? S.obsSummaryAbove(F.ft(c.aboveFt, 'up'), c.effectiveLdaM !== null ? fm.d(c.effectiveLdaM, 'down') : '') : S.obsSummaryBelow(F.ft(-c.aboveFt, 'down'));
     if (c.verdict === 'nogo') return { ...base, tone: 'neg', status: S.noGo, detail: `${where} · ${S.shortBy(fm.d(-(c.marginM ?? 0), 'up'))}` };
-    // Below the slope the margin is the Landing line's own: not repeated.
+    // Below the path the margin is the Landing line's own: not repeated.
     if (c.verdict === 'go') return { ...base, tone: 'pos', status: S.go, detail: c.aboveFt > 0 ? `${where} · ${S.margin(fm.d(c.marginM!, 'down'))}` : where };
     if (c.factorsOff) return { ...base, tone: 'warn', status: S.notAssessed, detail: `${where}. ${S.factorsOff}` };
     return { ...base, tone: 'none', status: S.notAssessed, detail: where };
