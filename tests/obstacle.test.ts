@@ -261,8 +261,8 @@ describe('worked example: G-BDNX, Eshott 19, 15 °C, QNH 1013, calm, 1560 lb', (
     };
     expect(o('01')).toEqual([[37, 414.3], [35, 89.8]]);
     expect(o('19')).toEqual([[35, 89.8], [37, 414.3]]);
-    expect(o('07')).toEqual([null, [25, 30.8]]);
-    expect(o('25')).toEqual([[25, 30.8], null]);
+    expect(o('07')).toEqual([null, [25, 55]]);
+    expect(o('25')).toEqual([[25, 55], null]);
     expect(o('01G')).toEqual([[40, 395], [39, 162.9]]);
     expect(o('19G')).toEqual([[39, 162.9], [40, 395]]);
     expect(o('07G')).toEqual([null, [25, 65.6]]);

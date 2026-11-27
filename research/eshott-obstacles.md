@@ -143,7 +143,7 @@ Rule, set by the owner:
 |---|---|---|---|---|---|
 | 01 (south) | 22 ft at 89.8 m (splay, 34 m W) | 32 ft | 35 ft at about 90 m | about 90 m | **35 ft at 89.8 m**, trees |
 | 19 (north) | first trees 27 ft AGL at 414.3 m | 37 ft | none for this end | none | **37 ft at 414.3 m**, trees |
-| 07 (west) | 10 ft at 30.8 m (splay beyond 30 m, shelterbelt 32 m S) | 20 ft | 20-25 ft at about 55 m | about 100 m | **25 ft at 30.8 m**, trees |
+| 07 (west) | 10 ft at 30.8 m (splay beyond 30 m, shelterbelt 32 m S) | 20 ft | 20-25 ft at about 55 m | about 100 m | **25 ft at 55 m**, trees (centreline) |
 | 25 (east) | 4-5 ft bales/blocks only | n/a | fence and "potential farm machinery" 25 m | none | **none**, note: farm machinery |
 | 01G (south) | 29 ft at 162.9 m | 39 ft | (tarmac end only) | (tarmac end only) | **39 ft at 162.9 m**, trees |
 | 19G (north) | first trees 30 ft AGL at 395.0 m | 40 ft | none | none | **40 ft at 395 m**, trees |
@@ -156,11 +156,11 @@ Per runway direction, as stored in `src/data/presets.ts` (`ESHOTT_OBSTACLES`):
 |---|---|---|
 | 01 | 37 ft at 414.3 m (19 end) | 35 ft at 89.8 m (01 end) |
 | 19 | 35 ft at 89.8 m (01 end) | 37 ft at 414.3 m (19 end) |
-| 07 | none: farm machinery note (25 end) | 25 ft at 30.8 m (07 end) |
-| 25 | 25 ft at 30.8 m (07 end) | none: farm machinery note (25 end) |
+| 07 | none: farm machinery note (25 end) | 25 ft at 55 m (07 end) |
+| 25 | 25 ft at 55 m (07 end) | none: farm machinery note (25 end) |
 | 01G | 40 ft at 395 m (19G end) | 39 ft at 162.9 m (01G end) |
 | 19G | 39 ft at 162.9 m (01G end) | 40 ft at 395 m (19G end) |
 | 07G | none: farm machinery note (25G end) | 25 ft at 65.6 m (07G end) |
 | 25G | 25 ft at 65.6 m (07G end) | none: farm machinery note (25G end) |
 
-The 07 end default joins the flying orders' 25 ft to the LIDAR's nearest constraining distance, 31 m, where the shelterbelt stands 32 m south of the centreline at the splay edge. On the centreline the LIDAR's nearest obstacle is the wood edge at 61 m (15 ft in 2018). The rule was applied as set, so this default is cautious.
+The 07 end default joins the flying orders' 25 ft to the LIDAR's nearest constraining distance, 31 m, where the shelterbelt stands 32 m south of the centreline at the splay edge. On the centreline the LIDAR's nearest obstacle is the wood edge at 61 m (15 ft in 2018). The first version used 31 m. It was moved to the flying orders' 55 m because the shelterbelt runs alongside the climb-out, not across it; the wood edge on the centreline at 61 m (15 ft, 25 ft with growth) agrees with the flying orders.

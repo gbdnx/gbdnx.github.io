@@ -258,9 +258,9 @@ const ESHOTT_END_OBSTACLE: Record<'01' | '19' | '07' | '01G' | '19G' | '07G', Ob
   },
   '07': {
     heightFt: 25,
-    distanceM: 30.8,
+    distanceM: 55,
     note: 'trees',
-    source: 'Older flying orders: 20 to 25 ft at about 55 m. EA LIDAR (Dec 2018): 10 ft shelterbelt at 31 m, 20 ft with 10 ft for growth. Google Maps: trees at about 100 m.',
+    source: 'Older flying orders: 20 to 25 ft at about 55 m. EA LIDAR (Dec 2018): wood edge on the centreline at 61 m, 15 ft, 25 ft with 10 ft for growth. Google Maps: trees at about 100 m.',
   },
   '01G': {
     heightFt: 39,
