@@ -1,7 +1,7 @@
 // Local storage, export and import. No backend: everything stays in the browser unless the user
 // exports a file.
 
-import type { Aircraft, Airfield, Flag, Runway, SourceNote } from './model';
+import type { Aircraft, Airfield, Flag, Obstacle, Runway, SourceNote } from './model';
 import { DEFAULT_UNITS, type Units } from './units';
 import { DEFAULT_WIND_METHOD, GUST_MODES, SECTOR_MODES, type GustMode, type SectorMode, type WindMethod } from './wind';
 
@@ -157,6 +157,15 @@ export function validateAircraft(x: unknown): Aircraft | null {
   };
 }
 
+/** An obstacle needs a height and a distance, both zero or more. Anything else is dropped. */
+function obstacle(x: unknown): Obstacle | undefined {
+  if (!isObj(x)) return undefined;
+  const heightFt = numOrNull(x.heightFt);
+  const distanceM = numOrNull(x.distanceM);
+  if (heightFt === null || distanceM === null || heightFt < 0 || distanceM < 0) return undefined;
+  return { heightFt, distanceM, note: str(x.note, 100) ?? '' };
+}
+
 function validateRunway(x: unknown): Runway | null {
   if (!isObj(x)) return null;
   const id = str(x.id, 50);
@@ -179,6 +188,8 @@ function validateRunway(x: unknown): Runway | null {
     toraM: toraM !== null && toraM > 0 ? toraM : null,
     ldaM: ldaM !== null && ldaM > 0 ? ldaM : null,
     ddTrusted: bool(x.ddTrusted, false),
+    departureObstacle: obstacle(x.departureObstacle),
+    approachObstacle: obstacle(x.approachObstacle),
     source: sources(x.source),
     flags: flags(x.flags),
   };

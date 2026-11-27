@@ -42,15 +42,17 @@ export function isaDeviationC(paFt: number, oatC: number): number {
   return oatC - isaTempC(paFt);
 }
 
+/** Air density over ISA sea-level density (dry air): sigma = (p/p0) / (T/T0). */
+export function densityRatio(paFt: number, oatC: number): number {
+  return pressureAtPa(paFt) / ISA_SL_PRESSURE_HPA / ((oatC + 273.15) / ISA_SL_TEMP_K);
+}
+
 /**
  * Density altitude (ft) from pressure altitude and OAT, using the exact ISA density relation
  * (dry air). Shown for information only; the performance figures use the manual's own corrections.
  */
 export function densityAltitudeFt(paFt: number, oatC: number): number {
-  const p = pressureAtPa(paFt);
-  const tK = oatC + 273.15;
-  // density ratio sigma = (p/p0) / (T/T0)
-  const sigma = p / ISA_SL_PRESSURE_HPA / (tK / ISA_SL_TEMP_K);
+  const sigma = densityRatio(paFt, oatC);
   // ISA: sigma = (1 - L h / T0)^(n - 1)
   const h = (ISA_SL_TEMP_K / ISA_LAPSE_K_PER_M) * (1 - sigma ** (1 / (ISA_EXPONENT - 1)));
   return h / M_PER_FT;

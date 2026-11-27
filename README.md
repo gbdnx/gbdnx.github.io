@@ -25,6 +25,15 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
   the manual's own corrections where it has them, the CAA SafetySense factors where it does not, then the CAA
   general safety factor (x1.33 take-off, x1.43 landing). Compared with TORA and LDA. Every factor is a
   separate line that can be switched off for the session, and with any factor off there is no GO.
+- **Obstacles**: each runway direction can carry one obstacle past the far end (climb-out) and one before the
+  threshold (approach). The pilot enters its height above the runway in feet, its distance along the centreline
+  and a note. The presets carry none. Climb-out: the aircraft reaches 50 ft at the factored take-off distance and
+  climbs at the manual's rate with no headwind credit. The climb table is for one weight and is read at pressure
+  altitude with the manual's hot-day correction where it has one and at density altitude where it doesn't.
+  Ground speed is the climb speed as TAS plus any tailwind. Clearance under 50 ft is a caution and under 0 a
+  NO-GO. Approach: an obstacle above a 1 in 20 (5%) slope crossing the threshold at 50 ft moves the 50 ft point
+  down the runway, and the factored landing distance is checked against the LDA that is left. The 5% is the
+  gradient of the CAA CAP 168 code 1 approach surface. The rule is in `src/lib/obstacle.ts`.
 - **Wind**: head, tail and crosswind for the runway. The wind direction is Steady, Varying (a METAR
   "dddVddd" sector) or No steady direction (VRB). Headwind credit uses the mean wind from the direction that
   gives the least headwind, across the runway heading's ± band and any sector. Two settings, saved in the
@@ -40,7 +49,7 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
   planning fuel burn and any propeller tables. Each section lists the source of its figures, and a figure that
   differs from the preset shows the preset value. "Back to preset values" restores every figure. Airfields
   work the same way: name, ICAO code, elevation, weather station and each runway (designator, surface,
-  heading, TORA, LDA, slope). Runways can be added or removed. Confirm stores the figures in the browser.
+  heading, TORA, LDA, slope, obstacles). Runways can be added or removed. Confirm stores the figures in the browser.
   Unchanged presets aren't stored and pick up fixes when the app updates.
 - **Runway**: the picker at the top starts on the runway with the most headwind. When the wind is unknown it
   starts on the last one used. The Take-off and landing tab shows the runway's figures. "Change runway

@@ -4,7 +4,7 @@
 // carries a note saying so.
 
 import data from '../../../research/c150-poh.json';
-import type { ClimbRow, CruiseRow, Flag, PerfVariant, ReadyType, SourceNote, Station, TakeoffTable, TypePerf } from '../../lib/model';
+import type { ClimbRateTable, ClimbRow, CruiseRow, Flag, PerfVariant, ReadyType, SourceNote, Station, TakeoffTable, TypePerf } from '../../lib/model';
 import { mphToKt } from '../../lib/units';
 
 const T3A19: SourceNote = { text: 'FAA TCDS 3A19, Revision 50 (2017), Cessna 150 series', url: data.sources['TCDS-3A19-R50'].url };
@@ -108,7 +108,23 @@ const climbOf = (rows: (number | null)[][]): ClimbRow[] =>
 
 const climbNote = data.rate_of_climb.notes_verbatim[1];
 
-function variant(climb: ClimbRow[], climbRef: string): PerfVariant {
+/** "1600 lb, flaps retracted, full throttle": the table's only weight. */
+const climbWeightLb = (() => {
+  const m = /^(\d+) lb/.exec(data.rate_of_climb.conditions);
+  if (!m) throw new Error(`C150 climb table: no weight in "${data.rate_of_climb.conditions}"`);
+  return Number(m[1]);
+})();
+
+// Rate of climb for the climb-out obstacle check. Every row has a rate of climb even where the fuel cell is
+// blank. Note 3: "decrease rate of climb 15 ft./min. for each 10 F above standard day temperature".
+const climbRateOf = (rows: (number | null)[][], ref: string): ClimbRateTable => ({
+  weightLb: climbWeightLb,
+  rows: rows.map((r) => ({ paFt: r[0] as number, iasKt: mphToKt(r[2] as number), rocFpm: r[3] as number })),
+  hotDay: { fpmPerStep: 15, stepF: 10, ref: 'Figure 5-3 climb note 3' },
+  ref,
+});
+
+function variant(climb: ClimbRow[], climbRef: string, climbRate: ClimbRateTable): PerfVariant {
   return {
     id: 'dcm6948',
     label: 'Propeller McCauley 1A101/DCM6948',
@@ -118,6 +134,7 @@ function variant(climb: ClimbRow[], climbRef: string): PerfVariant {
     climb,
     climbRef,
     climbNote,
+    climbRate,
     notes: cruiseTbl.notes_verbatim,
   };
 }
@@ -126,9 +143,9 @@ const ldgTbl = data.landing.tables[0];
 const toNotes = toTbl.notes_verbatim;
 const ldNotes = ldgTbl.notes_verbatim;
 
-function perf(landing: boolean, climb: ClimbRow[], climbRef: string): TypePerf {
+function perf(landing: boolean, climb: ClimbRow[], climbRef: string, climbRate: ClimbRateTable): TypePerf {
   return {
-    variants: [variant(climb, climbRef)],
+    variants: [variant(climb, climbRef, climbRate)],
     defaultVariantId: 'dcm6948',
     landing: landing
       ? {
@@ -204,7 +221,12 @@ export const F150F: ReadyType = {
   combinedLimits: baggageFHLimit,
   fuel,
   envelope,
-  perf: perf(false, climbOf(data.rate_of_climb['150F'].rows), 'Owner\'s manual Figure 5-3, climb (1966 OCR, partial)'),
+  perf: perf(
+    false,
+    climbOf(data.rate_of_climb['150F'].rows),
+    'Owner\'s manual Figure 5-3, climb (1966 OCR, partial)',
+    climbRateOf(data.rate_of_climb['150F'].rows, 'Figure 5-3 of the 1966 owner\'s manual (OCR)'),
+  ),
   sources: [TA13EU, OCR1966, NTSB_150H, OM1969],
   flags: [
     baggageFlag,
@@ -231,7 +253,12 @@ export const F150H: ReadyType = {
   combinedLimits: baggageFHLimit,
   fuel,
   envelope,
-  perf: perf(true, climbOf(data.rate_of_climb['150H'].rows), 'Owner\'s manual Figure 5-3, climb'),
+  perf: perf(
+    true,
+    climbOf(data.rate_of_climb['150H'].rows),
+    'Owner\'s manual Figure 5-3, climb',
+    climbRateOf(data.rate_of_climb['150H'].rows, 'Figure 5-3 of the owner\'s manual'),
+  ),
   sources: [TA13EU, NTSB_150H, OM1969],
   flags: [baggageFlag, cruiseFlag, ...commonFlags],
 };

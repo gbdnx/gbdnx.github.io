@@ -1,0 +1,277 @@
+import { describe, expect, it } from 'vitest';
+import { AA1B } from '../src/data/types/aa1b';
+import { F150F, F150H } from '../src/data/types/c150';
+import { FR172E } from '../src/data/types/fr172e';
+import { PRESET_AIRFIELDS } from '../src/data/presets';
+import { takeoffDistance, landingDistance, type PerfInput, type PerfResult } from '../src/lib/performance';
+import { approachCheck, climbOutCheck, APPROACH_SLOPE, type ApproachCheck, type ClimbOutCheck } from '../src/lib/obstacle';
+import { densityRatio } from '../src/lib/atmosphere';
+import type { ClimbRateTable, Obstacle } from '../src/lib/model';
+import { ftToM, mToFt, mphToKt } from '../src/lib/units';
+import poh from '../research/aa1b-poh.json';
+
+const climbVariant = AA1B.perf!.variants.find((v) => v.id === 'climb')!;
+const table = climbVariant.climbRate!;
+
+const base = (o: Partial<PerfInput> = {}): PerfInput => ({
+  elevationFt: 0,
+  qnhHpa: 1013.25,
+  oatC: 15,
+  wind: { dirDeg: 0, speedKt: 0 },
+  runway: { headingDeg: 190, headingUncertaintyDeg: 0, surface: 'paved', slopePct: 0, slopeSignKnown: true },
+  wet: false,
+  soft: false,
+  grassOver20cm: false,
+  weightLb: 1560,
+  ...o,
+});
+const TO = (o: Partial<PerfInput> = {}) => takeoffDistance(AA1B.perf!, climbVariant, base(o));
+const LD = (o: Partial<PerfInput> = {}) => landingDistance(AA1B.perf!, base(o));
+const obs = (heightFt: number, distanceM: number): Obstacle => ({ heightFt, distanceM, note: '' });
+
+type ClimbOk = Extract<ClimbOutCheck, { status: 'ok' }>;
+type AppOk = Extract<ApproachCheck, { status: 'ok' }>;
+const climbOk = (c: ClimbOutCheck): ClimbOk => {
+  if (c.status !== 'ok') throw new Error(`not ok: ${JSON.stringify(c)}`);
+  return c;
+};
+const appOk = (c: ApproachCheck): AppOk => {
+  if (c.status !== 'ok') throw new Error(`not ok: ${JSON.stringify(c)}`);
+  return c;
+};
+const factored = (r: PerfResult) => (r.status === 'ok' ? r.factoredFt : NaN);
+
+describe('climb-rate data', () => {
+  it('AA-1B: every row of POH Figure 9 at 1560 lb, IAS converted to knots, no hot-day correction', () => {
+    for (const v of AA1B.perf!.variants) {
+      const src = v.id === 'climb' ? poh.rate_of_climb.Trainer_climb_prop_std : poh.rate_of_climb.TR2_cruise_prop_std;
+      expect(v.climbRate!.weightLb).toBe(1560);
+      expect(v.climbRate!.hotDay).toBeNull();
+      expect(v.climbRate!.rows.map((r) => r.paFt)).toEqual(src.map((r) => r[0]));
+      expect(v.climbRate!.rows.map((r) => r.rocFpm)).toEqual(src.map((r) => r[3]));
+      v.climbRate!.rows.forEach((r, i) => expect(r.iasKt).toBeCloseTo(mphToKt(src[i][2]), 9));
+    }
+    expect(table.rows[0]).toMatchObject({ paFt: 0, rocFpm: 705 });
+  });
+
+  it('C150: 670 / 440 / 220 fpm at 1600 lb, with the manual\'s 15 fpm per 10 °F hot-day correction', () => {
+    for (const t of [F150F, F150H]) {
+      const cr = t.perf!.variants[0].climbRate!;
+      expect(cr.weightLb).toBe(1600);
+      expect(cr.rows.map((r) => [r.paFt, r.rocFpm])).toEqual([
+        [0, 670],
+        [5000, 440],
+        [10000, 220],
+      ]);
+      expect(cr.hotDay).toMatchObject({ fpmPerStep: 15, stepF: 10 });
+    }
+  });
+
+  it('FR172E: no performance data at all, so the check has no climb figures', () => {
+    expect(FR172E.perf).toBeNull();
+    expect(climbOutCheck(null, TO(), 610, obs(40, 100), 1560)).toEqual({ status: 'no-climb-data' });
+  });
+});
+
+describe('climb-out obstacle', () => {
+  it('worked by hand at sea level, ISA, calm: 50 ft + gradient x (TORA + d - D)', () => {
+    const to = TO();
+    const D = factored(to); // 1550 x 1.33
+    expect(D).toBeCloseTo(2061.5, 6);
+    const c = climbOk(climbOutCheck(table, to, 700, obs(60, 100), 1560));
+    expect(c.rocFpm).toBe(705);
+    expect(c.iasKt).toBeCloseTo(mphToKt(89), 9);
+    expect(c.tasKt).toBeCloseTo(mphToKt(89), 6); // ISA sea level: TAS = IAS
+    expect(c.groundSpeedKt).toBeCloseTo(c.tasKt, 9);
+    const gradient = 705 / ((mphToKt(89) * 1852) / 0.3048 / 60);
+    expect(c.gradient).toBeCloseTo(gradient, 9);
+    const ground = mToFt(800) - D;
+    expect(c.climbGroundFt).toBeCloseTo(ground, 9);
+    expect(c.heightFt).toBeCloseTo(50 + gradient * ground, 9);
+    expect(c.clearanceFt).toBeCloseTo(50 + gradient * ground - 60, 9);
+    expect(c.heightFt!).toBeCloseTo(100.7, 1); // 563 ft of climb at 9.0%
+    expect(c.verdict).toBe('caution'); // about 40 ft clearance
+  });
+
+  it('go at 50 ft clearance or more, caution below 50, no-go below 0', () => {
+    const to = TO();
+    const c = climbOk(climbOutCheck(table, to, 700, obs(0, 100), 1560));
+    expect(c.clearanceFt!).toBeGreaterThanOrEqual(50);
+    expect(c.verdict).toBe('go');
+    const h = c.heightFt!;
+    expect(climbOk(climbOutCheck(table, to, 700, obs(h - 50, 100), 1560)).verdict).toBe('go');
+    expect(climbOk(climbOutCheck(table, to, 700, obs(h - 49, 100), 1560)).verdict).toBe('caution');
+    expect(climbOk(climbOutCheck(table, to, 700, obs(h, 100), 1560)).verdict).toBe('caution');
+    expect(climbOk(climbOutCheck(table, to, 700, obs(h + 1, 100), 1560)).verdict).toBe('nogo');
+  });
+
+  it('a low obstacle with the 50 ft point on the runway is cleared, and is still listed', () => {
+    const c = climbOk(climbOutCheck(table, TO(), 700, obs(30, 0), 1560));
+    expect(c.heightFt!).toBeGreaterThan(50);
+    expect(c.clearanceFt!).toBeGreaterThan(20);
+    expect(c.obstacle.heightFt).toBe(30);
+  });
+
+  it('not at 50 ft by the obstacle: NO-GO with no height', () => {
+    const to = TO();
+    const toraM = ftToM(factored(to)) - 200; // runway too short and the obstacle only 100 m past it
+    const c = climbOk(climbOutCheck(table, to, toraM, obs(10, 100), 1560));
+    expect(c.climbGroundFt).toBeLessThan(0);
+    expect(c.heightFt).toBeNull();
+    expect(c.verdict).toBe('nogo');
+  });
+
+  it('runway too short but 50 ft reached before the obstacle: the obstacle line is still worked out', () => {
+    const to = TO();
+    const toraM = ftToM(factored(to)) - 20;
+    const c = climbOk(climbOutCheck(table, to, toraM, obs(20, 100), 1560));
+    expect(c.climbGroundFt).toBeCloseTo(mToFt(80), 6);
+    expect(c.heightFt!).toBeGreaterThan(50);
+  });
+
+  it('a tailwind adds to the ground speed; a headwind earns no credit', () => {
+    const tail = TO({ wind: { dirDeg: 10, speedKt: 5 } }); // straight down runway 19
+    const head = TO({ wind: { dirDeg: 190, speedKt: 15 } });
+    const ct = climbOk(climbOutCheck(table, tail, 900, obs(0, 100), 1560));
+    const ch = climbOk(climbOutCheck(table, head, 900, obs(0, 100), 1560));
+    expect(ct.tailwindKt).toBeCloseTo(5, 9);
+    expect(ct.groundSpeedKt).toBeCloseTo(ct.tasKt + 5, 9);
+    expect(ch.tailwindKt).toBe(0);
+    expect(ch.groundSpeedKt).toBeCloseTo(ch.tasKt, 9);
+    expect(ch.gradient).toBeCloseTo(climbOk(climbOutCheck(table, TO(), 900, obs(0, 100), 1560)).gradient, 9);
+  });
+
+  it('hot day without a manual correction: the table is read at the density altitude', () => {
+    const hot = TO({ oatC: 30 });
+    const c = climbOk(climbOutCheck(table, hot, 900, obs(0, 100), 1560));
+    expect(c.byDensityAlt).toBe(true);
+    expect(c.enteredAtFt).toBeGreaterThan(1500);
+    expect(c.rocFpm).toBeLessThan(705);
+    expect(c.hotDayFpm).toBe(0);
+    // TAS from the actual density
+    expect(c.tasKt).toBeCloseTo(c.iasKt / Math.sqrt(densityRatio(0, 30)), 9);
+  });
+
+  it('cold day: no credit, the table is read at the pressure altitude and TAS is never below IAS', () => {
+    const c = climbOk(climbOutCheck(table, TO({ oatC: -10 }), 900, obs(0, 100), 1560));
+    expect(c.enteredAtFt).toBe(0);
+    expect(c.rocFpm).toBe(705);
+    expect(c.tasKt).toBeCloseTo(c.iasKt, 9);
+  });
+
+  it('below the lowest row: the lowest row (the rate of climb only falls with altitude)', () => {
+    const c = climbOk(climbOutCheck(table, TO({ qnhHpa: 1030, oatC: 0 }), 900, obs(0, 100), 1560));
+    expect(c.enteredAtFt).toBe(0);
+    expect(c.rocFpm).toBe(705);
+  });
+
+  it('the manual\'s hot-day correction where it has one (C150: 15 fpm per 10 °F above standard)', () => {
+    const v = F150H.perf!.variants[0];
+    const to = takeoffDistance(F150H.perf!, v, base({ oatC: 15 + 100 / 9, weightLb: 1600 })); // ISA + 20 °F at sea level
+    const c = climbOk(climbOutCheck(v.climbRate, to, 900, obs(0, 100), 1600));
+    expect(c.byDensityAlt).toBe(false);
+    expect(c.enteredAtFt).toBe(0);
+    expect(c.hotDayFpm).toBeCloseTo(30, 6);
+    expect(c.rocFpm).toBeCloseTo(640, 6);
+  });
+
+  it('interpolates between rows and refuses above the table', () => {
+    const at = TO({ elevationFt: 1250, oatC: 15 - 0.0019812 * 1250 });
+    const c = climbOk(climbOutCheck(table, at, 900, obs(0, 100), 1560));
+    expect(c.enteredAtFt).toBeGreaterThan(1200);
+    expect(c.rocFpm).toBeCloseTo(705 - (120 * c.enteredAtFt) / 2500, 6);
+    const small: ClimbRateTable = { ...table, rows: table.rows.slice(0, 1) };
+    expect(climbOutCheck(small, at, 900, obs(0, 100), 1560)).toMatchObject({ status: 'outside', reason: 'pa-above-table', limit: 0 });
+  });
+
+  it('heavier than the climb table: outside the published data', () => {
+    expect(climbOutCheck({ ...table, weightLb: 1500 }, TO(), 900, obs(0, 100), 1560)).toMatchObject({ status: 'outside', reason: 'weight-above-table', limit: 1500 });
+  });
+
+  it('no take-off figure or no TORA: not assessed', () => {
+    expect(climbOutCheck(table, TO({ qnhHpa: null }), 900, obs(0, 100), 1560)).toEqual({ status: 'not-assessed', reason: 'takeoff' });
+    expect(climbOutCheck(table, null, 900, obs(0, 100), 1560)).toEqual({ status: 'not-assessed', reason: 'takeoff' });
+    expect(climbOutCheck(table, TO(), null, obs(0, 100), 1560)).toEqual({ status: 'not-assessed', reason: 'tora' });
+  });
+
+  it('a take-off factor switched off: no GO or caution, a NO-GO still shows', () => {
+    const off = takeoffDistance(AA1B.perf!, climbVariant, { ...base(), disabled: new Set(['safety']) });
+    const c = climbOk(climbOutCheck(table, off, 700, obs(0, 100), 1560));
+    expect(c.factorsOff).toBe(true);
+    expect(c.verdict).toBe('unknown');
+    expect(climbOk(climbOutCheck(table, off, 700, obs(500, 100), 1560)).verdict).toBe('nogo');
+  });
+});
+
+describe('approach obstacle', () => {
+  it('below the 1 in 20 slope: the full LDA and the margin to the slope', () => {
+    const ld = LD();
+    const c = appOk(approachCheck(ld, 610, obs(35, 90)));
+    expect(APPROACH_SLOPE).toBe(0.05);
+    expect(c.planeFt).toBeCloseTo(50 + 0.05 * 90 * 3.28084, 3);
+    expect(c.aboveFt).toBeCloseTo(35 - c.planeFt, 9);
+    expect(c.displacementM).toBe(0);
+    expect(c.effectiveLdaM).toBe(610);
+    expect(c.verdict).toBe('go');
+    expect(c.marginM).toBeCloseTo(610 - ftToM(factored(ld)), 9);
+  });
+
+  it('above the slope: the 50 ft point moves down the runway and the LDA shrinks by as much', () => {
+    const ld = LD();
+    const c = appOk(approachCheck(ld, 610, obs(80, 100)));
+    const plane = 50 + 0.05 * mToFt(100);
+    expect(c.aboveFt).toBeCloseTo(80 - plane, 9);
+    expect(c.displacementM).toBeCloseTo((80 - plane) / (0.05 * 3.28084), 3);
+    expect(c.effectiveLdaM).toBeCloseTo(610 - c.displacementM, 9);
+    // After moving, the slope passes exactly over the obstacle.
+    expect(50 + 0.05 * mToFt(100 + c.displacementM)).toBeCloseTo(80, 9);
+  });
+
+  it('NO-GO when the factored landing distance no longer fits, including an obstacle that takes the whole runway', () => {
+    const ld = LD();
+    const need = ftToM(factored(ld));
+    // Obstacle sized so the effective LDA is 10 m short.
+    const disp = 610 - need + 10;
+    const h = 50 + 0.05 * mToFt(50 + disp);
+    const c = appOk(approachCheck(ld, 610, obs(h, 50)));
+    expect(c.verdict).toBe('nogo');
+    expect(c.marginM).toBeCloseTo(-10, 6);
+    const huge = appOk(approachCheck(ld, 610, obs(500, 10)));
+    expect(huge.effectiveLdaM!).toBeLessThan(0);
+    expect(huge.verdict).toBe('nogo');
+  });
+
+  it('unknown LDA or no landing figure: not judged', () => {
+    expect(appOk(approachCheck(LD(), null, obs(35, 90))).verdict).toBe('unknown');
+    expect(approachCheck(LD({ oatC: null }), 610, obs(35, 90))).toEqual({ status: 'not-assessed', reason: 'landing' });
+    expect(approachCheck(null, 610, obs(35, 90))).toEqual({ status: 'not-assessed', reason: 'landing' });
+  });
+});
+
+describe('worked example: G-BDNX, Eshott 19, 15 °C, QNH 1013, calm, 1560 lb', () => {
+  const af = PRESET_AIRFIELDS.find((a) => a.id === 'eshott')!;
+  const r = af.runways.find((x) => x.id === '19')!;
+  const inp = base({ elevationFt: af.elevationFt, qnhHpa: 1013, runway: { headingDeg: r.headingDeg, headingUncertaintyDeg: r.headingUncertaintyDeg, surface: r.surface, slopePct: r.slopePct, slopeSignKnown: r.slopeSignKnown } });
+
+  it('presets carry no obstacles yet', () => {
+    for (const a of PRESET_AIRFIELDS) for (const rw of a.runways) expect(rw.departureObstacle ?? rw.approachObstacle).toBeUndefined();
+  });
+
+  it('a 40 ft tree 100 m past the end: about 69 ft there, 29 ft clearance, caution', () => {
+    const to = takeoffDistance(AA1B.perf!, climbVariant, inp);
+    const c = climbOk(climbOutCheck(table, to, r.toraM, { heightFt: 40, distanceM: 100, note: 'trees' }, 1560));
+    expect(ftToM(c.requiredFt)).toBeCloseTo(641, 0); // already longer than the 610 m TORA
+    expect(c.heightFt!).toBeCloseTo(69.98, 1);
+    expect(c.clearanceFt!).toBeCloseTo(29.98, 1);
+    expect(c.verdict).toBe('caution');
+  });
+
+  it('a 35 ft tree 90 m before the threshold: under the slope by about 29 ft, LDA unchanged, GO', () => {
+    const ld = landingDistance(AA1B.perf!, inp);
+    const c = appOk(approachCheck(ld, r.ldaM, { heightFt: 35, distanceM: 90, note: 'trees' }));
+    expect(c.planeFt).toBeCloseTo(64.76, 1);
+    expect(-c.aboveFt).toBeCloseTo(29.76, 1);
+    expect(c.effectiveLdaM).toBe(610);
+    expect(c.verdict).toBe('go');
+  });
+});

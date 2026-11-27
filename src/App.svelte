@@ -18,6 +18,8 @@
   import Sources from './components/Sources.svelte';
   import EnvelopeChart from './components/EnvelopeChart.svelte';
   import FactorTable from './components/FactorTable.svelte';
+  import ObstacleCheck from './components/ObstacleCheck.svelte';
+  import { climbOutCheck, approachCheck, type ClimbOutCheck, type ApproachCheck } from './lib/obstacle';
   import Manage from './components/Manage.svelte';
   import Setup from './components/Setup.svelte';
 
@@ -78,6 +80,14 @@
   const ldRes = $derived<PerfResult | null>(
     perf && perfInput && perf.landing ? landingDistance(perf, { ...perfInput, disabled: new Set(app.disabledLdg) }) : null,
   );
+
+  // Obstacles beyond the runway end and before the threshold, as the pilot entered them.
+  const depObs = $derived(rw?.departureObstacle ?? null);
+  const appObs = $derived(rw?.approachObstacle ?? null);
+  const climbOut = $derived<ClimbOutCheck | null>(
+    depObs && wbr ? climbOutCheck(app.variant?.climbRate ?? null, toRes, toraM, depObs, wbr.loaded.weightLb) : null,
+  );
+  const approach = $derived<ApproachCheck | null>(appObs ? approachCheck(ldRes, ldaM, appObs) : null);
 
   function toggle(list: 'disabledTo' | 'disabledLdg', id: FactorId, on: boolean) {
     const cur = new Set(app[list]);
@@ -166,6 +176,33 @@
     return { key, label, tone: 'none', status: S.notAssessed, detail: `${req} needed. ${S.ddUnknown}` };
   }
 
+  function climbOutItem(c: ClimbOutCheck): VItem {
+    const base = { key: 'obs-to', label: S.vClimbOut, tab: 'perf' as TabId };
+    // With no performance data at all the Take-off line already says so.
+    if (c.status === 'no-climb-data') return { ...base, tone: 'none', status: S.notAssessed, detail: perf ? S.obsNoClimb : '' };
+    if (c.status === 'not-assessed') return { ...base, tone: 'none', status: S.notAssessed, detail: '' };
+    if (c.status === 'outside') return { ...base, tone: 'neg', status: S.noGo, detail: S.outsidePoh };
+    const detail =
+      c.heightFt === null || c.clearanceFt === null
+        ? S.obsNot50
+        : S.obsSummaryClimb(F.ft(c.heightFt, 'down'), F.ft(c.obstacle.heightFt), S.obsClearance(c.clearanceFt, (n) => F.ft(n, c.clearanceFt! >= 0 ? 'down' : 'up')));
+    if (c.verdict === 'nogo') return { ...base, tone: 'neg', status: S.noGo, detail };
+    if (c.verdict === 'caution') return { ...base, tone: 'warn', status: S.caution, detail };
+    if (c.verdict === 'go') return { ...base, tone: 'pos', status: S.go, detail };
+    return { ...base, tone: 'warn', status: S.notAssessed, detail: `${detail}. ${S.factorsOff}` };
+  }
+
+  function approachItem(c: ApproachCheck): VItem {
+    const base = { key: 'obs-ld', label: S.vApproach, tab: 'perf' as TabId };
+    if (c.status === 'not-assessed') return { ...base, tone: 'none', status: S.notAssessed, detail: '' };
+    const where = c.aboveFt > 0 ? S.obsSummaryAbove(F.ft(c.aboveFt, 'up'), c.effectiveLdaM !== null ? fm.d(c.effectiveLdaM, 'down') : '') : S.obsSummaryBelow(F.ft(-c.aboveFt, 'down'));
+    if (c.verdict === 'nogo') return { ...base, tone: 'neg', status: S.noGo, detail: `${where} · ${S.shortBy(fm.d(-(c.marginM ?? 0), 'up'))}` };
+    // Below the slope the margin is the Landing line's own: not repeated.
+    if (c.verdict === 'go') return { ...base, tone: 'pos', status: S.go, detail: c.aboveFt > 0 ? `${where} · ${S.margin(fm.d(c.marginM!, 'down'))}` : where };
+    if (c.factorsOff) return { ...base, tone: 'warn', status: S.notAssessed, detail: `${where}. ${S.factorsOff}` };
+    return { ...base, tone: 'none', status: S.notAssessed, detail: where };
+  }
+
   const verdict = $derived.by<VItem[]>(() => {
     const items: VItem[] = [];
     if (!t) {
@@ -223,7 +260,10 @@
     // The same reason twice reads as noise: Landing then shows its status alone.
     if (ldItem.detail === toItem.detail) ldItem.detail = '';
     toItem.tab = ldItem.tab = 'perf';
-    items.push(toItem, ldItem);
+    items.push(toItem);
+    if (climbOut) items.push(climbOutItem(climbOut));
+    items.push(ldItem);
+    if (approach) items.push(approachItem(approach));
     if (perf && !perf.demonstratedCrosswind && wind) {
       items.push({ key: 'xw', label: S.vCrosswind, tone: 'none', status: F.kt1(wind.crosswindKt), detail: S.crosswindNotPublished, tab: 'perf' });
     }
@@ -668,11 +708,17 @@
         {#if toRes}
           <FactorTable phase="takeoff" result={toRes} availableM={toraM} units={u} onToggle={(id, on) => toggle('disabledTo', id, on)} />
         {/if}
+        {#if depObs && climbOut}
+          <ObstacleCheck kind="climb" obstacle={depObs} check={climbOut} units={u} />
+        {/if}
         {#if ldRes}
           <FactorTable phase="landing" result={ldRes} availableM={ldaM} units={u} onToggle={(id, on) => toggle('disabledLdg', id, on)} quietNeedInput={toRes?.status === 'need-input' && ldRes.status === 'need-input' && toRes.missing.join() === ldRes.missing.join()} />
         {:else if !perf.landing}
           <h3>{S.landing}</h3>
           <p>{S.noLandingTable}</p>
+        {/if}
+        {#if appObs && approach}
+          <ObstacleCheck kind="approach" obstacle={appObs} check={approach} units={u} />
         {/if}
         {#if toRes?.status === 'ok'}<p class="small muted">{S.tableWeightNote(fm.w(toRes.tableWeightLb))}</p>{/if}
       {:else}

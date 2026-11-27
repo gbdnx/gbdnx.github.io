@@ -7,7 +7,7 @@
 // the type, so a corrected type figure still reaches every aircraft that didn't change it.
 
 import { typeById } from '../data/types';
-import { isReady, type Aircraft, type AircraftType, type Airfield, type ReadyType, type Runway, type Surface } from './model';
+import { isReady, type Aircraft, type AircraftType, type Airfield, type Obstacle, type ReadyType, type Runway, type Surface } from './model';
 import { effectiveList, mergeById, type Saved, type Setup } from './storage';
 
 // ---------------------------------------------------------------- aircraft
@@ -264,6 +264,32 @@ export interface RunwayDraft {
   /** Metres. */
   toraM: number | null;
   ldaM: number | null;
+  /** Obstacle beyond the far end (climb-out) and before the threshold (approach). */
+  departure: ObstacleDraft;
+  approach: ObstacleDraft;
+}
+
+export interface ObstacleDraft {
+  heightFt: number | null;
+  /** Metres. */
+  distanceM: number | null;
+  note: string;
+}
+
+const obstacleDraft = (o: Obstacle | undefined): ObstacleDraft =>
+  o ? { heightFt: o.heightFt, distanceM: o.distanceM, note: o.note } : { heightFt: null, distanceM: null, note: '' };
+
+/** Height without distance or distance without height: which one is missing. */
+function obstacleMissing(o: ObstacleDraft): { height: boolean; distance: boolean } {
+  const h = o.heightFt !== null;
+  const d = o.distanceM !== null;
+  return { height: d && !h, distance: h && !d };
+}
+
+/** The obstacle to store, or none. Distances within half a metre of the old one are the old one. */
+function obstacleFromDraft(o: ObstacleDraft, src: Obstacle | undefined): Obstacle | undefined {
+  if (o.heightFt === null || o.distanceM === null || o.heightFt < 0 || o.distanceM < 0) return undefined;
+  return { heightFt: o.heightFt, distanceM: snap(o.distanceM, src?.distanceM, 0.5)!, note: o.note.trim() };
 }
 
 export interface AirfieldDraft {
@@ -289,6 +315,8 @@ export const newRunwayDraft = (): RunwayDraft => ({
   slopePct: null,
   toraM: null,
   ldaM: null,
+  departure: obstacleDraft(undefined),
+  approach: obstacleDraft(undefined),
 });
 
 export function runwayDraft(r: Runway): RunwayDraft {
@@ -302,6 +330,8 @@ export function runwayDraft(r: Runway): RunwayDraft {
     slopePct: r.slopePct,
     toraM: r.toraM,
     ldaM: r.ldaM,
+    departure: obstacleDraft(r.departureObstacle),
+    approach: obstacleDraft(r.approachObstacle),
   };
 }
 
@@ -331,7 +361,16 @@ export interface AirfieldProblems {
   icao: boolean;
   station: boolean;
   /** Runway row keys with a problem, and which fields. */
-  runways: Record<number, { designator: boolean; heading: boolean; duplicate: boolean }>;
+  runways: Record<
+    number,
+    {
+      designator: boolean;
+      heading: boolean;
+      duplicate: boolean;
+      departure: { height: boolean; distance: boolean };
+      approach: { height: boolean; distance: boolean };
+    }
+  >;
 }
 
 export function airfieldProblems(d: AirfieldDraft): AirfieldProblems {
@@ -344,8 +383,11 @@ export function airfieldProblems(d: AirfieldDraft): AirfieldProblems {
       designator: des === '',
       heading: r.headingDeg !== null && (r.headingDeg < 0 || r.headingDeg > 360),
       duplicate: des !== '' && (seen.get(des) ?? 0) > 1,
+      departure: obstacleMissing(r.departure),
+      approach: obstacleMissing(r.approach),
     };
-    if (p.designator || p.heading || p.duplicate) runways[r.key] = p;
+    const obs = (o: { height: boolean; distance: boolean }) => o.height || o.distance;
+    if (p.designator || p.heading || p.duplicate || obs(p.departure) || obs(p.approach)) runways[r.key] = p;
   }
   const icao = d.icao.trim().toUpperCase();
   const st = d.station.trim().toUpperCase();
@@ -384,6 +426,8 @@ export function airfieldFromDraft(d: AirfieldDraft, base: Airfield, presets: Air
       ldaM,
       // Figures the user typed are theirs to stand behind; unchanged figures keep their status.
       ddTrusted: changedDd ? toraM !== null && ldaM !== null : src!.ddTrusted,
+      departureObstacle: obstacleFromDraft(r.departure, src?.departureObstacle),
+      approachObstacle: obstacleFromDraft(r.approach, src?.approachObstacle),
       source: src?.source ?? [],
       flags: src?.flags ?? [],
     };
@@ -411,7 +455,20 @@ export function airfieldSameAsPreset(af: Airfield, preset: Airfield): boolean {
       a.icao,
       a.elevationFt,
       a.metar ? [a.metar.icao, a.metar.name, a.metar.onSite, a.metar.distanceNm ?? null] : null,
-      a.runways.map((r) => [r.id, r.designator, r.headingDeg, r.headingUncertaintyDeg, r.surface, r.slopePct, r.slopeSignKnown, r.toraM, r.ldaM, r.ddTrusted]),
+      a.runways.map((r) => [
+        r.id,
+        r.designator,
+        r.headingDeg,
+        r.headingUncertaintyDeg,
+        r.surface,
+        r.slopePct,
+        r.slopeSignKnown,
+        r.toraM,
+        r.ldaM,
+        r.ddTrusted,
+        r.departureObstacle ?? null,
+        r.approachObstacle ?? null,
+      ]),
       a.source,
     ]);
   return key(af) === key(preset);

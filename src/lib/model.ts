@@ -86,6 +86,29 @@ export interface ClimbRow {
   fuelFromSlUsg: number;
 }
 
+/** One row of the manual's rate-of-climb table (standard temperature at that altitude). */
+export interface ClimbRateRow {
+  /** Pressure altitude, ft. */
+  paFt: number;
+  /** Climb speed the table is flown at, knots indicated. */
+  iasKt: number;
+  rocFpm: number;
+}
+
+/** The manual's rate-of-climb table, used for the climb-out obstacle check. */
+export interface ClimbRateTable {
+  /** The only weight the table is for. Lighter weights get no credit. */
+  weightLb: number;
+  /** Ascending pressure altitude. */
+  rows: ClimbRateRow[];
+  /**
+   * The manual's hot-day correction: subtract `fpmPerStep` for each `stepF` above standard. Null when the
+   * manual has none: the table is then entered at the density altitude.
+   */
+  hotDay: { fpmPerStep: number; stepF: number; ref: string } | null;
+  ref: string;
+}
+
 export interface PerfVariant {
   id: string;
   label: string;
@@ -95,6 +118,8 @@ export interface PerfVariant {
   climb: ClimbRow[];
   climbRef: string;
   climbNote: string;
+  /** Null when the manual's rate-of-climb figures are not available. */
+  climbRate: ClimbRateTable | null;
   notes: string[];
 }
 
@@ -227,6 +252,16 @@ export interface Aircraft {
 
 export type Surface = 'paved' | 'grass';
 
+/** An obstacle on the extended centreline, entered by the pilot. */
+export interface Obstacle {
+  /** Height above the runway end (climb-out) or threshold (approach) elevation, ft. */
+  heightFt: number;
+  /** Distance along the extended centreline from the runway end (climb-out) or the threshold (approach), m. */
+  distanceM: number;
+  /** What it is, for example trees. */
+  note: string;
+}
+
 export interface Runway {
   id: string;
   designator: string;
@@ -244,6 +279,10 @@ export interface Runway {
   ldaM: number | null;
   /** False: distances are shown for reference only and the user must enter them. */
   ddTrusted: boolean;
+  /** Beyond the far end of the runway, under the climb-out. Absent: none entered. */
+  departureObstacle?: Obstacle;
+  /** Before this runway's threshold, under the approach. Absent: none entered. */
+  approachObstacle?: Obstacle;
   source: SourceNote[];
   flags: Flag[];
 }

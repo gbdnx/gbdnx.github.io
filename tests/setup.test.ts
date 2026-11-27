@@ -345,3 +345,75 @@ describe('wizard step list', () => {
     ]);
   });
 });
+
+describe('runway obstacles', () => {
+  const withObstacles = () => {
+    const d = airfieldDraft(ESHOTT, PRESET_AIRFIELDS);
+    const r19 = d.runways.find((r) => r.srcId === '19')!;
+    r19.departure = { heightFt: 40, distanceM: 100, note: ' trees ' };
+    r19.approach = { heightFt: 35, distanceM: 90, note: '' };
+    return d;
+  };
+
+  it('the preset has none; an entered obstacle is a change stored under the preset\'s id', () => {
+    const d0 = airfieldDraft(ESHOTT, PRESET_AIRFIELDS);
+    expect(d0.runways.every((r) => r.departure.heightFt === null && r.approach.distanceM === null)).toBe(true);
+    const r = confirmAirfield({ airfields: [] }, airfieldFromDraft(withObstacles(), ESHOTT, PRESET_AIRFIELDS), PRESET_AIRFIELDS);
+    expect(r.id).toBe('eshott');
+    const rw = r.airfields[0].runways.find((x) => x.id === '19')!;
+    expect(rw.departureObstacle).toEqual({ heightFt: 40, distanceM: 100, note: 'trees' });
+    expect(rw.approachObstacle).toEqual({ heightFt: 35, distanceM: 90, note: '' });
+    expect(rw.ddTrusted).toBe(true); // distances unchanged
+    expect(r.airfields[0].runways.find((x) => x.id === '01')!.departureObstacle).toBeUndefined();
+  });
+
+  it('cleared again: back to the preset, nothing stored', () => {
+    const stored = confirmAirfield({ airfields: [] }, airfieldFromDraft(withObstacles(), ESHOTT, PRESET_AIRFIELDS), PRESET_AIRFIELDS);
+    const d = airfieldDraft(stored.airfields[0], PRESET_AIRFIELDS);
+    const r19 = d.runways.find((r) => r.srcId === '19')!;
+    expect(r19.departure).toEqual({ heightFt: 40, distanceM: 100, note: 'trees' });
+    r19.departure = { heightFt: null, distanceM: null, note: '' };
+    r19.approach = { heightFt: null, distanceM: null, note: '' };
+    expect(confirmAirfield(stored, airfieldFromDraft(d, stored.airfields[0], PRESET_AIRFIELDS), PRESET_AIRFIELDS)).toEqual({ airfields: [], id: 'eshott' });
+  });
+
+  it('a height without a distance, or a distance without a height, is a problem', () => {
+    const d = airfieldDraft(ESHOTT, PRESET_AIRFIELDS);
+    const r = d.runways[0];
+    r.departure.heightFt = 40;
+    r.approach.distanceM = 90;
+    const p = airfieldProblems(d).runways[r.key];
+    expect(p.departure).toEqual({ height: false, distance: true });
+    expect(p.approach).toEqual({ height: true, distance: false });
+  });
+
+  it('a feet round trip of the distance is not a change', () => {
+    const stored = confirmAirfield({ airfields: [] }, airfieldFromDraft(withObstacles(), ESHOTT, PRESET_AIRFIELDS), PRESET_AIRFIELDS);
+    const d = airfieldDraft(stored.airfields[0], PRESET_AIRFIELDS);
+    d.runways.find((r) => r.srcId === '19')!.departure.distanceM = 328 * 0.3048; // 99.97 m
+    const af = airfieldFromDraft(d, stored.airfields[0], PRESET_AIRFIELDS);
+    expect(af.runways.find((x) => x.id === '19')!.departureObstacle!.distanceM).toBe(100);
+  });
+
+  it('obstacles survive a reload and an export; bad ones are dropped; files without them still import', () => {
+    const s = defaultSaved();
+    const r = confirmAirfield(s, airfieldFromDraft(withObstacles(), ESHOTT, PRESET_AIRFIELDS), PRESET_AIRFIELDS);
+    s.airfields = r.airfields;
+    s.setup.airfieldId = r.id;
+    const back = reload(s);
+    expect(back.airfields[0].runways.find((x) => x.id === '19')!.departureObstacle).toEqual({ heightFt: 40, distanceM: 100, note: 'trees' });
+    const imp = parseImport(JSON.stringify(makeExport(s)));
+    expect(imp.ok && imp.airfields[0].runways.find((x) => x.id === '19')!.approachObstacle).toEqual({ heightFt: 35, distanceM: 90, note: '' });
+
+    const raw = JSON.parse(JSON.stringify(makeExport(s)));
+    raw.airfields[0].runways[1].departureObstacle = { heightFt: -5, distanceM: 100 };
+    raw.airfields[0].runways[1].approachObstacle = { heightFt: 30 };
+    const bad = parseImport(JSON.stringify(raw));
+    expect(bad.ok && bad.airfields[0].runways[1].departureObstacle).toBeUndefined();
+    expect(bad.ok && bad.airfields[0].runways[1].approachObstacle).toBeUndefined();
+
+    const old = parseImport(JSON.stringify({ kind: 'gbdnx-user-data', v: 1, exportedAt: '2026-11-20T00:00:00Z', aircraft: [], airfields: [ESHOTT] }));
+    expect(old.ok && old.airfields[0].runways.length).toBe(ESHOTT.runways.length);
+    expect(old.ok && old.airfields[0].runways.every((x) => x.departureObstacle === undefined)).toBe(true);
+  });
+});

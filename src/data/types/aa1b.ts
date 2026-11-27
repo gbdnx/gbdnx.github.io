@@ -3,7 +3,7 @@
 // is used only where that manual is silent. Tests check the figures that matter against the printed values.
 
 import poh from '../../../research/aa1b-poh.json';
-import type { ClimbRow, CruiseRow, Flag, PerfVariant, ReadyType, SourceNote, TakeoffTable, TypePerf } from '../../lib/model';
+import type { ClimbRateTable, ClimbRow, CruiseRow, Flag, PerfVariant, ReadyType, SourceNote, TakeoffTable, TypePerf } from '../../lib/model';
 import { mphToKt } from '../../lib/units';
 
 const POH: SourceNote = {
@@ -51,6 +51,26 @@ function climbRows(rows: number[][]): ClimbRow[] {
 
 const climbNote = poh.rate_of_climb.notes_verbatim[1];
 
+/** "1560 lb, flaps retracted, full throttle": the table's only weight. */
+function weightOf(conditions: string): number {
+  const m = /^(\d+) lb/.exec(conditions);
+  if (!m) throw new Error(`AA-1B climb table: no weight in "${conditions}"`);
+  return Number(m[1]);
+}
+
+// Rate of climb for the climb-out obstacle check. The manual gives no hot-day correction, so the table is
+// entered at the density altitude. Note 3 (humidity can cost up to 100 fpm at sea level) is not applied,
+// as the take-off table takes no account of humidity either.
+function climbRate(rows: number[][], ref: string): ClimbRateTable {
+  // columns: altitude_ft, temp_F, ias_mph, roc_fpm, fuel_used_from_SL_usg
+  return {
+    weightLb: weightOf(poh.rate_of_climb.conditions),
+    rows: rows.map((r) => ({ paFt: r[0], iasKt: mphToKt(r[2]), rocFpm: r[3] })),
+    hotDay: null,
+    ref,
+  };
+}
+
 // Cruise note 1 says the POH's range and endurance figures include take-off and climb. The app does not
 // use those figures (it subtracts its own allowance), so the note is not shown.
 const cruiseNotes = (notes: string[]) => notes.filter((n) => !n.startsWith('1. Range and endurance data include'));
@@ -65,6 +85,7 @@ const variants: PerfVariant[] = [
     climb: climbRows(poh.rate_of_climb.Trainer_climb_prop_std),
     climbRef: 'POH 5-3 Figure 9 (Trainer)',
     climbNote,
+    climbRate: climbRate(poh.rate_of_climb.Trainer_climb_prop_std, 'POH 5-3 Figure 9 (Trainer)'),
     notes: cruiseNotes(poh.cruise.Trainer_climb_prop_std.notes_verbatim),
   },
   {
@@ -76,6 +97,7 @@ const variants: PerfVariant[] = [
     climb: climbRows(poh.rate_of_climb.TR2_cruise_prop_std),
     climbRef: 'POH 5-3 Figure 9 (TR-2)',
     climbNote,
+    climbRate: climbRate(poh.rate_of_climb.TR2_cruise_prop_std, 'POH 5-3 Figure 9 (TR-2)'),
     notes: cruiseNotes(poh.cruise.TR2_cruise_prop_std.notes_verbatim),
   },
 ];

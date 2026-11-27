@@ -218,6 +218,36 @@
           hint={was(r.slopePct, src?.slopePct, F.pct) || S.slopeHint}
           onchange={(v) => (r.slopePct = v)}
         />
+        {#each [{ k: 'departure', t: S.vClimbOut, dl: S.obsDistEnd, id: 'od' }, { k: 'approach', t: S.vApproach, dl: S.obsDistThreshold, id: 'oa' }] as const as o (o.k)}
+          {@const ob = r[o.k]}
+          {@const op = rp?.[o.k]}
+          {@const so = o.k === 'departure' ? src?.departureObstacle : src?.approachObstacle}
+          <h4 class="wide">{o.t}</h4>
+          <NumField
+            id="rw-{o.id}h-{r.key}"
+            label={S.obsHeight}
+            unit={S.unit.ft}
+            value={ob.heightFt}
+            dp={0}
+            hint={op?.height ? S.obsNeedHeight : was(ob.heightFt, so?.heightFt, (n) => F.ft(n))}
+            invalid={!!op?.height}
+            onchange={(v) => (ob.heightFt = v)}
+          />
+          <NumField
+            id="rw-{o.id}d-{r.key}"
+            label={o.dl}
+            unit={S.unit[u.distance]}
+            value={ob.distanceM === null ? null : mTo(ob.distanceM, u.distance)}
+            dp={0}
+            hint={op?.distance ? S.obsNeedDistance : was(ob.distanceM, so?.distanceM, dist, 0.5)}
+            invalid={!!op?.distance}
+            onchange={(v) => (ob.distanceM = v === null ? null : toM(v, u.distance))}
+          />
+          <div class="field wide">
+            <label for="rw-{o.id}n-{r.key}">{S.obsNote}</label>
+            <input id="rw-{o.id}n-{r.key}" type="text" maxlength="100" placeholder={S.obsNotePlaceholder} bind:value={ob.note} />
+          </div>
+        {/each}
         <FieldSources rows={rwSources(r.srcId)} />
         <div class="wide">
           <button type="button" onclick={() => removeRunway(i)}>{S.removeRunway}</button>
@@ -248,6 +278,9 @@
   }
   h3 {
     margin: 0.5rem 0 0;
+  }
+  h4 {
+    margin: 0.4rem 0 0;
   }
   .rwrow {
     border: 1px solid var(--line);
