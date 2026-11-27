@@ -5,6 +5,8 @@
   import { S } from '../lib/strings';
   import * as F from '../lib/format';
   import { ftToM, type Units } from '../lib/units';
+  import { approachProfile, climbProfile } from '../lib/profile';
+  import ObstacleProfile from './ObstacleProfile.svelte';
 
   type Props =
     | { kind: 'climb'; obstacle: Obstacle; check: ClimbOutCheck; units: Units }
@@ -20,11 +22,15 @@
       ? S.obsPastEnd(F.ft(props.obstacle.heightFt), fm.d(props.obstacle.distanceM))
       : S.obsBeforeThreshold(F.ft(props.obstacle.heightFt), fm.d(props.obstacle.distanceM)),
   );
+  const profile = $derived(
+    props.kind === 'climb' ? climbProfile(props.check, props.units.distance) : approachProfile(props.check, props.units.distance),
+  );
   const title = $derived(S.obsTitle(props.kind === 'climb' ? S.vClimbOut : S.vApproach, props.obstacle.note));
 </script>
 
 <section class="obstacle" aria-label={title}>
   <h4>{title}</h4>
+  {#if profile}<ObstacleProfile {profile} units={props.units} />{/if}
   <dl class="kv">
     <dt>{S.obsLabel}</dt>
     <dd class="num">{where}</dd>

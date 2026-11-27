@@ -345,6 +345,31 @@ export const S = {
   effectiveLda: 'Effective LDA',
   obsSummaryBelow: (m: string) => `${m} below the approach path`,
   obsSummaryAbove: (a: string, eff: string) => `${a} above the approach path · effective LDA ${eff}`,
+  // obstacle side views
+  profHeights: (n: string) => `Heights stretched ×${n}`,
+  profAxisHeight: 'Height, ft',
+  profAxisFromStart: (unit: string) => `From the start of the take-off run, ${unit}`,
+  profAxisFromThreshold: (unit: string) => `From the threshold, ${unit}`,
+  profClear: (ft: string) => `${ft} clear`,
+  profTooLow: (ft: string) => `${ft} too low`,
+  profOverPath: (ft: string) => `${ft} above the threshold path`,
+  profLegendPath: 'New path',
+  profLegendBook: 'Threshold path',
+  profSpare: (d: string) => `${d} spare`,
+  profShort: (d: string) => `${d} short`,
+  profClimbAria: (p: { fifty: string; tora: string; obstacle: string; at: string; height: string | null; gap: string | null; low: boolean }) =>
+    `Side view of the climb-out. The aircraft reaches 50 ft at ${p.fifty} from the start of the take-off run. The TORA is ${p.tora}. ` +
+    `The obstacle is ${p.obstacle} high and ${p.at} from the start. ` +
+    (p.height === null
+      ? 'The aircraft reaches 50 ft only after the obstacle.'
+      : p.low
+        ? `The aircraft reaches the obstacle at ${p.height} and is ${p.gap} too low.`
+        : `The aircraft passes the obstacle at ${p.height} and clears it by ${p.gap}.`),
+  profApproachAria: (p: { obstacle: string; at: string; path: string; moved: string | null; lda: string | null; factored: string; gap: string | null; short: boolean }) =>
+    `Side view of the approach. The obstacle is ${p.obstacle} high and ${p.at} before the threshold. The path is ${p.path} high there. ` +
+    (p.moved !== null ? `The 50 ft point moves ${p.moved} down the runway. ` : '') +
+    `The factored distance from the 50 ft point is ${p.factored}` +
+    (p.lda !== null ? ` and the ${p.moved !== null ? 'effective LDA' : 'LDA'} is ${p.lda}. ${p.short ? `That's ${p.gap} short.` : `That's ${p.gap} spare.`}` : '.'),
   obsMethodApproach: (ref: string) =>
     `The path crosses the threshold at 50 ft. From there to touchdown is the unfactored landing distance less the ground run (${ref}). An obstacle above the path moves the 50 ft point down the runway and shortens the LDA.`,
 
