@@ -85,8 +85,10 @@ All figures carry their source in the app ("Sources", at the bottom). The resear
 - `aircraft.json`: UK CAA register (G-INFO), https://www.caa.co.uk/aircraft-register/g-info/search-g-info/
 - `airfields.json`, `data-notes.md`: UK AIP (AIRAC 26 Nov 2026), https://nats-uk.ead-it.com/cms-nats/opencms/en/Publications/AIP/ ,
   and operator pages.
-- Eshott runways: SkyDemon (Nov 2026). Unlicensed: no declared distances are
-  published, so the app uses the full length as TORA and LDA. The table is `ESHOTT_RUNWAYS` in
+- Eshott runways: the Pooleys plate (revised 16 May 2024), https://www.pooleys.com/media/12764/eshott_cropped.pdf ,
+  and the operator's page, https://eshottairfield.com/pilot-info (`research/eshott-pooleys.md`). Grass 07/25 is
+  on the Pooleys plate only. Unlicensed: no declared distances are published, so the app uses the full length as
+  TORA and LDA. The table is `ESHOTT_RUNWAYS` in
   `src/data/presets.ts`.
 - Weather: https://metar.vatsim.net/
 

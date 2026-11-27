@@ -175,15 +175,21 @@ function aipRunway(
   };
 }
 
-const ESHOTT_SKYDEMON: SourceNote = { text: 'SkyDemon, Nov 2026.' };
+const ESHOTT_POOLEYS: SourceNote = {
+  text: 'Pooleys Flight Guide plate for Eshott, revised 16 May 2024 (runway lengths)',
+  url: 'https://www.pooleys.com/media/12764/eshott_cropped.pdf',
+};
 const ESHOTT_OSM: SourceNote = {
-  text: 'Tarmac runway headings from OpenStreetMap (Nov 2026). OpenStreetMap labels the cross runway 08/26, but the operator and SkyDemon call it 07/25.',
+  text: 'Tarmac runway headings from OpenStreetMap (Nov 2026). OpenStreetMap labels the cross runway 08/26, but the operator and Pooleys call it 07/25.',
   url: 'https://www.openstreetmap.org/',
 };
 /** Tracing error in the OpenStreetMap runway outline, degrees. */
 const OSM_BAND = 1;
 const ESHOTT_DD: SourceNote = { text: 'Unlicensed: no declared distances published. The app uses the full length for TORA and LDA.' };
-const ESHOTT_OP: SourceNote = { text: 'Eshott Airfield pilot information (elevation, circuit, boundary fence)', url: 'https://eshottairfield.com/pilot-info' };
+const ESHOTT_OP: SourceNote = {
+  text: 'Eshott Airfield pilot information (runway lengths except grass 07/25, elevation, circuit, boundary fence)',
+  url: 'https://eshottairfield.com/pilot-info',
+};
 const ESHOTT_ORDERS: SourceNote = {
   text: 'Older flying order book, undated, mentions 2018 (obstacles)',
   url: 'https://purple-aviation-8na2.squarespace.com/flying-orders',
@@ -219,7 +225,9 @@ const SHERBURN_0119: Flag = {
 };
 
 // ---------------------------------------------------------------- Eshott runways
-// Lengths in metres, one line per runway direction (SkyDemon, Nov 2026).
+// Lengths in metres, one line per runway direction: the Pooleys plate (revised 16 May 2024) and the operator's
+// pilot information page agree on 610 m tarmac 01/19, 550 m grass 01/19 and 500 m tarmac 07/25. Grass 07/25
+// (400 m) is on the Pooleys plate only.
 // Eshott is unlicensed and publishes no declared distances, so TORA and LDA are the full length.
 // Null makes the app ask the pilot. Slope isn't published.
 // Tarmac headings are TRUE bearings from the OpenStreetMap runway trace (Overpass, Nov 2026), +/-1 deg for
@@ -227,10 +235,10 @@ const SHERBURN_0119: Flag = {
 const ESHOTT_RUNWAYS: { id: string; designator: string; surface: Surface; toraM: number | null; ldaM: number | null; trueDeg?: number }[] = [
   { id: '01', designator: '01', surface: 'paved', toraM: 610, ldaM: 610, trueDeg: 8.7 },
   { id: '19', designator: '19', surface: 'paved', toraM: 610, ldaM: 610, trueDeg: 188.7 },
-  { id: '07', designator: '07', surface: 'paved', toraM: 550, ldaM: 550, trueDeg: 70.8 },
-  { id: '25', designator: '25', surface: 'paved', toraM: 550, ldaM: 550, trueDeg: 250.8 },
-  { id: '01G', designator: '01G', surface: 'grass', toraM: 610, ldaM: 610 },
-  { id: '19G', designator: '19G', surface: 'grass', toraM: 610, ldaM: 610 },
+  { id: '07', designator: '07', surface: 'paved', toraM: 500, ldaM: 500, trueDeg: 70.8 },
+  { id: '25', designator: '25', surface: 'paved', toraM: 500, ldaM: 500, trueDeg: 250.8 },
+  { id: '01G', designator: '01G', surface: 'grass', toraM: 550, ldaM: 550 },
+  { id: '19G', designator: '19G', surface: 'grass', toraM: 550, ldaM: 550 },
   { id: '07G', designator: '07G', surface: 'grass', toraM: 400, ldaM: 400 },
   { id: '25G', designator: '25G', surface: 'grass', toraM: 400, ldaM: 400 },
 ];
@@ -249,7 +257,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         toraM: r.toraM,
         ldaM: r.ldaM,
         ddTrusted: r.toraM !== null && r.ldaM !== null,
-        source: r.trueDeg !== undefined ? [ESHOTT_SKYDEMON, ESHOTT_DD, ESHOTT_OSM] : [ESHOTT_SKYDEMON, ESHOTT_DD],
+        source: [ESHOTT_POOLEYS, ...(r.id.startsWith('07G') || r.id.startsWith('25G') ? [] : [ESHOTT_OP]), ESHOTT_DD, ...(r.trueDeg !== undefined ? [ESHOTT_OSM] : [])],
         ...(r.trueDeg !== undefined
           ? {
               headingDeg: r.trueDeg,
@@ -259,7 +267,7 @@ export const PRESET_AIRFIELDS: Airfield[] = [
           : {}),
       }),
     ),
-    source: [ESHOTT_SKYDEMON, ESHOTT_DD, ESHOTT_OP, ESHOTT_ORDERS, ESHOTT_OSM, AWC],
+    source: [ESHOTT_POOLEYS, ESHOTT_OP, ESHOTT_DD, ESHOTT_ORDERS, ESHOTT_OSM, AWC],
     flags: [],
     notes: [
       'PPR 01670 787 881.',

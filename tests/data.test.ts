@@ -184,21 +184,27 @@ describe('presets', () => {
       }
     }
   });
-  it('Eshott: EGNT with the caveat, 01/19 and 07/25 each paved and grass, full length (SkyDemon)', () => {
+  it('Eshott: EGNT with the caveat, 01/19 and 07/25 each paved and grass, full length (Pooleys and the operator)', () => {
     const e = PRESET_AIRFIELDS.find((a) => a.id === 'eshott')!;
     expect(e.metar).toMatchObject({ icao: 'EGNT', onSite: false });
     expect(e.elevationFt).toBe(197);
     expect(e.runways.map((r) => [r.id, r.designator, r.surface, r.headingDeg, r.toraM, r.ldaM, r.ddTrusted])).toEqual([
       ['01', '01', 'paved', 8.7, 610, 610, true],
       ['19', '19', 'paved', 188.7, 610, 610, true],
-      ['07', '07', 'paved', 70.8, 550, 550, true],
-      ['25', '25', 'paved', 250.8, 550, 550, true],
-      ['01G', '01G', 'grass', 10, 610, 610, true],
-      ['19G', '19G', 'grass', 190, 610, 610, true],
+      ['07', '07', 'paved', 70.8, 500, 500, true],
+      ['25', '25', 'paved', 250.8, 500, 500, true],
+      ['01G', '01G', 'grass', 10, 550, 550, true],
+      ['19G', '19G', 'grass', 190, 550, 550, true],
       ['07G', '07G', 'grass', 70, 400, 400, true],
       ['25G', '25G', 'grass', 250, 400, 400, true],
     ]);
     for (const r of e.runways) expect(r.slopePct).toBeNull();
+    // Lengths: the Pooleys plate everywhere, the operator page too except grass 07/25.
+    for (const r of e.runways) {
+      expect(r.source.some((s) => s.url?.includes('pooleys.com')), r.id).toBe(true);
+      expect(r.source.some((s) => s.url?.includes('eshottairfield.com')), r.id).toBe(!['07G', '25G'].includes(r.id));
+      expect(r.source.some((s) => /SkyDemon/.test(s.text)), r.id).toBe(false);
+    }
     // Tarmac: true bearings from the OpenStreetMap trace, +/-1. Grass: from the designator, +/-6.
     for (const r of e.runways) {
       const osm = r.surface === 'paved';
