@@ -5,7 +5,7 @@
   import * as F from './lib/format';
   import { computeWb, maxFuel, utilityCheck } from './lib/wb';
   import { takeoffDistance, landingDistance, judge, type FactorId, type PerfInput, type PerfResult } from './lib/performance';
-  import { windComponents } from './lib/wind';
+  import { windComponents, GUST_MODES, SECTOR_MODES, type GustMode, type SectorMode, type WindBasis } from './lib/wind';
   import { pressureAltitudeFt, isaDeviationC, densityAltitudeFt } from './lib/atmosphere';
   import { endurance, cruiseAltitudes, cruiseRowsAt, climbAllowanceUsg } from './lib/endurance';
   import { ageMinutes } from './lib/metar';
@@ -68,6 +68,7 @@
       soft: last.soft,
       grassOver20cm: last.grassLong,
       weightLb: wbr.loaded.weightLb,
+      windMethod: app.saved.windMethod,
     };
   });
 
@@ -85,7 +86,10 @@
     app[list] = [...cur];
   }
 
-  const wind = $derived(windInput && eff ? windComponents(windInput, eff.headingDeg, eff.headingUncertaintyDeg) : null);
+  const wind = $derived(windInput && eff ? windComponents(windInput, eff.headingDeg, eff.headingUncertaintyDeg, app.saved.windMethod) : null);
+  const WIND_MODES = ['steady', 'varying', 'vrb'] as const;
+  /** The speed and angle behind a crosswind or tailwind figure. */
+  const working = (b: WindBasis) => S.windWorking(S.windSpeedUsed[b.speed](F.kt1(b.speedKt)), b.angleDeg === null ? null : `${F.num(b.angleDeg, 0)}°`, b.sector);
   const pa = $derived(app.elevationFt !== null && app.weather.qnh !== null ? pressureAltitudeFt(app.elevationFt, app.weather.qnh) : null);
 
   // ---------------------------------------------------------------- setup summaries
@@ -564,20 +568,47 @@
       <div class="grid3">
         <NumField id="w-qnh" label={S.qnh} unit={S.unit.hpa} value={app.weather.qnh} dp={0} onchange={(v) => app.setWeather('qnh', v)} />
         <NumField id="w-oat" label={S.oat} unit={S.unit.degC} value={app.weather.oat} dp={0} allowNegative onchange={(v) => app.setWeather('oat', v)} />
-        <NumField
-          id="w-dir"
-          label={S.windDir}
-          unit={S.unit.deg}
-          hint={S.windDirHint}
-          value={app.weather.windDir}
-          dp={0}
-          onchange={(v) => app.setWeather('windDir', v === null ? null : ((v % 360) + 360) % 360)}
-        />
+      </div>
+      <div class="setrow windmode">
+        <span class="seglabel" id="w-mode">{S.windMode}</span>
+        <div class="seg" role="group" aria-labelledby="w-mode">
+          {#each WIND_MODES as m}
+            <button type="button" aria-pressed={app.weather.windMode === m} onclick={() => app.setWeather('windMode', m)}>{S.windModes[m]}</button>
+          {/each}
+        </div>
+      </div>
+      <div class="grid3">
+        {#if app.weather.windMode !== 'vrb'}
+          <NumField
+            id="w-dir"
+            label={S.windDir}
+            unit={S.unit.deg}
+            hint={S.windDirHint}
+            value={app.weather.windDir}
+            dp={0}
+            onchange={(v) => app.setWeather('windDir', v === null ? null : ((v % 360) + 360) % 360)}
+          />
+        {/if}
         <NumField id="w-spd" label={S.windSpeed} unit={S.unit.kt} value={app.weather.windKt} dp={0} onchange={(v) => app.setWeather('windKt', v)} />
         <NumField id="w-gst" label={S.gust} unit={S.unit.kt} value={app.weather.gustKt} dp={0} onchange={(v) => app.setWeather('gustKt', v)} />
-        <NumField id="w-vf" label={S.varFrom} unit={S.unit.deg} hint={S.varHint} value={app.weather.varFrom} dp={0} onchange={(v) => app.setWeather('varFrom', v)} />
-        <NumField id="w-vt" label={S.varTo} unit={S.unit.deg} value={app.weather.varTo} dp={0} onchange={(v) => app.setWeather('varTo', v)} />
-        <label class="check"><input type="checkbox" checked={app.weather.windVrb} onchange={(e) => app.setWeather('windVrb', (e.currentTarget as HTMLInputElement).checked)} /> {S.windVariable}</label>
+        {#if app.weather.windMode === 'varying'}
+          <NumField id="w-vf" label={S.varFrom} unit={S.unit.deg} hint={S.varHint} value={app.weather.varFrom} dp={0} onchange={(v) => app.setWeather('varFrom', v)} />
+          <NumField id="w-vt" label={S.varTo} unit={S.unit.deg} value={app.weather.varTo} dp={0} onchange={(v) => app.setWeather('varTo', v)} />
+        {/if}
+      </div>
+      <div class="grid2 windmethod">
+        <div class="field">
+          <label for="w-gm">{S.gustMethod}</label>
+          <select id="w-gm" value={app.saved.windMethod.gust} onchange={(e) => (app.saved.windMethod.gust = (e.currentTarget as HTMLSelectElement).value as GustMode)}>
+            {#each GUST_MODES as m}<option value={m}>{S.gustMethods[m]}</option>{/each}
+          </select>
+        </div>
+        <div class="field">
+          <label for="w-sm">{S.sectorMethod}</label>
+          <select id="w-sm" value={app.saved.windMethod.sector} onchange={(e) => (app.saved.windMethod.sector = (e.currentTarget as HTMLSelectElement).value as SectorMode)}>
+            {#each SECTOR_MODES as m}<option value={m}>{S.sectorMethods[m]}</option>{/each}
+          </select>
+        </div>
       </div>
 
       {#if rw && eff}
@@ -612,11 +643,15 @@
           {/if}
           {#if wind}
             <dt>{S.headwind} / {S.tailwind.toLowerCase()}</dt>
-            <dd class="num">{wind.tailwindKt > 0 ? `${S.tailwind} ${F.kt1(wind.tailwindKt)}` : `${S.headwind} ${F.kt1(wind.headwindKt)}`}</dd>
+            <dd class="num">
+              {wind.tailwindKt > 0 ? `${S.tailwind} ${F.kt1(wind.tailwindKt)}` : `${S.headwind} ${F.kt1(wind.headwindKt)}`}
+              {#if wind.tailwindKt > 0 && wind.tailBasis}<span class="working">{working(wind.tailBasis)}</span>{/if}
+            </dd>
             <dt>{S.crosswind}</dt>
             <dd class="num">
               {F.kt1(wind.crosswindKt)}
-              {#if wind.nominal && wind.nominal.from !== 'none'}{wind.nominal.from === 'left' ? S.fromLeft : S.fromRight}{/if}
+              {#if wind.crossBasis && wind.crossBasis.side !== 'none' && wind.crosswindKt > 0}{wind.crossBasis.side === 'left' ? S.fromLeft : S.fromRight}{/if}
+              {#if wind.crossBasis && wind.crosswindKt > 0}<span class="working">{working(wind.crossBasis)}</span>{/if}
             </dd>
           {/if}
         </dl>
@@ -776,6 +811,17 @@
 </main>
 
 <style>
+  .windmode {
+    margin: 0.6rem 0;
+  }
+  .windmethod {
+    margin-top: 0.8rem;
+  }
+  .working {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
   .sumrow {
     display: flex;
     justify-content: space-between;

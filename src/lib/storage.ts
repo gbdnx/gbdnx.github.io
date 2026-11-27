@@ -3,6 +3,7 @@
 
 import type { Aircraft, Airfield, Flag, Runway, SourceNote } from './model';
 import { DEFAULT_UNITS, type Units } from './units';
+import { DEFAULT_WIND_METHOD, GUST_MODES, SECTOR_MODES, type GustMode, type SectorMode, type WindMethod } from './wind';
 
 export const STORAGE_KEY = 'gbdnx.v1';
 export const EXPORT_KIND = 'gbdnx-user-data';
@@ -47,6 +48,8 @@ export interface Saved {
   theme: Theme;
   /** The tab last shown. */
   tab: TabId;
+  /** How crosswind and tailwind use the gust and a varying sector. Absent in older saves: the default. */
+  windMethod: WindMethod;
   /** The user's own aircraft and airfields: confirmed changes to presets, copies and custom ones. */
   aircraft: Aircraft[];
   airfields: Airfield[];
@@ -78,6 +81,7 @@ export function defaultSaved(): Saved {
     units: { ...DEFAULT_UNITS },
     theme: 'system',
     tab: 'wb',
+    windMethod: { ...DEFAULT_WIND_METHOD },
     aircraft: [],
     airfields: [],
     setup: { aircraftId: null, airfieldId: null },
@@ -229,6 +233,11 @@ export function parseSaved(raw: string | null): Saved {
   };
   d.theme = x.theme === 'dark' || x.theme === 'light' ? x.theme : 'system';
   d.tab = (TABS as readonly unknown[]).includes(x.tab) ? (x.tab as TabId) : 'wb';
+  const wm = isObj(x.windMethod) ? x.windMethod : {};
+  d.windMethod = {
+    gust: (GUST_MODES as readonly unknown[]).includes(wm.gust) ? (wm.gust as GustMode) : DEFAULT_WIND_METHOD.gust,
+    sector: (SECTOR_MODES as readonly unknown[]).includes(wm.sector) ? (wm.sector as SectorMode) : DEFAULT_WIND_METHOD.sector,
+  };
   d.aircraft = Array.isArray(x.aircraft) ? x.aircraft.map(validateAircraft).filter((a): a is Aircraft => !!a) : [];
   d.airfields = Array.isArray(x.airfields) ? x.airfields.map(validateAirfield).filter((a): a is Airfield => !!a) : [];
   if (isObj(x.variants)) for (const [k, v] of Object.entries(x.variants)) if (typeof v === 'string') d.variants[k] = v;

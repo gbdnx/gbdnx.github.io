@@ -8,7 +8,7 @@ import { isReady, type Aircraft, type Airfield, type ReadyType, type Runway } fr
 import { defaultRunway, effectiveRunway } from './runway';
 import { confirmAircraft, confirmAirfield, effectiveType, migrateSaved, setupAfterDelete } from './setup';
 import { effectiveList, loadSaved, save, type Saved } from './storage';
-import type { WindInput } from './wind';
+import { windInputOf, windModeOf, type WindMode } from './wind';
 
 import type { FactorId } from './performance';
 
@@ -16,7 +16,7 @@ export interface Weather {
   qnh: number | null;
   oat: number | null;
   windDir: number | null;
-  windVrb: boolean;
+  windMode: WindMode;
   windKt: number | null;
   gustKt: number | null;
   /** METAR "dddVddd" sector. */
@@ -38,20 +38,10 @@ export type SetupRequest =
 /** What the page shows: a setup step, or the calculator. */
 export type Stage = { kind: 'aircraft' | 'airfield'; firstRun: boolean; request: SetupRequest | null } | { kind: 'calc' };
 
-/** Wind as the calculations take it. Null when not enough is known. */
-export function windInputOf(w: Weather): WindInput | null {
-  if (w.windKt === null) return null;
-  if (w.windKt === 0) return { dirDeg: 0, speedKt: 0, gustKt: w.gustKt };
-  if (w.windVrb) return { dirDeg: null, speedKt: w.windKt, gustKt: w.gustKt };
-  if (w.windDir === null) return null;
-  const varying = w.varFrom !== null && w.varTo !== null ? { from: w.varFrom, to: w.varTo } : null;
-  return { dirDeg: w.windDir, speedKt: w.windKt, gustKt: w.gustKt, varying };
-}
-
 class AppState {
   saved = $state<Saved>(migrateSaved(loadSaved(), PRESET_AIRCRAFT, PRESET_AIRFIELDS));
   saveOk = $state(true);
-  weather = $state<Weather>({ qnh: null, oat: null, windDir: null, windVrb: false, windKt: null, gustKt: null, varFrom: null, varTo: null });
+  weather = $state<Weather>({ qnh: null, oat: null, windDir: null, windMode: 'steady', windKt: null, gustKt: null, varFrom: null, varTo: null });
   /** Factors switched off. Session only: every new session starts with all factors on. */
   disabledTo = $state<FactorId[]>([]);
   disabledLdg = $state<FactorId[]>([]);
@@ -92,7 +82,7 @@ class AppState {
   /** The runway picked by the wind, when the wind decided it. */
   runwayByWind = $derived(!this.runwayPicked && this.windInput !== null && this.airfield.runways.length > 1);
   runway = $derived<Runway | null>(
-    defaultRunway(this.airfield.runways, this.runwayPicked ? null : this.windInput, this.saved.last.runwayId),
+    defaultRunway(this.airfield.runways, this.runwayPicked ? null : this.windInput, this.saved.last.runwayId, this.saved.windMethod),
   );
 
   variant = $derived.by(() => {
@@ -185,7 +175,7 @@ class AppState {
   private clearFilled() {
     for (const k of Object.keys(this.weather) as (keyof Weather)[]) {
       if (this.typed[k]) continue;
-      if (k === 'windVrb') this.weather.windVrb = false;
+      if (k === 'windMode') this.weather.windMode = 'steady';
       else this.weather[k] = null;
     }
     this.filledFrom = null;
@@ -218,10 +208,10 @@ class AppState {
     if (m.windKt !== null) {
       // Wind is one observation: fill all of it or none of it.
       const windTyped =
-        this.typed.windDir || this.typed.windKt || this.typed.gustKt || this.typed.windVrb || this.typed.varFrom || this.typed.varTo;
+        this.typed.windDir || this.typed.windKt || this.typed.gustKt || this.typed.windMode || this.typed.varFrom || this.typed.varTo;
       if (!windTyped) {
         this.weather.windKt = m.windKt;
-        this.weather.windVrb = m.windDirDeg === null && m.windKt > 0;
+        this.weather.windMode = windModeOf(m.windDirDeg, m.windKt, m.varying);
         this.weather.windDir = m.windDirDeg;
         this.weather.gustKt = m.gustKt;
         this.weather.varFrom = m.varying?.from ?? null;

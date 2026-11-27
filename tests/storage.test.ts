@@ -38,6 +38,16 @@ describe('saved state', () => {
     expect(validateAircraft({ id: 'a', registration: 'G-AAAA', typeId: 'aa1b', planningBurnUsgPerHr: -2 })!.planningBurnUsgPerHr).toBeNull();
     expect(validateAircraft({ id: 'a', registration: 'G-AAAA', typeId: 'aa1b', planningBurnUsgPerHr: 6 })!.planningBurnUsgPerHr).toBe(6);
   });
+  it('wind method: saved, defaulted for older saves, junk ignored', () => {
+    expect(defaultSaved().windMethod).toEqual({ gust: 'gust', sector: 'mean' });
+    const s = defaultSaved();
+    s.windMethod = { gust: 'half', sector: 'ignore' };
+    expect(parseSaved(JSON.stringify(s)).windMethod).toEqual({ gust: 'half', sector: 'ignore' });
+    const { windMethod: _, ...old } = defaultSaved();
+    expect(parseSaved(JSON.stringify(old)).windMethod).toEqual({ gust: 'gust', sector: 'mean' });
+    expect(parseSaved(JSON.stringify({ ...old, windMethod: { gust: 'max', sector: 7 } })).windMethod).toEqual({ gust: 'gust', sector: 'mean' });
+    expect(parseSaved(JSON.stringify({ ...old, windMethod: { sector: 'gust' } })).windMethod).toEqual({ gust: 'gust', sector: 'gust' });
+  });
   it('a storage that throws does not break the app', () => {
     const bad = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('full'); } };
     expect(loadSaved(bad)).toEqual(defaultSaved());

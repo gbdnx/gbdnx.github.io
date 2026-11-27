@@ -165,7 +165,19 @@ export const S = {
   windDirHint: 'degrees true',
   windSpeed: 'Wind speed',
   gust: 'Gust',
-  windVariable: 'Variable direction',
+  windMode: 'Wind direction',
+  windModes: { steady: 'Steady', varying: 'Varying', vrb: 'No steady direction (VRB)' } as const,
+  gustMethod: 'Crosswind and tailwind speed',
+  gustMethods: { gust: 'Full gust', half: 'Halfway between mean and gust', mean: 'Mean wind only' } as const,
+  sectorMethod: 'Sector for crosswind and tailwind',
+  sectorMethods: { mean: 'Mean wind across the sector', gust: 'Your chosen speed across the sector (most cautious)', ignore: 'Ignore the sector' } as const,
+  windSpeedUsed: {
+    gust: (kt: string) => `${kt} gust`,
+    half: (kt: string) => `${kt} between mean and gust`,
+    mean: (kt: string) => `${kt} mean wind`,
+  } as const,
+  windWorking: (speed: string, angle: string | null, sector: boolean) =>
+    angle === null ? `Any direction: ${speed}` : `${sector ? 'Varying sector: ' : ''}${speed} at ${angle} to the runway`,
   metarCaveat: (st: string, name: string, af: string, nm: string | null) =>
     nm ? `${st} ${name} is ${nm} from ${af}.` : `${st} ${name} is not at ${af}.`,
   metarObserved: (st: string, time: string, age: string) => `${st} ${time}Z · ${age} ago`,
@@ -251,7 +263,7 @@ export const S = {
           name: 'Tailwind',
           detail:
             (p.kt as number) > 0
-              ? `${fmt.kt(p.kt as number)} peak wind: ×${p.full} per ${fmt.kt(p.perKt as number)} (10% of lift-off speed)`
+              ? `${fmt.kt(p.kt as number)}: ×${p.full} per ${fmt.kt(p.perKt as number)} (10% of lift-off speed)`
               : '',
         };
       case 'temperature': {
@@ -405,7 +417,7 @@ export const S = {
     'Weight and balance: the schedule\'s basic weight, each load at its arm and the usable fuel. The CG must stay inside the envelope from the loaded point down to zero usable fuel.',
     'Max fuel: the most usable fuel that keeps the weight and CG within limits all the way down to zero usable fuel.',
     'Take-off and landing: the POH figure for the pressure altitude. The POH\'s own corrections apply where it has them and CAA SafetySense factors where it doesn\'t. Then ×1.33 for take-off and ×1.43 for landing. Nothing is extrapolated.',
-    'Wind: headwind credit uses the mean wind but tailwind and crosswind use the gust. If the runway heading is uncertain or the wind varies, the app takes the worst case.',
+    'Wind: headwind credit uses the mean wind from the least favourable direction in a varying sector. By default crosswind and tailwind use whichever is worse: your chosen speed from the mean direction or the mean wind from anywhere in the sector. The app treats a VRB wind as straight across and straight behind. It also checks every heading in the runway\'s ± band.',
     'Setup: choose an aircraft and an airfield, check the figures and confirm. The app keeps them until you change them.',
     'Runway: when the wind is known the app starts on the runway with the most headwind.',
     'Endurance: how long the fuel lasts after taxi, take-off and climb. The app uses the higher of the POH cruise fuel flow and your planning burn.',
@@ -425,6 +437,7 @@ export const S = {
     { text: 'UK AIP (NATS)', url: 'https://nats-uk.ead-it.com/cms-nats/opencms/en/Publications/AIP/' },
     { text: 'UK CAA aircraft register (G-INFO)', url: 'https://www.caa.co.uk/aircraft-register/g-info/search-g-info/' },
     { text: 'SkyDemon (Eshott runways, Nov 2026)', url: 'https://www.skydemon.aero/' },
+    { text: 'OpenStreetMap (Eshott tarmac runway headings, Nov 2026)', url: 'https://www.openstreetmap.org/' },
     { text: 'Weather: METARs from metar.vatsim.net', url: 'https://metar.vatsim.net/' },
   ],
   photo: 'Photo',

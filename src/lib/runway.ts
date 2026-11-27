@@ -2,7 +2,7 @@
 // from the confirmed airfield; the pilot changes them through the airfield setup.
 
 import type { Airfield, Runway, Surface } from './model';
-import { windComponents, type WindInput } from './wind';
+import { windComponents, type WindInput, type WindMethod } from './wind';
 
 export interface EffectiveRunway {
   elevationFt: number | null;
@@ -37,7 +37,7 @@ const TIE_KT = 0.05;
  * negative headwind). Among equals the last used wins, then the first listed. Without a wind, or when
  * no runway has a heading: the last used, else the first.
  */
-export function defaultRunway(runways: Runway[], wind: WindInput | null, lastId: string | null): Runway | null {
+export function defaultRunway(runways: Runway[], wind: WindInput | null, lastId: string | null, method?: WindMethod): Runway | null {
   if (!runways.length) return null;
   const last = runways.find((r) => r.id === lastId) ?? null;
   if (!wind) return last ?? runways[0];
@@ -45,7 +45,7 @@ export function defaultRunway(runways: Runway[], wind: WindInput | null, lastId:
   let bestKt = -Infinity;
   for (const r of runways) {
     if (r.headingDeg === null) continue;
-    const c = windComponents(wind, r.headingDeg, r.headingUncertaintyDeg);
+    const c = windComponents(wind, r.headingDeg, r.headingUncertaintyDeg, method);
     const kt = c.headwindKt - c.tailwindKt;
     if (kt > bestKt + TIE_KT) {
       best = [r];

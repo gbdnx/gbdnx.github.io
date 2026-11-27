@@ -50,7 +50,9 @@ describe('default runway', () => {
   });
 
   it('among equal headwinds the last used wins (paved and grass on one heading)', () => {
-    expect(ids(defaultRunway(eshott.runways, { dirDeg: 250, speedKt: 12 }, '25G'))).toBe('25G');
+    const pair = [rw(eshott, '25'), { ...rw(eshott, '25'), id: '25G', designator: '25G', surface: 'grass' as const }];
+    expect(ids(defaultRunway(pair, { dirDeg: 250, speedKt: 12 }, '25G'))).toBe('25G');
+    expect(ids(defaultRunway(pair, { dirDeg: 250, speedKt: 12 }, '25'))).toBe('25');
   });
 
   it('calm or variable wind favours no runway: the last used', () => {

@@ -189,16 +189,23 @@ describe('presets', () => {
     expect(e.metar).toMatchObject({ icao: 'EGNT', onSite: false });
     expect(e.elevationFt).toBe(197);
     expect(e.runways.map((r) => [r.id, r.designator, r.surface, r.headingDeg, r.toraM, r.ldaM, r.ddTrusted])).toEqual([
-      ['01', '01', 'paved', 10, 610, 610, true],
-      ['19', '19', 'paved', 190, 610, 610, true],
-      ['07', '07', 'paved', 70, 550, 550, true],
-      ['25', '25', 'paved', 250, 550, 550, true],
+      ['01', '01', 'paved', 8.7, 610, 610, true],
+      ['19', '19', 'paved', 188.7, 610, 610, true],
+      ['07', '07', 'paved', 70.8, 550, 550, true],
+      ['25', '25', 'paved', 250.8, 550, 550, true],
       ['01G', '01G', 'grass', 10, 610, 610, true],
       ['19G', '19G', 'grass', 190, 610, 610, true],
       ['07G', '07G', 'grass', 70, 400, 400, true],
       ['25G', '25G', 'grass', 250, 400, 400, true],
     ]);
     for (const r of e.runways) expect(r.slopePct).toBeNull();
+    // Tarmac: true bearings from the OpenStreetMap trace, +/-1. Grass: from the designator, +/-6.
+    for (const r of e.runways) {
+      const osm = r.surface === 'paved';
+      expect(r.headingUncertaintyDeg, r.id).toBe(osm ? 1 : 6);
+      expect(r.source.some((s) => s.url === 'https://www.openstreetmap.org/'), r.id).toBe(osm);
+      expect(r.headingNote, r.id).toMatch(osm ? /OpenStreetMap/ : /designator/);
+    }
   });
   it('Carlisle and Kirkbride ask for distances; Sherburn 06/24 uses the lower published pair', () => {
     for (const id of ['carlisle', 'kirkbride']) {

@@ -7,7 +7,7 @@ import { isaTempC, pressureAltitudeFt, densityAltitudeFt } from './atmosphere';
 import { interp1, interp2 } from './interp';
 import type { TypePerf, PerfVariant, Surface, TempCorrection } from './model';
 import { deltaCToDeltaF, ftToM } from './units';
-import { windComponents, type WindInput, type WindComponents } from './wind';
+import { windComponents, type WindInput, type WindComponents, type WindMethod } from './wind';
 
 export type Phase = 'takeoff' | 'landing';
 
@@ -36,6 +36,8 @@ export interface PerfInput {
   qnhHpa: number | null;
   oatC: number | null;
   wind: WindInput | null;
+  /** How crosswind and tailwind use the gust and a varying sector. Default: DEFAULT_WIND_METHOD. */
+  windMethod?: WindMethod;
   runway: RunwayConditions;
   wet: boolean;
   soft: boolean;
@@ -95,7 +97,7 @@ function common(inp: PerfInput, paFtTable: number[], tableWeightLb: number) {
   const paUsedFt = Math.max(paFt, paFtTable[0]);
   // Standard temperature is that of the column actually used, so a sub-sea-level PA does not earn a warmer "standard".
   const isaDevC = inp.oatC! - isaTempC(paUsedFt);
-  const wind = windComponents(inp.wind!, inp.runway.headingDeg, inp.runway.headingUncertaintyDeg);
+  const wind = windComponents(inp.wind!, inp.runway.headingDeg, inp.runway.headingUncertaintyDeg, inp.windMethod);
   return {
     kind: 'ok' as const,
     paFt,

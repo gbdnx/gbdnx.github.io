@@ -25,8 +25,16 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
   the manual's own corrections where it has them, the CAA SafetySense factors where it does not, then the CAA
   general safety factor (x1.33 take-off, x1.43 landing). Compared with TORA and LDA. Every factor is a
   separate line that can be switched off for the session, and with any factor off there is no GO.
-- **Wind**: head, tail and crosswind for the runway. Headwind credit uses the mean wind but tailwind and
-  crosswind use the gust. METAR variation sectors and uncertain runway headings use the worst case.
+- **Wind**: head, tail and crosswind for the runway. The wind direction is Steady, Varying (a METAR
+  "dddVddd" sector) or No steady direction (VRB). Headwind credit uses the mean wind from the direction that
+  gives the least headwind, across the runway heading's ± band and any sector. Two settings, saved in the
+  browser, decide crosswind and tailwind: the speed (full gust, the default; halfway between mean and gust; or the
+  mean) and the varying sector (the default takes the larger of that speed at the mean direction and the mean
+  wind at the worst direction in the sector; the most cautious takes that speed at the worst direction; or the
+  sector is ignored). VRB counts as a direct crosswind and a direct tailwind at that speed. The page shows the
+  speed and angle behind each crosswind and tailwind figure. The rule is in `src/lib/wind.ts`.
+- **Runway headings**: true bearings where a survey gives them: the AIP's, or OpenStreetMap's trace ±1° for
+  Eshott's tarmac runways. Otherwise the designator, ±6° (±5° rounding plus about 1° of magnetic variation).
 - **Setup**: pick a preset aircraft or Custom, then check every figure: registration, type, basic weight, arm
   and moment, maximum weight, the arm of each seat and baggage area, tank capacity, usable fuel, fuel arm,
   planning fuel burn and any propeller tables. Each section lists the source of its figures, and a figure that
@@ -40,7 +48,8 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
 - **Endurance**: uses the higher of the manual's cruise fuel flow and the aircraft's planning fuel burn. It
   subtracts a reserve and an allowance for taxi, take-off and climb.
 - **Weather**: fetches the raw METAR for the airfield's station from https://metar.vatsim.net (on load,
-  when the airfield changes and on Refresh) and fills QNH, temperature and wind. Fields the pilot has typed
+  when the airfield changes and on Refresh) and fills QNH, temperature and wind, setting the direction to match
+  the report. Fields the pilot has typed
   in are never overwritten. The URL is `METAR_URL` in `src/config.ts`. Offline, weather is entered by hand.
 - **Your data**: the Aircraft and airfields tab lists your saved aircraft and airfields. You can duplicate or
   delete each one. Deleting a changed preset brings the preset back. Everything stays in this browser. Export

@@ -119,7 +119,10 @@ export const PRESET_AIRCRAFT: Aircraft[] = [
 
 const AWC: SourceNote = { text: 'METAR station position: aviationweather.gov', url: 'https://aviationweather.gov/' };
 
-/** Heading band for headings taken from a designator: +/-5 deg rounding plus about 1 deg of magnetic variation. */
+/**
+ * Heading band for headings taken from a designator: +/-5 deg for the designator's rounding to 10 deg,
+ * plus about 1 deg of magnetic variation (METAR winds are true, designators are magnetic).
+ */
 const DESIGNATOR_BAND = 6;
 
 function designatorRunway(
@@ -173,6 +176,12 @@ function aipRunway(
 }
 
 const ESHOTT_SKYDEMON: SourceNote = { text: 'SkyDemon, Nov 2026.' };
+const ESHOTT_OSM: SourceNote = {
+  text: 'Tarmac runway headings from OpenStreetMap (Nov 2026). OpenStreetMap labels the cross runway 08/26, but the operator and SkyDemon call it 07/25.',
+  url: 'https://www.openstreetmap.org/',
+};
+/** Tracing error in the OpenStreetMap runway outline, degrees. */
+const OSM_BAND = 1;
 const ESHOTT_DD: SourceNote = { text: 'Unlicensed: no declared distances published. The app uses the full length for TORA and LDA.' };
 const ESHOTT_OP: SourceNote = { text: 'Eshott Airfield pilot information (elevation, circuit, boundary fence)', url: 'https://eshottairfield.com/pilot-info' };
 const ESHOTT_ORDERS: SourceNote = {
@@ -212,12 +221,14 @@ const SHERBURN_0119: Flag = {
 // ---------------------------------------------------------------- Eshott runways
 // Lengths in metres, one line per runway direction (SkyDemon, Nov 2026).
 // Eshott is unlicensed and publishes no declared distances, so TORA and LDA are the full length.
-// Null makes the app ask the pilot. Headings come from the designators; slope isn't published.
-const ESHOTT_RUNWAYS: { id: string; designator: string; surface: Surface; toraM: number | null; ldaM: number | null }[] = [
-  { id: '01', designator: '01', surface: 'paved', toraM: 610, ldaM: 610 },
-  { id: '19', designator: '19', surface: 'paved', toraM: 610, ldaM: 610 },
-  { id: '07', designator: '07', surface: 'paved', toraM: 550, ldaM: 550 },
-  { id: '25', designator: '25', surface: 'paved', toraM: 550, ldaM: 550 },
+// Null makes the app ask the pilot. Slope isn't published.
+// Tarmac headings are TRUE bearings from the OpenStreetMap runway trace (Overpass, Nov 2026), +/-1 deg for
+// tracing error. The grass strips aren't in OpenStreetMap: their headings come from the designators.
+const ESHOTT_RUNWAYS: { id: string; designator: string; surface: Surface; toraM: number | null; ldaM: number | null; trueDeg?: number }[] = [
+  { id: '01', designator: '01', surface: 'paved', toraM: 610, ldaM: 610, trueDeg: 8.7 },
+  { id: '19', designator: '19', surface: 'paved', toraM: 610, ldaM: 610, trueDeg: 188.7 },
+  { id: '07', designator: '07', surface: 'paved', toraM: 550, ldaM: 550, trueDeg: 70.8 },
+  { id: '25', designator: '25', surface: 'paved', toraM: 550, ldaM: 550, trueDeg: 250.8 },
   { id: '01G', designator: '01G', surface: 'grass', toraM: 610, ldaM: 610 },
   { id: '19G', designator: '19G', surface: 'grass', toraM: 610, ldaM: 610 },
   { id: '07G', designator: '07G', surface: 'grass', toraM: 400, ldaM: 400 },
@@ -238,10 +249,17 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         toraM: r.toraM,
         ldaM: r.ldaM,
         ddTrusted: r.toraM !== null && r.ldaM !== null,
-        source: [ESHOTT_SKYDEMON, ESHOTT_DD],
+        source: r.trueDeg !== undefined ? [ESHOTT_SKYDEMON, ESHOTT_DD, ESHOTT_OSM] : [ESHOTT_SKYDEMON, ESHOTT_DD],
+        ...(r.trueDeg !== undefined
+          ? {
+              headingDeg: r.trueDeg,
+              headingUncertaintyDeg: OSM_BAND,
+              headingNote: `True bearing ${r.trueDeg.toFixed(1)}° from the runway as drawn on OpenStreetMap.`,
+            }
+          : {}),
       }),
     ),
-    source: [ESHOTT_SKYDEMON, ESHOTT_DD, ESHOTT_OP, ESHOTT_ORDERS, AWC],
+    source: [ESHOTT_SKYDEMON, ESHOTT_DD, ESHOTT_OP, ESHOTT_ORDERS, ESHOTT_OSM, AWC],
     flags: [],
     notes: [
       'PPR 01670 787 881.',
