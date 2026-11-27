@@ -27,8 +27,10 @@ Live site: https://gbdnx.github.io (GitHub Pages, repository `gbdnx/gbdnx.github
   separate line that can be switched off for the session, and with any factor off there is no GO.
 - **Obstacles**: each runway direction can carry one obstacle past the far end (climb-out) and one before the
   threshold (approach). The pilot enters its height above the runway in feet, its distance along the centreline
-  and a note. The presets carry none. Climb-out: the aircraft reaches 50 ft at the factored take-off distance and
-  climbs at the manual's rate with no headwind credit. The climb table is for one weight and is read at pressure
+  and a note. Eshott's preset carries defaults: the Environment Agency LIDAR height (Dec 2018) plus 10 ft for tree
+  growth, or the older flying orders' figure where higher, at the nearer distance (`research/eshott-obstacles.md`).
+  Climb-out: the aircraft reaches 50 ft at the factored take-off distance and climbs at the manual's rate with no
+  headwind credit. The climb table is for one weight and is read at pressure
   altitude with the manual's hot-day correction where it has one and at density altitude where it doesn't.
   Ground speed is the climb speed as TAS plus any tailwind. Clearance under 50 ft is a caution and under 0 a
   NO-GO. Approach: an obstacle above a 1 in 20 (5%) slope crossing the threshold at 50 ft moves the 50 ft point
@@ -90,6 +92,10 @@ All figures carry their source in the app ("Sources", at the bottom). The resear
   on the Pooleys plate only. Unlicensed: no declared distances are published, so the app uses the full length as
   TORA and LDA. The table is `ESHOTT_RUNWAYS` in
   `src/data/presets.ts`.
+- Eshott obstacles: Environment Agency LIDAR Composite 1 m DSM and DTM, survey flown 10 Dec 2018 (Open Government
+  Licence v3.0), the older flying orders and Google Maps measurements. `research/eshott-obstacles.md` and
+  `research/eshott-obstacles.json` have the measurements and the derived defaults (`ESHOTT_OBSTACLES` in
+  `src/data/presets.ts`).
 - Weather: https://metar.vatsim.net/
 
 The source PDFs are copyright and are not in the repository.

@@ -92,6 +92,8 @@
     return [
       ...(r.headingNote ? [{ label: S.heading.toLowerCase(), text: r.headingNote }] : []),
       ...r.source.map((s) => ({ label: S.runway.toLowerCase(), text: s.text })),
+      ...(r.departureObstacle?.source ? [{ label: S.vClimbOut.toLowerCase(), text: r.departureObstacle.source }] : []),
+      ...(r.approachObstacle?.source ? [{ label: S.vApproach.toLowerCase(), text: r.approachObstacle.source }] : []),
       ...r.flags.map((fl) => ({ label: S.runway.toLowerCase(), text: fl.text })),
     ];
   };

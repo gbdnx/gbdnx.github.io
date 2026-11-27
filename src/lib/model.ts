@@ -260,6 +260,8 @@ export interface Obstacle {
   distanceM: number;
   /** What it is, for example trees. */
   note: string;
+  /** Where a preset's figures come from. Dropped when the pilot changes the height or distance. */
+  source?: string;
 }
 
 export interface Runway {

@@ -671,6 +671,7 @@
           <dd class="num">{eff.slopePct === null ? S.slopeUnknownNote : !eff.slopeSignKnown ? `${F.pct(Math.abs(eff.slopePct))} · ${S.slopeDirUnknown}` : F.pct(eff.slopePct)}</dd>
         </dl>
         {#if toraM === null || ldaM === null}<p class="small">{S.ddEnter}</p>{/if}
+        <Flags flags={rw.flags} />
 
         <dl class="kv">
           <dt>{S.pressureAlt}</dt>
@@ -835,9 +836,14 @@
     <Sources sources={app.airfield.source} />
     {#if rw}
       {@const rwSources = rw.source.filter((r) => !app.airfield.source.some((a) => a.text === r.text))}
-      {#if rw.headingNote || rw.flags.length || rwSources.length}
+      {@const obsSources = [
+        rw.departureObstacle?.source ? `${S.vClimbOut}: ${rw.departureObstacle.source}` : '',
+        rw.approachObstacle?.source ? `${S.vApproach}: ${rw.approachObstacle.source}` : '',
+      ].filter(Boolean)}
+      {#if rw.headingNote || rw.flags.length || rwSources.length || obsSources.length}
         <h3>{S.runway} {rw.designator}</h3>
         {#if rw.headingNote}<p class="small">{rw.headingNote}</p>{/if}
+        {#each obsSources as o}<p class="small">{o}</p>{/each}
         <Flags flags={rw.flags} />
         <Sources sources={rwSources} />
       {/if}

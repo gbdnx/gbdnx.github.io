@@ -163,7 +163,8 @@ function obstacle(x: unknown): Obstacle | undefined {
   const heightFt = numOrNull(x.heightFt);
   const distanceM = numOrNull(x.distanceM);
   if (heightFt === null || distanceM === null || heightFt < 0 || distanceM < 0) return undefined;
-  return { heightFt, distanceM, note: str(x.note, 100) ?? '' };
+  const source = str(x.source, 1000) ?? undefined;
+  return { heightFt, distanceM, note: str(x.note, 100) ?? '', ...(source ? { source } : {}) };
 }
 
 function validateRunway(x: unknown): Runway | null {

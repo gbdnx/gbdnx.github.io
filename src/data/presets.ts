@@ -3,7 +3,7 @@
 // research/data-notes.md for the full trail). Nothing here is invented: unknown values are null and
 // the UI asks for them.
 
-import type { Aircraft, Airfield, Flag, Runway, SourceNote, Surface } from '../lib/model';
+import type { Aircraft, Airfield, Flag, Obstacle, Runway, SourceNote, Surface } from '../lib/model';
 import { LITRES_PER_USG } from '../lib/units';
 
 const ginfo = (id: number): SourceNote => ({
@@ -187,7 +187,7 @@ const ESHOTT_OSM: SourceNote = {
 const OSM_BAND = 1;
 const ESHOTT_DD: SourceNote = { text: 'Unlicensed: no declared distances published. The app uses the full length for TORA and LDA.' };
 const ESHOTT_OP: SourceNote = {
-  text: 'Eshott Airfield pilot information (runway lengths except grass 07/25, elevation, circuit, boundary fence)',
+  text: 'Eshott Airfield pilot information (elevation, circuit, boundary fence, runway lengths except grass 07/25)',
   url: 'https://eshottairfield.com/pilot-info',
 };
 const ESHOTT_ORDERS: SourceNote = {
@@ -232,6 +232,70 @@ const SHERBURN_0119: Flag = {
 // Null makes the app ask the pilot. Slope isn't published.
 // Tarmac headings are TRUE bearings from the OpenStreetMap runway trace (Overpass, Nov 2026), +/-1 deg for
 // tracing error. The grass strips aren't in OpenStreetMap: their headings come from the designators.
+// ---------------------------------------------------------------- Eshott obstacles
+// research/eshott-obstacles.md has the measurements and the derivation. Each physical runway end has one
+// obstacle, which is the climb-out obstacle for the opposite direction and the approach obstacle for its own.
+// Height above the runway end: the higher of the EA LIDAR height (flown 10 Dec 2018, leaf-off) plus 10 ft for
+// tree growth and the older flying orders' figure. Distance: the nearer of the LIDAR distance and a Google Maps
+// measurement. Beyond the 25 (and 25G) end the LIDAR has only 4-5 ft bales; farm machinery of unknown height
+// is parked there, so there is no default and the runway carries a note instead.
+const EA_LIDAR: SourceNote = {
+  text: 'Environment Agency LIDAR Composite 1 m first-return DSM and DTM, survey flown 10 Dec 2018. Contains Environment Agency information © Environment Agency and/or database right (Open Government Licence v3.0).',
+  url: 'https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs',
+};
+const ESHOTT_END_OBSTACLE: Record<'01' | '19' | '07' | '01G' | '19G' | '07G', Obstacle> = {
+  '01': {
+    heightFt: 35,
+    distanceM: 89.8,
+    note: 'trees',
+    source: 'Older flying orders: 35 ft at about 90 m. EA LIDAR (Dec 2018): 22 ft at 90 m, 32 ft with 10 ft for growth. Google Maps: about 90 m.',
+  },
+  '19': {
+    heightFt: 37,
+    distanceM: 414.3,
+    note: 'trees',
+    source: 'EA LIDAR (Dec 2018): nothing over 1 m until 27 ft trees at 414 m, 37 ft with 10 ft for growth.',
+  },
+  '07': {
+    heightFt: 25,
+    distanceM: 30.8,
+    note: 'trees',
+    source: 'Older flying orders: 20 to 25 ft at about 55 m. EA LIDAR (Dec 2018): 10 ft shelterbelt at 31 m, 20 ft with 10 ft for growth. Google Maps: trees at about 100 m.',
+  },
+  '01G': {
+    heightFt: 39,
+    distanceM: 162.9,
+    note: 'trees',
+    source: 'EA LIDAR (Dec 2018): 29 ft at 163 m, 39 ft with 10 ft for growth.',
+  },
+  '19G': {
+    heightFt: 40,
+    distanceM: 395,
+    note: 'trees',
+    source: 'EA LIDAR (Dec 2018): 30 ft trees at 395 m, 40 ft with 10 ft for growth.',
+  },
+  '07G': {
+    heightFt: 25,
+    distanceM: 65.6,
+    note: 'trees',
+    source: 'EA LIDAR (Dec 2018): 15 ft at 66 m, 25 ft with 10 ft for growth.',
+  },
+};
+const MACHINERY_CLIMB: Flag = { level: 'info', text: 'Farm machinery may be parked past the far end. Enter its height as the climb-out obstacle.' };
+const MACHINERY_APPROACH: Flag = { level: 'info', text: 'Farm machinery may be parked before the threshold. Enter its height as the approach obstacle.' };
+
+/** Per direction: the far end's obstacle under the climb-out, this end's under the approach. */
+const ESHOTT_OBSTACLES: Record<string, Pick<Runway, 'departureObstacle' | 'approachObstacle' | 'flags'>> = {
+  '01': { departureObstacle: ESHOTT_END_OBSTACLE['19'], approachObstacle: ESHOTT_END_OBSTACLE['01'], flags: [] },
+  '19': { departureObstacle: ESHOTT_END_OBSTACLE['01'], approachObstacle: ESHOTT_END_OBSTACLE['19'], flags: [] },
+  '07': { approachObstacle: ESHOTT_END_OBSTACLE['07'], flags: [MACHINERY_CLIMB] },
+  '25': { departureObstacle: ESHOTT_END_OBSTACLE['07'], flags: [MACHINERY_APPROACH] },
+  '01G': { departureObstacle: ESHOTT_END_OBSTACLE['19G'], approachObstacle: ESHOTT_END_OBSTACLE['01G'], flags: [] },
+  '19G': { departureObstacle: ESHOTT_END_OBSTACLE['01G'], approachObstacle: ESHOTT_END_OBSTACLE['19G'], flags: [] },
+  '07G': { approachObstacle: ESHOTT_END_OBSTACLE['07G'], flags: [MACHINERY_CLIMB] },
+  '25G': { departureObstacle: ESHOTT_END_OBSTACLE['07G'], flags: [MACHINERY_APPROACH] },
+};
+
 const ESHOTT_RUNWAYS: { id: string; designator: string; surface: Surface; toraM: number | null; ldaM: number | null; trueDeg?: number }[] = [
   { id: '01', designator: '01', surface: 'paved', toraM: 610, ldaM: 610, trueDeg: 8.7 },
   { id: '19', designator: '19', surface: 'paved', toraM: 610, ldaM: 610, trueDeg: 188.7 },
@@ -257,7 +321,8 @@ export const PRESET_AIRFIELDS: Airfield[] = [
         toraM: r.toraM,
         ldaM: r.ldaM,
         ddTrusted: r.toraM !== null && r.ldaM !== null,
-        source: [ESHOTT_POOLEYS, ...(r.id.startsWith('07G') || r.id.startsWith('25G') ? [] : [ESHOTT_OP]), ESHOTT_DD, ...(r.trueDeg !== undefined ? [ESHOTT_OSM] : [])],
+        source: [ESHOTT_POOLEYS, ...(r.id.startsWith('07G') || r.id.startsWith('25G') ? [] : [ESHOTT_OP]), ESHOTT_DD, ...(r.trueDeg !== undefined ? [ESHOTT_OSM] : []), EA_LIDAR],
+        ...ESHOTT_OBSTACLES[r.id],
         ...(r.trueDeg !== undefined
           ? {
               headingDeg: r.trueDeg,
@@ -267,13 +332,13 @@ export const PRESET_AIRFIELDS: Airfield[] = [
           : {}),
       }),
     ),
-    source: [ESHOTT_POOLEYS, ESHOTT_OP, ESHOTT_DD, ESHOTT_ORDERS, ESHOTT_OSM, AWC],
+    source: [ESHOTT_POOLEYS, ESHOTT_OP, ESHOTT_DD, ESHOTT_ORDERS, ESHOTT_OSM, EA_LIDAR, AWC],
     flags: [],
     notes: [
       'PPR 01670 787 881.',
       'Circuits: left-hand on 01 and 25, right-hand on 19 and 07.',
       'Be above 20 ft at the boundary fences (operator page).',
-      'Older orders list trees of 20 to 35 ft close to several thresholds and a fence 25 m before one.',
+      'Obstacles: EA LIDAR height (Dec 2018) plus 10 ft for tree growth, or the older flying orders\' figure if higher. The grass runway ends are taken from aerial photos and could be up to 30 m out.',
     ],
   },
   {

@@ -1,0 +1,1874 @@
+{
+ "meta": {
+  "airfield": "Eshott, Northumberland (unlicensed)",
+  "generated": "2026-11-27",
+  "method": "nDSM = EA LIDAR Composite 1m First-Return DSM minus 1m DTM (both from the 2018-12-10 National LIDAR Programme survey 18-299, tile NZ1595). Area per runway end: along the extended centreline 0-600 m outward from the end, half-width 30 m at the end widening by 10% of distance (90 m at 600 m). Obstacle = nDSM >= 1.0 m; heights in ft above local ground (agl) and above the runway-end ground elevation (DTM median 5x5 m at the end). angle = atan(height above end / distance from end). lat: + = right of the outward direction (i.e. right as seen climbing out over that end).",
+  "survey_date": "2018-12-10 (leaf-off winter flight); composite = LIDAR Composite 2022",
+  "sources": [
+   {
+    "name": "EA LIDAR Composite First Return DSM 1m (WCS)",
+    "url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs",
+    "licence": "Open Government Licence v3.0"
+   },
+   {
+    "name": "EA LIDAR Composite DTM 1m (WCS)",
+    "url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs",
+    "licence": "Open Government Licence v3.0"
+   },
+   {
+    "name": "EA survey index catalogue (NLP index, composite extents)",
+    "url": "https://environment.data.gov.uk/spatialdata/survey-index-files/wfs",
+    "licence": "Open Government Licence v3.0"
+   },
+   {
+    "name": "OpenStreetMap via Overpass (runway ways 112184241, 205796039; wood, hedges, roads)",
+    "url": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "licence": "ODbL 1.0, (c) OpenStreetMap contributors"
+   },
+   {
+    "name": "Esri World Imagery (visual check only; not redistributed)",
+    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+    "licence": "Esri terms of use; date of imagery not stated"
+   },
+   {
+    "name": "Legacy Eshott flying orders (undated, c.2018)",
+    "url": "https://purple-aviation-8na2.squarespace.com/flying-orders",
+    "licence": "n/a, quoted"
+   }
+  ],
+  "excluded_artefact": "25 end, 312 m out on the centreline: 18 scattered 1 m cells of 8-31 m returns with gaps between them over the bare old runway; imagery shows nothing tall there. Treated as birds/airborne returns and excluded."
+ },
+ "ends": {
+  "01": {
+   "end": "01",
+   "note": "tarmac, OSM way end",
+   "end_bng": [
+    417710.5,
+    597803.3
+   ],
+   "end_lonlat": [
+    -1.722786,
+    55.274061
+   ],
+   "outward_true_bearing_deg": 188.7,
+   "end_elev_m_odn": 60.99,
+   "end_elev_ft": 200,
+   "terrain_ft_rel_end_along_centreline": [
+    [
+     0,
+     0.0
+    ],
+    [
+     50,
+     0.3
+    ],
+    [
+     100,
+     1.3
+    ],
+    [
+     150,
+     -2.3
+    ],
+    [
+     200,
+     0.4
+    ],
+    [
+     300,
+     -0.0
+    ],
+    [
+     400,
+     -16.5
+    ],
+    [
+     500,
+     -5.3
+    ],
+    [
+     600,
+     -2.0
+    ]
+   ],
+   "nearest_ge_10ft": {
+    "along_m": 79.1,
+    "lat_m": 36.8,
+    "local_max_agl_ft": 14,
+    "local_max_above_end_ft": 16,
+    "local_max_at": [
+     80.1,
+     36.7
+    ],
+    "osm": [
+     "natural=wood"
+    ]
+   },
+   "nearest_ge_20ft": {
+    "along_m": 108.6,
+    "lat_m": 24.4,
+    "local_max_agl_ft": 25,
+    "local_max_above_end_ft": 26,
+    "local_max_at": [
+     112.7,
+     24.8
+    ],
+    "osm": [
+     "natural=wood"
+    ]
+   },
+   "most_constraining_splay": {
+    "along_m": 89.8,
+    "lat_m": 34.2,
+    "agl_ft": 21,
+    "above_end_ft": 22,
+    "angle_deg": 4.28,
+    "gradient_pct": 7.5,
+    "lonlat": [
+     -1.723532,
+     55.273309
+    ]
+   },
+   "most_constraining_splay_beyond_30m": {
+    "along_m": 89.8,
+    "lat_m": 34.2,
+    "agl_ft": 21,
+    "above_end_ft": 22,
+    "angle_deg": 4.28,
+    "gradient_pct": 7.5,
+    "lonlat": [
+     -1.723532,
+     55.273309
+    ]
+   },
+   "most_constraining_corridor_15m": {
+    "along_m": 112.7,
+    "lat_m": 4.5,
+    "agl_ft": 26,
+    "above_end_ft": 27,
+    "angle_deg": 4.14,
+    "gradient_pct": 7.2,
+    "lonlat": [
+     -1.723125,
+     55.273066
+    ]
+   },
+   "within_150m": [
+    {
+     "along_range_m": [
+      78,
+      145
+     ],
+     "lat_range_m": [
+      -42,
+      43
+     ],
+     "pixels_m2": 2219,
+     "max_agl_ft": 26,
+     "p90_agl_ft": 18,
+     "max_above_end_ft": 27,
+     "max_at": [
+      119.0,
+      -7.5
+     ],
+     "osm": [
+      "natural=wood"
+     ]
+    },
+    {
+     "along_range_m": [
+      89,
+      91
+     ],
+     "lat_range_m": [
+      -34,
+      -31
+     ],
+     "pixels_m2": 5,
+     "max_agl_ft": 5,
+     "p90_agl_ft": 5,
+     "max_above_end_ft": 4,
+     "max_at": [
+      89.2,
+      -31.4
+     ],
+     "osm": [
+      "landuse=meadow"
+     ]
+    },
+    {
+     "along_range_m": [
+      128,
+      138
+     ],
+     "lat_range_m": [
+      -42,
+      -37
+     ],
+     "pixels_m2": 17,
+     "max_agl_ft": 5,
+     "p90_agl_ft": 5,
+     "max_above_end_ft": 5,
+     "max_at": [
+      136.7,
+      -38.4
+     ],
+     "osm": [
+      "landuse=meadow"
+     ]
+    },
+    {
+     "along_range_m": [
+      143,
+      150
+     ],
+     "lat_range_m": [
+      34,
+      45
+     ],
+     "pixels_m2": 51,
+     "max_agl_ft": 35,
+     "p90_agl_ft": 32,
+     "max_above_end_ft": 36,
+     "max_at": [
+      148.0,
+      44.8
+     ],
+     "osm": []
+    }
+   ],
+   "roads_powerlines_crossing_centreline": [
+    {
+     "feature": "highway=unclassified",
+     "along_m": 22.2
+    },
+    {
+     "feature": "highway=unclassified",
+     "along_m": 94.0
+    },
+    {
+     "feature": "highway=unclassified",
+     "along_m": 150.3
+    },
+    {
+     "feature": "highway=trunk (A1)",
+     "along_m": 239.9
+    }
+   ],
+   "beyond_150m_top5_by_angle": [
+    {
+     "along_range_m": [
+      143.0,
+      155.5
+     ],
+     "lat_range_m": [
+      32.7,
+      45.2
+     ],
+     "max_agl_ft": 35,
+     "max_at_along_lat_m": [
+      148.0,
+      44.8
+     ],
+     "max_above_end_ft": 36,
+     "crit_angle_deg": 4.28,
+     "crit_gradient_pct": 7.5,
+     "crit_at_along_lat_m": [
+      148.0,
+      44.8
+     ],
+     "osm": []
+    },
+    {
+     "along_range_m": [
+      152.4,
+      157.5
+     ],
+     "lat_range_m": [
+      17.6,
+      22.6
+     ],
+     "max_agl_ft": 24,
+     "max_at_along_lat_m": [
+      154.5,
+      20.6
+     ],
+     "max_above_end_ft": 24,
+     "crit_angle_deg": 2.73,
+     "crit_gradient_pct": 4.8,
+     "crit_at_along_lat_m": [
+      154.5,
+      20.6
+     ],
+     "osm": []
+    },
+    {
+     "along_range_m": [
+      198.2,
+      320.4
+     ],
+     "lat_range_m": [
+      -61.7,
+      50.0
+     ],
+     "max_agl_ft": 24,
+     "max_at_along_lat_m": [
+      203.9,
+      46.6
+     ],
+     "max_above_end_ft": 25,
+     "crit_angle_deg": 2.18,
+     "crit_gradient_pct": 3.8,
+     "crit_at_along_lat_m": [
+      205.0,
+      47.5
+     ],
+     "osm": []
+    },
+    {
+     "along_range_m": [
+      395.5,
+      488.8
+     ],
+     "lat_range_m": [
+      -53.8,
+      74.0
+     ],
+     "max_agl_ft": 48,
+     "max_at_along_lat_m": [
+      439.9,
+      35.8
+     ],
+     "max_above_end_ft": 37,
+     "crit_angle_deg": 1.49,
+     "crit_gradient_pct": 2.6,
+     "crit_at_along_lat_m": [
+      416.6,
+      69.6
+     ],
+     "osm": [
+      "natural=wood"
+     ]
+    },
+    {
+     "along_range_m": [
+      508.8,
+      526.7
+     ],
+     "lat_range_m": [
+      71.2,
+      82.6
+     ],
+     "max_agl_ft": 35,
+     "max_at_along_lat_m": [
+      521.3,
+      80.4
+     ],
+     "max_above_end_ft": 36,
+     "crit_angle_deg": 1.22,
+     "crit_gradient_pct": 2.1,
+     "crit_at_along_lat_m": [
+      521.3,
+      80.4
+     ],
+     "osm": [
+      "natural=wood"
+     ]
+    }
+   ]
+  },
+  "19": {
+   "end": "19",
+   "note": "tarmac, OSM way end",
+   "end_bng": [
+    417797.6,
+    598389.4
+   ],
+   "end_lonlat": [
+    -1.72138,
+    55.279324
+   ],
+   "outward_true_bearing_deg": 8.7,
+   "end_elev_m_odn": 59.74,
+   "end_elev_ft": 196,
+   "terrain_ft_rel_end_along_centreline": [
+    [
+     0,
+     0.0
+    ],
+    [
+     50,
+     -0.3
+    ],
+    [
+     100,
+     -0.6
+    ],
+    [
+     150,
+     0.5
+    ],
+    [
+     200,
+     1.8
+    ],
+    [
+     300,
+     2.1
+    ],
+    [
+     400,
+     0.0
+    ],
+    [
+     500,
+     -1.0
+    ],
+    [
+     600,
+     -1.6
+    ]
+   ],
+   "nearest_ge_10ft": {
+    "along_m": 414.3,
+    "lat_m": -36.3,
+    "local_max_agl_ft": 27,
+    "local_max_above_end_ft": 26,
+    "local_max_at": [
+     416.8,
+     -32.6
+    ],
+    "osm": [
+     "landuse=farmland"
+    ]
+   },
+   "nearest_ge_20ft": {
+    "along_m": 415.1,
+    "lat_m": -37.4,
+    "local_max_agl_ft": 27,
+    "local_max_above_end_ft": 26,
+    "local_max_at": [
+     416.8,
+     -32.6
+    ],
+    "osm": [
+     "landuse=farmland"
+    ]
+   },
+   "most_constraining_splay": {
+    "along_m": 419.7,
+    "lat_m": -34.1,
+    "agl_ft": 26,
+    "above_end_ft": 26,
+    "angle_deg": 1.1,
+    "gradient_pct": 1.9,
+    "lonlat": [
+     -1.720914,
+     55.283098
+    ]
+   },
+   "most_constraining_splay_beyond_30m": {
+    "along_m": 419.7,
+    "lat_m": -34.1,
+    "agl_ft": 26,
+    "above_end_ft": 26,
+    "angle_deg": 1.1,
+    "gradient_pct": 1.9,
+    "lonlat": [
+     -1.720914,
+     55.283098
+    ]
+   },
+   "most_constraining_corridor_15m": {
+    "along_m": 505.4,
+    "lat_m": -1.3,
+    "agl_ft": 21,
+    "above_end_ft": 20,
+    "angle_deg": 0.71,
+    "gradient_pct": 1.2,
+    "lonlat": [
+     -1.7202,
+     55.283815
+    ]
+   },
+   "within_150m": [],
+   "roads_powerlines_crossing_centreline": [
+    {
+     "feature": "highway=unclassified",
+     "along_m": 513.4
+    }
+   ],
+   "beyond_150m_top5_by_angle": [
+    {
+     "along_range_m": [
+      413.7,
+      424.1
+     ],
+     "lat_range_m": [
+      -39.7,
+      -28.1
+     ],
+     "max_agl_ft": 27,
+     "max_at_along_lat_m": [
+      416.8,
+      -32.6
+     ],
+     "max_above_end_ft": 26,
+     "crit_angle_deg": 1.1,
+     "crit_gradient_pct": 1.9,
+     "crit_at_along_lat_m": [
+      419.7,
+      -34.1
+     ],
+     "osm": []
+    },
+    {
+     "along_range_m": [
+      501.2,
+      531.2
+     ],
+     "lat_range_m": [
+      -65.5,
+      -11.7
+     ],
+     "max_agl_ft": 20,
+     "max_at_along_lat_m": [
+      517.9,
+      -26.4
+     ],
+     "max_above_end_ft": 22,
+     "crit_angle_deg": 0.74,
+     "crit_gradient_pct": 1.3,
+     "crit_at_along_lat_m": [
+      517.9,
+      -26.4
+     ],
+     "osm": []
+    },
+    {
+     "along_range_m": [
+      501.6,
+      508.7
+     ],
+     "lat_range_m": [
+      -10.1,
+      1.7
+     ],
+     "max_agl_ft": 21,
+     "max_at_along_lat_m": [
+      505.4,
+      -1.3
+     ],
+     "max_above_end_ft": 20,
+     "crit_angle_deg": 0.71,
+     "crit_gradient_pct": 1.2,
+     "crit_at_along_lat_m": [
+      505.4,
+      -1.3
+     ],
+     "osm": []
+    },
+    {
+     "along_range_m": [
+      497.1,
+      501.5
+     ],
+     "lat_range_m": [
+      -71.1,
+      -68.0
+     ],
+     "max_agl_ft": 14,
+     "max_at_along_lat_m": [
+      498.2,
+      -70.0
+     ],
+     "max_above_end_ft": 16,
+     "crit_angle_deg": 0.56,
+     "crit_gradient_pct": 1.0,
+     "crit_at_along_lat_m": [
+      498.1,
+      -71.0
+     ],
+     "osm": []
+    },
+    {
+     "along_range_m": [
+      524.6,
+      535.3
+     ],
+     "lat_range_m": [
+      -15.3,
+      10.1
+     ],
+     "max_agl_ft": 17,
+     "max_at_along_lat_m": [
+      531.2,
+      -11.2
+     ],
+     "max_above_end_ft": 16,
+     "crit_angle_deg": 0.54,
+     "crit_gradient_pct": 0.9,
+     "crit_at_along_lat_m": [
+      531.2,
+      -11.2
+     ],
+     "osm": []
+    }
+   ]
+  },
+  "07": {
+   "end": "07",
+   "note": "tarmac, OSM way end",
+   "end_bng": [
+    417723.9,
+    598387.9
+   ],
+   "end_lonlat": [
+    -1.72254,
+    55.279313
+   ],
+   "outward_true_bearing_deg": 250.8,
+   "end_elev_m_odn": 60.57,
+   "end_elev_ft": 199,
+   "terrain_ft_rel_end_along_centreline": [
+    [
+     0,
+     0.0
+    ],
+    [
+     50,
+     1.3
+    ],
+    [
+     100,
+     0.4
+    ],
+    [
+     150,
+     0.1
+    ],
+    [
+     200,
+     1.5
+    ],
+    [
+     300,
+     5.8
+    ],
+    [
+     400,
+     8.0
+    ],
+    [
+     500,
+     11.5
+    ],
+    [
+     600,
+     15.0
+    ]
+   ],
+   "nearest_ge_10ft": {
+    "along_m": 10.2,
+    "lat_m": -30.8,
+    "local_max_agl_ft": 15,
+    "local_max_above_end_ft": 15,
+    "local_max_at": [
+     13.4,
+     -30.7
+    ],
+    "osm": [
+     "landuse=forest"
+    ]
+   },
+   "nearest_ge_20ft": {
+    "along_m": 175.2,
+    "lat_m": 12.5,
+    "local_max_agl_ft": 24,
+    "local_max_above_end_ft": 24,
+    "local_max_at": [
+     176.5,
+     11.9
+    ],
+    "osm": [
+     "natural=wood"
+    ]
+   },
+   "most_constraining_splay": {
+    "along_m": 2.2,
+    "lat_m": -26.2,
+    "agl_ft": 12,
+    "above_end_ft": 12,
+    "angle_deg": 57.99,
+    "gradient_pct": 160.0,
+    "lonlat": [
+     -1.722437,
+     55.279085
+    ]
+   },
+   "most_constraining_splay_beyond_30m": {
+    "along_m": 30.8,
+    "lat_m": -32.0,
+    "agl_ft": 10,
+    "above_end_ft": 10,
+    "angle_deg": 5.71,
+    "gradient_pct": 10.0,
+    "lonlat": [
+     -1.722832,
+     55.278951
+    ]
+   },
+   "most_constraining_corridor_15m": {
+    "along_m": 60.6,
+    "lat_m": -2.4,
+    "agl_ft": 14,
+    "above_end_ft": 15,
+    "angle_deg": 4.24,
+    "gradient_pct": 7.4,
+    "lonlat": [
+     -1.723429,
+     55.279114
+    ]
+   },
+   "within_150m": [
+    {
+     "along_range_m": [
+      0,
+      53
+     ],
+     "lat_range_m": [
+      -35,
+      -23
+     ],
+     "pixels_m2": 267,
+     "max_agl_ft": 15,
+     "p90_agl_ft": 11,
+     "max_above_end_ft": 15,
+     "max_at": [
+      13.4,
+      -30.7
+     ],
+     "osm": [
+      "landuse=forest",
+      "landuse=grass"
+     ]
+    },
+    {
+     "along_range_m": [
+      51,
+      150
+     ],
+     "lat_range_m": [
+      -30,
+      34
+     ],
+     "pixels_m2": 2196,
+     "max_agl_ft": 19,
+     "p90_agl_ft": 12,
+     "max_above_end_ft": 20,
+     "max_at": [
+      104.7,
+      -10.2
+     ],
+     "osm": [
+      "landuse=farmland",
+      "natural=scrub",
+      "natural=wood"
+     ]
+    },
+    {
+     "along_range_m": [
+      70,
+      72
+     ],
+     "lat_range_m": [
+      -37,
+      -36
+     ],
+     "pixels_m2": 4,
+     "max_agl_ft": 9,
+     "p90_agl_ft": 9,
+     "max_above_end_ft": 9,
+     "max_at": [
+      71.7,
+      -36.7
+     ],
+     "osm": [
+      "natural=scrub"
+     ]
+    },
+    {
+     "along_range_m": [
+      79,
+      82
+     ],
+     "lat_range_m": [
+      -37,
+      -32
+     ],
+     "pixels_m2": 9,
+     "max_agl_ft": 11,
+     "p90_agl_ft": 9,
+     "max_above_end_ft": 11,
+     "max_at": [
+      80.8,
+      -35.6
+     ],
+     "osm": [
+      "natural=scrub"
+     ]
+    },
+    {
+     "along_range_m": [
+      94,
+      97
+     ],
+     "lat_range_m": [
+      -36,
+      -29
+     ],
+     "pixels_m2": 6,
+     "max_agl_ft": 7,
+     "p90_agl_ft": 7,
+     "max_above_end_ft": 8,
+     "max_at": [
+      95.6,
+      -32.5
+     ],
+     "osm": [
+      "natural=scrub"
+     ]
+    },
+    {
+     "along_range_m": [
+      106,
+      108
+     ],
+     "lat_range_m": [
+      -35,
+      -25
+     ],
+     "pixels_m2": 6,
+     "max_agl_ft": 8,
+     "p90_agl_ft": 8,
+     "max_above_end_ft": 8,
+     "max_at": [
+      107.6,
+      -30.4
+     ],
+     "osm": [
+      "natural=scrub"
+     ]
+    },
+    {
+     "along_range_m": [
+      114,
+      116
+     ],
+     "lat_range_m": [
+      -33,
+      -26
+     ],
+     "pixels_m2": 9,
+     "max_agl_ft": 13,
+     "p90_agl_ft": 13,
+     "max_above_end_ft": 13,
+     "max_at": [
+      116.1,
+      -27.4
+     ],
+     "osm": [
+      "natural=scrub"
+     ]
+    },
+    {
+     "along_range_m": [
+      126,
+      128
+     ],
+     "lat_range_m": [
+      -37,
+      -35
+     ],
+     "pixels_m2": 4,
+     "max_agl_ft": 6,
+     "p90_agl_ft": 6,
+     "max_above_end_ft": 5,
+     "max_at": [
+      126.4,
+      -35.5
+     ],
+     "osm": [
+      "natural=scrub"
+     ]
+    }
+   ],
+   "roads_powerlines_crossing_centreline": [
+    {
+     "feature": "highway=unclassified",
+     "along_m": 44.4
+    },
+    {
+     "feature": "highway=trunk (A1)",
+     "along_m": 272.6
+    }
+   ],
+   "beyond_150m_top5_by_angle": [
+    {
+     "along_range_m": [
+      51.3,
+      278.2
+     ],
+     "lat_range_m": [
+      -57.5,
+      54.6
+     ],
+     "max_agl_ft": 29,
+     "max_at_along_lat_m": [
+      244.2,
+      -26.8
+     ],
+     "max_above_end_ft": 33,
+     "crit_angle_deg": 4.24,
+     "crit_gradient_pct": 7.4,
+     "crit_at_along_lat_m": [
+      60.6,
+      -2.4
+     ],
+     "osm": [
+      "natural=scrub",
+      "natural=wood"
+     ]
+    },
+    {
+     "along_range_m": [
+      333.0,
+      566.3
+     ],
+     "lat_range_m": [
+      -83.2,
+      -13.9
+     ],
+     "max_agl_ft": 57,
+     "max_at_along_lat_m": [
+      493.9,
+      -76.6
+     ],
+     "max_above_end_ft": 67,
+     "crit_angle_deg": 2.37,
+     "crit_gradient_pct": 4.1,
+     "crit_at_along_lat_m": [
+      456.8,
+      -52.6
+     ],
+     "osm": [
+      "natural=wood"
+     ]
+    },
+    {
+     "along_range_m": [
+      430.0,
+      445.2
+     ],
+     "lat_range_m": [
+      -74.3,
+      -67.1
+     ],
+     "max_agl_ft": 26,
+     "max_at_along_lat_m": [
+      439.5,
+      -72.5
+     ],
+     "max_above_end_ft": 35,
+     "crit_angle_deg": 1.39,
+     "crit_gradient_pct": 2.4,
+     "crit_at_along_lat_m": [
+      439.5,
+      -72.5
+     ],
+     "osm": [
+      "building=residential"
+     ]
+    },
+    {
+     "along_range_m": [
+      404.6,
+      415.1
+     ],
+     "lat_range_m": [
+      -71.0,
+      -68.9
+     ],
+     "max_agl_ft": 17,
+     "max_at_along_lat_m": [
+      405.6,
+      -69.6
+     ],
+     "max_above_end_ft": 25,
+     "crit_angle_deg": 1.07,
+     "crit_gradient_pct": 1.9,
+     "crit_at_along_lat_m": [
+      405.6,
+      -69.6
+     ],
+     "osm": [
+      "natural=wood"
+     ]
+    }
+   ]
+  },
+  "25": {
+   "end": "25",
+   "note": "tarmac, OSM way end",
+   "end_bng": [
+    418183.7,
+    598550.0
+   ],
+   "end_lonlat": [
+    -1.715292,
+    55.280753
+   ],
+   "outward_true_bearing_deg": 70.8,
+   "end_elev_m_odn": 57.02,
+   "end_elev_ft": 187,
+   "terrain_ft_rel_end_along_centreline": [
+    [
+     0,
+     0.0
+    ],
+    [
+     50,
+     -0.6
+    ],
+    [
+     100,
+     -1.6
+    ],
+    [
+     150,
+     -2.9
+    ],
+    [
+     200,
+     -4.0
+    ],
+    [
+     300,
+     -6.4
+    ],
+    [
+     400,
+     -8.0
+    ],
+    [
+     500,
+     -13.1
+    ],
+    [
+     600,
+     -17.4
+    ]
+   ],
+   "nearest_ge_10ft": {
+    "along_m": 586.3,
+    "lat_m": -30.4,
+    "local_max_agl_ft": 13,
+    "local_max_above_end_ft": -2,
+    "local_max_at": [
+     586.3,
+     -30.4
+    ],
+    "osm": [
+     "barrier=fence",
+     "landuse=farmland"
+    ]
+   },
+   "nearest_ge_20ft": null,
+   "most_constraining_splay": {
+    "along_m": 23.6,
+    "lat_m": -31.4,
+    "agl_ft": 4,
+    "above_end_ft": 5,
+    "angle_deg": 3.41,
+    "gradient_pct": 6.0,
+    "lonlat": [
+     -1.715103,
+     55.28109
+    ]
+   },
+   "most_constraining_splay_beyond_30m": {
+    "along_m": 34.7,
+    "lat_m": 6.4,
+    "agl_ft": 5,
+    "above_end_ft": 5,
+    "angle_deg": 2.36,
+    "gradient_pct": 4.1,
+    "lonlat": [
+     -1.714743,
+     55.280801
+    ]
+   },
+   "most_constraining_corridor_15m": {
+    "along_m": 34.7,
+    "lat_m": 6.4,
+    "agl_ft": 5,
+    "above_end_ft": 5,
+    "angle_deg": 2.36,
+    "gradient_pct": 4.1,
+    "lonlat": [
+     -1.714743,
+     55.280801
+    ]
+   },
+   "within_150m": [
+    {
+     "along_range_m": [
+      31,
+      37
+     ],
+     "lat_range_m": [
+      4,
+      11
+     ],
+     "pixels_m2": 8,
+     "max_agl_ft": 5,
+     "p90_agl_ft": 4,
+     "max_above_end_ft": 5,
+     "max_at": [
+      34.7,
+      6.4
+     ],
+     "osm": []
+    }
+   ],
+   "roads_powerlines_crossing_centreline": [
+    {
+     "feature": "highway=track (`U6002)",
+     "along_m": 591.3
+    }
+   ],
+   "beyond_150m_top5_by_angle": [
+    {
+     "along_range_m": [
+      585.0,
+      588.2
+     ],
+     "lat_range_m": [
+      -33.2,
+      -28.5
+     ],
+     "max_agl_ft": 13,
+     "max_at_along_lat_m": [
+      586.3,
+      -30.4
+     ],
+     "max_above_end_ft": -2,
+     "crit_angle_deg": -0.06,
+     "crit_gradient_pct": -0.1,
+     "crit_at_along_lat_m": [
+      586.3,
+      -30.4
+     ],
+     "osm": [
+      "barrier=fence"
+     ]
+    }
+   ]
+  },
+  "01G": {
+   "end": "01G",
+   "note": "grass, end ESTIMATED from imagery (+/-30 m), length from Pooleys",
+   "end_bng": [
+    417731.0,
+    597851.0
+   ],
+   "end_lonlat": [
+    -1.722462,
+    55.274488
+   ],
+   "outward_true_bearing_deg": 188.7,
+   "end_elev_m_odn": 60.39,
+   "end_elev_ft": 198,
+   "terrain_ft_rel_end_along_centreline": [
+    [
+     0,
+     0.0
+    ],
+    [
+     50,
+     1.2
+    ],
+    [
+     100,
+     1.8
+    ],
+    [
+     150,
+     2.3
+    ],
+    [
+     200,
+     -0.6
+    ],
+    [
+     300,
+     -2.6
+    ],
+    [
+     400,
+     -1.1
+    ],
+    [
+     500,
+     -17.0
+    ],
+    [
+     600,
+     -2.8
+    ]
+   ],
+   "nearest_ge_10ft": {
+    "along_m": 144.0,
+    "lat_m": 33.6,
+    "local_max_agl_ft": 20,
+    "local_max_above_end_ft": 23,
+    "local_max_at": [
+     146.0,
+     33.3
+    ],
+    "osm": [
+     "natural=wood"
+    ]
+   },
+   "nearest_ge_20ft": {
+    "along_m": 158.8,
+    "lat_m": 37.5,
+    "local_max_agl_ft": 25,
+    "local_max_above_end_ft": 28,
+    "local_max_at": [
+     162.9,
+     37.9
+    ],
+    "osm": [
+     "natural=wood"
+    ]
+   },
+   "most_constraining_splay": {
+    "along_m": 162.9,
+    "lat_m": 17.7,
+    "agl_ft": 26,
+    "above_end_ft": 29,
+    "angle_deg": 3.07,
+    "gradient_pct": 5.4,
+    "lonlat": [
+     -1.723125,
+     55.273066
+    ]
+   },
+   "most_constraining_splay_beyond_30m": {
+    "along_m": 162.9,
+    "lat_m": 17.7,
+    "agl_ft": 26,
+    "above_end_ft": 29,
+    "angle_deg": 3.07,
+    "gradient_pct": 5.4,
+    "lonlat": [
+     -1.723125,
+     55.273066
+    ]
+   },
+   "most_constraining_corridor_15m": {
+    "along_m": 169.2,
+    "lat_m": 5.6,
+    "agl_ft": 26,
+    "above_end_ft": 29,
+    "angle_deg": 2.95,
+    "gradient_pct": 5.1,
+    "lonlat": [
+     -1.722952,
+     55.272993
+    ]
+   },
+   "within_150m": [
+    {
+     "along_range_m": [
+      133,
+      150
+     ],
+     "lat_range_m": [
+      25,
+      45
+     ],
+     "pixels_m2": 91,
+     "max_agl_ft": 20,
+     "p90_agl_ft": 14,
+     "max_above_end_ft": 23,
+     "max_at": [
+      146.0,
+      33.3
+     ],
+     "osm": [
+      "natural=wood"
+     ]
+    },
+    {
+     "along_range_m": [
+      139,
+      141
+     ],
+     "lat_range_m": [
+      -21,
+      -18
+     ],
+     "pixels_m2": 5,
+     "max_agl_ft": 5,
+     "p90_agl_ft": 5,
+     "max_above_end_ft": 6,
+     "max_at": [
+      139.3,
+      -18.2
+     ],
+     "osm": [
+      "landuse=meadow"
+     ]
+    },
+    {
+     "along_range_m": [
+      144,
+      149
+     ],
+     "lat_range_m": [
+      -45,
+      -38
+     ],
+     "pixels_m2": 21,
+     "max_agl_ft": 14,
+     "p90_agl_ft": 14,
+     "max_above_end_ft": 15,
+     "max_at": [
+      145.1,
+      -40.3
+     ],
+     "osm": [
+      "barrier=hedge"
+     ]
+    },
+    {
+     "along_range_m": [
+      147,
+      150
+     ],
+     "lat_range_m": [
+      -19,
+      -6
+     ],
+     "pixels_m2": 16,
+     "max_agl_ft": 13,
+     "p90_agl_ft": 11,
+     "max_above_end_ft": 15,
+     "max_at": [
+      149.7,
+      -9.7
+     ],
+     "osm": [
+      "natural=wood"
+     ]
+    }
+   ],
+   "roads_powerlines_crossing_centreline": [
+    {
+     "feature": "highway=unclassified",
+     "along_m": 70.9
+    },
+    {
+     "feature": "highway=unclassified",
+     "along_m": 144.1
+    },
+    {
+     "feature": "highway=unclassified",
+     "along_m": 201.2
+    },
+    {
+     "feature": "highway=trunk (A1)",
+     "along_m": 303.6
+    }
+   ]
+  },
+  "19G": {
+   "end": "19G",
+   "note": "grass, end ESTIMATED from imagery (+/-30 m), length from Pooleys",
+   "end_bng": [
+    417812.0,
+    598395.0
+   ],
+   "end_lonlat": [
+    -1.721152,
+    55.279374
+   ],
+   "outward_true_bearing_deg": 8.7,
+   "end_elev_m_odn": 59.42,
+   "end_elev_ft": 195,
+   "terrain_ft_rel_end_along_centreline": [
+    [
+     0,
+     0.0
+    ],
+    [
+     50,
+     0.5
+    ],
+    [
+     100,
+     -0.3
+    ],
+    [
+     150,
+     -0.6
+    ],
+    [
+     200,
+     -0.1
+    ],
+    [
+     300,
+     -0.0
+    ],
+    [
+     400,
+     -0.8
+    ],
+    [
+     500,
+     -0.7
+    ],
+    [
+     600,
+     -1.0
+    ]
+   ],
+   "nearest_ge_10ft": {
+    "along_m": 395.0,
+    "lat_m": 69.1,
+    "local_max_agl_ft": 30,
+    "local_max_above_end_ft": 28,
+    "local_max_at": [
+     398.1,
+     69.6
+    ],
+    "osm": []
+   },
+   "nearest_ge_20ft": {
+    "along_m": 396.5,
+    "lat_m": 65.8,
+    "local_max_agl_ft": 30,
+    "local_max_above_end_ft": 28,
+    "local_max_at": [
+     398.1,
+     69.6
+    ],
+    "osm": []
+   },
+   "most_constraining_splay": {
+    "along_m": 398.1,
+    "lat_m": 69.6,
+    "agl_ft": 30,
+    "above_end_ft": 28,
+    "angle_deg": 1.24,
+    "gradient_pct": 2.2,
+    "lonlat": [
+     -1.719121,
+     55.282815
+    ]
+   },
+   "most_constraining_splay_beyond_30m": {
+    "along_m": 398.1,
+    "lat_m": 69.6,
+    "agl_ft": 30,
+    "above_end_ft": 28,
+    "angle_deg": 1.24,
+    "gradient_pct": 2.2,
+    "lonlat": [
+     -1.719121,
+     55.282815
+    ]
+   },
+   "most_constraining_corridor_15m": {
+    "along_m": 497.7,
+    "lat_m": -15.0,
+    "agl_ft": 21,
+    "above_end_ft": 21,
+    "angle_deg": 0.75,
+    "gradient_pct": 1.3,
+    "lonlat": [
+     -1.7202,
+     55.283815
+    ]
+   },
+   "within_150m": [],
+   "roads_powerlines_crossing_centreline": [
+    {
+     "feature": "highway=unclassified",
+     "along_m": 505.7
+    }
+   ]
+  },
+  "07G": {
+   "end": "07G",
+   "note": "grass, end ESTIMATED from imagery (+/-30 m), length from Pooleys",
+   "end_bng": [
+    417812.8,
+    598396.9
+   ],
+   "end_lonlat": [
+    -1.72114,
+    55.279391
+   ],
+   "outward_true_bearing_deg": 250.8,
+   "end_elev_m_odn": 59.43,
+   "end_elev_ft": 195,
+   "terrain_ft_rel_end_along_centreline": [
+    [
+     0,
+     0.0
+    ],
+    [
+     50,
+     1.8
+    ],
+    [
+     100,
+     3.8
+    ],
+    [
+     150,
+     4.5
+    ],
+    [
+     200,
+     3.5
+    ],
+    [
+     300,
+     5.7
+    ],
+    [
+     400,
+     10.6
+    ],
+    [
+     500,
+     11.7
+    ],
+    [
+     600,
+     15.4
+    ]
+   ],
+   "nearest_ge_10ft": {
+    "along_m": 64.7,
+    "lat_m": -5.2,
+    "local_max_agl_ft": 13,
+    "local_max_above_end_ft": 15,
+    "local_max_at": [
+     65.6,
+     -4.9
+    ],
+    "osm": [
+     "landuse=forest"
+    ]
+   },
+   "nearest_ge_20ft": {
+    "along_m": 262.0,
+    "lat_m": 33.6,
+    "local_max_agl_ft": 24,
+    "local_max_above_end_ft": 28,
+    "local_max_at": [
+     263.3,
+     33.0
+    ],
+    "osm": [
+     "natural=wood"
+    ]
+   },
+   "most_constraining_splay": {
+    "along_m": 65.6,
+    "lat_m": -4.9,
+    "agl_ft": 13,
+    "above_end_ft": 15,
+    "angle_deg": 4.08,
+    "gradient_pct": 7.1,
+    "lonlat": [
+     -1.722091,
+     55.279156
+    ]
+   },
+   "most_constraining_splay_beyond_30m": {
+    "along_m": 65.6,
+    "lat_m": -4.9,
+    "agl_ft": 13,
+    "above_end_ft": 15,
+    "angle_deg": 4.08,
+    "gradient_pct": 7.1,
+    "lonlat": [
+     -1.722091,
+     55.279156
+    ]
+   },
+   "most_constraining_corridor_15m": {
+    "along_m": 65.6,
+    "lat_m": -4.9,
+    "agl_ft": 13,
+    "above_end_ft": 15,
+    "angle_deg": 4.08,
+    "gradient_pct": 7.1,
+    "lonlat": [
+     -1.722091,
+     55.279156
+    ]
+   },
+   "within_150m": [
+    {
+     "along_range_m": [
+      61,
+      140
+     ],
+     "lat_range_m": [
+      -38,
+      -2
+     ],
+     "pixels_m2": 704,
+     "max_agl_ft": 16,
+     "p90_agl_ft": 12,
+     "max_above_end_ft": 19,
+     "max_at": [
+      131.3,
+      -13.5
+     ],
+     "osm": [
+      "landuse=forest",
+      "landuse=grass"
+     ]
+    },
+    {
+     "along_range_m": [
+      138,
+      150
+     ],
+     "lat_range_m": [
+      13,
+      35
+     ],
+     "pixels_m2": 118,
+     "max_agl_ft": 14,
+     "p90_agl_ft": 12,
+     "max_above_end_ft": 18,
+     "max_at": [
+      147.5,
+      18.7
+     ],
+     "osm": [
+      "landuse=farmland",
+      "natural=wood"
+     ]
+    },
+    {
+     "along_range_m": [
+      146,
+      150
+     ],
+     "lat_range_m": [
+      -2,
+      8
+     ],
+     "pixels_m2": 9,
+     "max_agl_ft": 9,
+     "p90_agl_ft": 9,
+     "max_above_end_ft": 13,
+     "max_at": [
+      150.0,
+      2.6
+     ],
+     "osm": [
+      "natural=scrub",
+      "natural=wood"
+     ]
+    }
+   ],
+   "roads_powerlines_crossing_centreline": [
+    {
+     "feature": "highway=unclassified",
+     "along_m": 142.4
+    },
+    {
+     "feature": "highway=trunk (A1)",
+     "along_m": 364.9
+    }
+   ]
+  },
+  "25G": {
+   "end": "25G",
+   "note": "grass, end ESTIMATED from imagery (+/-30 m), length from Pooleys",
+   "end_bng": [
+    418190.0,
+    598530.0
+   ],
+   "end_lonlat": [
+    -1.715193,
+    55.280573
+   ],
+   "outward_true_bearing_deg": 70.8,
+   "end_elev_m_odn": 56.91,
+   "end_elev_ft": 187,
+   "terrain_ft_rel_end_along_centreline": [
+    [
+     0,
+     0.0
+    ],
+    [
+     50,
+     -0.9
+    ],
+    [
+     100,
+     -2.1
+    ],
+    [
+     150,
+     -2.8
+    ],
+    [
+     200,
+     -3.8
+    ],
+    [
+     300,
+     -6.2
+    ],
+    [
+     400,
+     -9.0
+    ],
+    [
+     500,
+     -12.9
+    ],
+    [
+     600,
+     -17.8
+    ]
+   ],
+   "nearest_ge_10ft": {
+    "along_m": 586.9,
+    "lat_m": -51.2,
+    "local_max_agl_ft": 13,
+    "local_max_above_end_ft": -2,
+    "local_max_at": [
+     586.9,
+     -51.2
+    ],
+    "osm": [
+     "barrier=fence",
+     "landuse=farmland"
+    ]
+   },
+   "nearest_ge_20ft": null,
+   "most_constraining_splay": {
+    "along_m": 35.4,
+    "lat_m": -14.6,
+    "agl_ft": 5,
+    "above_end_ft": 5,
+    "angle_deg": 2.49,
+    "gradient_pct": 4.4,
+    "lonlat": [
+     -1.714743,
+     55.280801
+    ]
+   },
+   "most_constraining_splay_beyond_30m": {
+    "along_m": 35.4,
+    "lat_m": -14.6,
+    "agl_ft": 5,
+    "above_end_ft": 5,
+    "angle_deg": 2.49,
+    "gradient_pct": 4.4,
+    "lonlat": [
+     -1.714743,
+     55.280801
+    ]
+   },
+   "most_constraining_corridor_15m": {
+    "along_m": 35.4,
+    "lat_m": -14.6,
+    "agl_ft": 5,
+    "above_end_ft": 5,
+    "angle_deg": 2.49,
+    "gradient_pct": 4.4,
+    "lonlat": [
+     -1.714743,
+     55.280801
+    ]
+   },
+   "within_150m": [
+    {
+     "along_range_m": [
+      32,
+      37
+     ],
+     "lat_range_m": [
+      -17,
+      -10
+     ],
+     "pixels_m2": 8,
+     "max_agl_ft": 5,
+     "p90_agl_ft": 4,
+     "max_above_end_ft": 5,
+     "max_at": [
+      35.4,
+      -14.6
+     ],
+     "osm": []
+    }
+   ],
+   "roads_powerlines_crossing_centreline": [
+    {
+     "feature": "highway=track (`U6002)",
+     "along_m": 593.1
+    }
+   ]
+  }
+ },
+ "by_direction": {
+  "01": {
+   "landing_approach_area": "outside end 01 (results under ends.01)",
+   "takeoff_departure_area": "beyond stop end 19 (results under ends.19)"
+  },
+  "19": {
+   "landing_approach_area": "outside end 19 (results under ends.19)",
+   "takeoff_departure_area": "beyond stop end 01 (results under ends.01)"
+  },
+  "07": {
+   "landing_approach_area": "outside end 07 (results under ends.07)",
+   "takeoff_departure_area": "beyond stop end 25 (results under ends.25)"
+  },
+  "25": {
+   "landing_approach_area": "outside end 25 (results under ends.25)",
+   "takeoff_departure_area": "beyond stop end 07 (results under ends.07)"
+  },
+  "01G": {
+   "landing_approach_area": "outside end 01G (results under ends.01G)",
+   "takeoff_departure_area": "beyond stop end 19G (results under ends.19G)"
+  },
+  "19G": {
+   "landing_approach_area": "outside end 19G (results under ends.19G)",
+   "takeoff_departure_area": "beyond stop end 01G (results under ends.01G)"
+  },
+  "07G": {
+   "landing_approach_area": "outside end 07G (results under ends.07G)",
+   "takeoff_departure_area": "beyond stop end 25G (results under ends.25G)"
+  },
+  "25G": {
+   "landing_approach_area": "outside end 25G (results under ends.25G)",
+   "takeoff_departure_area": "beyond stop end 07G (results under ends.07G)"
+  }
+ }
+}

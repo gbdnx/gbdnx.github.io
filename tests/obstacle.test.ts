@@ -253,8 +253,40 @@ describe('worked example: G-BDNX, Eshott 19, 15 °C, QNH 1013, calm, 1560 lb', (
   const r = af.runways.find((x) => x.id === '19')!;
   const inp = base({ elevationFt: af.elevationFt, qnhHpa: 1013, runway: { headingDeg: r.headingDeg, headingUncertaintyDeg: r.headingUncertaintyDeg, surface: r.surface, slopePct: r.slopePct, slopeSignKnown: r.slopeSignKnown } });
 
-  it('presets carry no obstacles yet', () => {
-    for (const a of PRESET_AIRFIELDS) for (const rw of a.runways) expect(rw.departureObstacle ?? rw.approachObstacle).toBeUndefined();
+  it('Eshott defaults: each end\'s obstacle serves the climb-out one way and the approach the other', () => {
+    const o = (id: string) => {
+      const x = af.runways.find((y) => y.id === id)!;
+      const f = (ob: typeof x.departureObstacle) => (ob ? [ob.heightFt, ob.distanceM] : null);
+      return [f(x.departureObstacle), f(x.approachObstacle)];
+    };
+    expect(o('01')).toEqual([[37, 414.3], [35, 89.8]]);
+    expect(o('19')).toEqual([[35, 89.8], [37, 414.3]]);
+    expect(o('07')).toEqual([null, [25, 30.8]]);
+    expect(o('25')).toEqual([[25, 30.8], null]);
+    expect(o('01G')).toEqual([[40, 395], [39, 162.9]]);
+    expect(o('19G')).toEqual([[39, 162.9], [40, 395]]);
+    expect(o('07G')).toEqual([null, [25, 65.6]]);
+    expect(o('25G')).toEqual([[25, 65.6], null]);
+    // No default where only farm machinery of unknown height is parked: a note asks for it.
+    for (const id of ['07', '07G']) expect(af.runways.find((y) => y.id === id)!.flags.map((f) => f.text).join()).toMatch(/climb-out obstacle/);
+    for (const id of ['25', '25G']) expect(af.runways.find((y) => y.id === id)!.flags.map((f) => f.text).join()).toMatch(/approach obstacle/);
+    for (const rw of af.runways) {
+      for (const ob of [rw.departureObstacle, rw.approachObstacle]) if (ob) expect(ob.source, rw.id).toMatch(/EA LIDAR \(Dec 2018\)/);
+      expect(rw.source.some((s) => /Environment Agency/.test(s.text) && /Open Government Licence/.test(s.text)), rw.id).toBe(true);
+    }
+    // Other presets carry none.
+    for (const a of PRESET_AIRFIELDS.filter((x) => x.id !== 'eshott')) for (const rw of a.runways) expect(rw.departureObstacle ?? rw.approachObstacle).toBeUndefined();
+  });
+
+  it('defaults at Eshott 19: the 35 ft trees about 90 m past the far end, 37 ft trees 414 m before the threshold', () => {
+    const to = takeoffDistance(AA1B.perf!, climbVariant, inp);
+    const c = climbOk(climbOutCheck(table, to, r.toraM, r.departureObstacle!, 1560));
+    // 50 ft at 641 m, 59 m short of the trees: about 67 ft there, 32 ft clearance.
+    expect(c.heightFt!).toBeCloseTo(67.0, 0);
+    expect(c.clearanceFt!).toBeCloseTo(32.0, 0);
+    expect(c.verdict).toBe('caution');
+    const ld = landingDistance(AA1B.perf!, inp);
+    expect(appOk(approachCheck(ld, r.ldaM, r.approachObstacle!)).verdict).toBe('go');
   });
 
   it('a 40 ft tree 100 m past the end: about 69 ft there, 29 ft clearance, caution', () => {

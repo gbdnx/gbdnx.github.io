@@ -286,10 +286,17 @@ function obstacleMissing(o: ObstacleDraft): { height: boolean; distance: boolean
   return { height: d && !h, distance: h && !d };
 }
 
-/** The obstacle to store, or none. Distances within half a metre of the old one are the old one. */
-function obstacleFromDraft(o: ObstacleDraft, src: Obstacle | undefined): Obstacle | undefined {
+/**
+ * The obstacle to store, or none. Distances within half a metre of the old or the preset's are that one. Its
+ * source stays only while the height and distance are unchanged.
+ */
+function obstacleFromDraft(o: ObstacleDraft, src: Obstacle | undefined, preset: Obstacle | undefined): Obstacle | undefined {
   if (o.heightFt === null || o.distanceM === null || o.heightFt < 0 || o.distanceM < 0) return undefined;
-  return { heightFt: o.heightFt, distanceM: snap(o.distanceM, src?.distanceM, 0.5)!, note: o.note.trim() };
+  // Back to the preset's figures (or a unit round trip of them) brings its source back too.
+  const ref = [src, preset].find((x) => x && x.heightFt === o.heightFt && Math.abs(x.distanceM - o.distanceM!) < 0.5);
+  const out: Obstacle = { heightFt: o.heightFt, distanceM: ref ? ref.distanceM : o.distanceM, note: o.note.trim() };
+  if (ref?.source) out.source = ref.source;
+  return out;
 }
 
 export interface AirfieldDraft {
@@ -403,7 +410,9 @@ export function airfieldFromDraft(d: AirfieldDraft, base: Airfield, presets: Air
   const st = d.station.trim().toUpperCase();
   const used = new Set<string>();
   const runways: Runway[] = d.runways.map((r) => {
-    const src = (r.srcId !== null ? base.runways.find((x) => x.id === r.srcId) : undefined) ?? null;
+    // A row from "Back to preset values" may name a runway the stored copy had removed: take it from the preset.
+    const presetRw = r.srcId !== null ? origin?.runways.find((x) => x.id === r.srcId) : undefined;
+    const src = (r.srcId !== null ? (base.runways.find((x) => x.id === r.srcId) ?? presetRw) : undefined) ?? null;
     const designator = r.designator.trim().toUpperCase();
     // Unit round trips (m to ft to m) are not changes.
     const toraM = snap(r.toraM !== null && r.toraM > 0 ? r.toraM : null, src?.toraM, 0.5);
@@ -426,8 +435,8 @@ export function airfieldFromDraft(d: AirfieldDraft, base: Airfield, presets: Air
       ldaM,
       // Figures the user typed are theirs to stand behind; unchanged figures keep their status.
       ddTrusted: changedDd ? toraM !== null && ldaM !== null : src!.ddTrusted,
-      departureObstacle: obstacleFromDraft(r.departure, src?.departureObstacle),
-      approachObstacle: obstacleFromDraft(r.approach, src?.approachObstacle),
+      departureObstacle: obstacleFromDraft(r.departure, src?.departureObstacle, presetRw?.departureObstacle),
+      approachObstacle: obstacleFromDraft(r.approach, src?.approachObstacle, presetRw?.approachObstacle),
       source: src?.source ?? [],
       flags: src?.flags ?? [],
     };

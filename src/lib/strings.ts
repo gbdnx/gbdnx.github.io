@@ -482,6 +482,7 @@ export const S = {
     { text: 'UK CAA aircraft register (G-INFO)', url: 'https://www.caa.co.uk/aircraft-register/g-info/search-g-info/' },
     { text: 'Pooleys Flight Guide plate for Eshott, revised 16 May 2024', url: 'https://www.pooleys.com/media/12764/eshott_cropped.pdf' },
     { text: 'Eshott Airfield pilot information', url: 'https://eshottairfield.com/pilot-info' },
+    { text: 'Environment Agency LIDAR Composite 1 m, survey flown 10 Dec 2018 (Eshott obstacles, Open Government Licence v3.0)', url: 'https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs' },
     { text: 'OpenStreetMap (Eshott tarmac runway headings, Nov 2026)', url: 'https://www.openstreetmap.org/' },
     { text: 'Weather: METARs from metar.vatsim.net', url: 'https://metar.vatsim.net/' },
   ],
